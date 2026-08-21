@@ -47,7 +47,9 @@ class FKDTrainer:
         cache_dir: str,
         split: str = "train",
         d_model: int = 300,
-        teacher_dim: int = 768,
+        teacher_dim: int = 768,          # dung cho ca hai nhanh neu khong ghi rieng
+        teacher_dim_key: Optional[int] = None,
+        teacher_dim_sum: Optional[int] = None,
         beta_max: float = 1.0,
         beta_warmup_epochs: int = 5,
         lambda_A: float = 1.0,
@@ -64,6 +66,12 @@ class FKDTrainer:
         self.shuffle_teacher = shuffle_teacher
         self.d_model = d_model
         self.teacher_dim = teacher_dim
+        # QD-015: hai giao vien co the KHAC chieu an. PhoBERT-base va ViT5-base
+        # deu 768 nen mot bien dung chung van chay — nhung doi giao vien tu khoa
+        # sang xlm-roberta-large (1024) thi no vo, va vo o TN-05 voi loi lech
+        # kich thuoc kho truy chu khong vo ngay tai day.
+        self.teacher_dim_key = teacher_dim_key or teacher_dim
+        self.teacher_dim_sum = teacher_dim_sum or teacher_dim
 
         self.cache_key = FeatureCache(cache_dir, split, "key") if use_key else None
         self.cache_sum = FeatureCache(cache_dir, split, "sum") if use_sum else None
@@ -90,11 +98,25 @@ class FKDTrainer:
         xuong 300 chieu: nen xuong se vut bo chinh thu ta muon truyen (B6 muc 3.6).
         """
         if self.use_key:
-            self.proj_key = nn.Linear(self.d_model, self.teacher_dim).to(device)
+            self.proj_key = nn.Linear(self.d_model, self.teacher_dim_key).to(device)
             setattr(model, f"{PROJ_PREFIX}_key", self.proj_key)
         if self.use_sum:
-            self.proj_sum = nn.Linear(self.d_model, self.teacher_dim).to(device)
+            self.proj_sum = nn.Linear(self.d_model, self.teacher_dim_sum).to(device)
             setattr(model, f"{PROJ_PREFIX}_sum", self.proj_sum)
+
+        # Kiem ngay chieu cua lop chieu co khop cache khong. Sai o day se bieu
+        # hien thanh loi nhan ma tran mo ho o giua vong huan luyen.
+        for nhanh, cache, proj in (("key", self.cache_key, self.proj_key),
+                                   ("sum", self.cache_sum, self.proj_sum)):
+            if cache is None or proj is None:
+                continue
+            d_cache = int(cache.dim)
+            if d_cache != proj.out_features:
+                raise ValueError(
+                    f"FKD nhanh '{nhanh}': lop chieu ra {proj.out_features} chieu "
+                    f"nhung cache giao vien co {d_cache} chieu. Truyen "
+                    f"teacher_dim_{nhanh}={d_cache} khi khoi tao FKDTrainer."
+                )
 
     def describe(self) -> str:
         parts = []

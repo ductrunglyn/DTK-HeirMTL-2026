@@ -23,7 +23,11 @@ memmap cho phep he dieu hanh tu quan ly phan nao nam trong bo nho.
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+import logging
+
 import numpy as np
+
+logger = logging.getLogger("fkd.cache")
 
 FEAT_DIM = 768
 DTYPE = np.float16
@@ -60,6 +64,12 @@ class FeatureCacheWriter:
             saliency=np.concatenate(self._sal) if self._sal else np.zeros(0, DTYPE),
             n_words=np.asarray(self._n_words, dtype=np.int32),
             ids=np.asarray(self._ids, dtype=object),
+            # Ghi chieu THAT vao index. Khong co no thi FeatureCache phai tin
+            # vao tham so `dim` nguoi goi truyen vao, va np.memmap voi dim sai
+            # se dinh dang lai IM LANG thanh du lieu rac chu khong bao loi.
+            # Quan trong tu QD-015: hai giao vien co the khac chieu an
+            # (xlm-roberta-large 1024 so voi ViT5-base 768).
+            dim=np.int32(self.dim),
         )
 
     def __enter__(self):
@@ -84,7 +94,17 @@ class FeatureCache:
         self.offsets = z["offsets"]
         self.saliency = z["saliency"]
         self.n_words = z["n_words"]
-        self.dim = dim
+        # Uu tien chieu ghi trong file; tham so `dim` chi la du phong cho cache
+        # cu chua co truong nay.
+        if "dim" in z.files:
+            self.dim = int(z["dim"])
+            if dim is not None and int(dim) != self.dim:
+                logger.warning(
+                    "Cache %s co dim=%d nhung nguoi goi truyen dim=%d — dung theo file.",
+                    self.stem, self.dim, int(dim))
+        else:
+            self.dim = dim
+        dim = self.dim
         self.id2row: Dict[str, int] = {str(a): i for i, a in enumerate(z["ids"])}
         total = int(self.offsets[-1])
         self.feats = np.memmap(f"{self.stem}.feats", dtype=DTYPE, mode="r",

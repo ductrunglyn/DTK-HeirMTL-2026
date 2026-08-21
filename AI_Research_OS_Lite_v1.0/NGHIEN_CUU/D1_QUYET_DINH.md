@@ -643,3 +643,54 @@ lại"; đây là việc biến điều cấm đó thành một quy trình cụ 
 **Khi nào cần xem lại** — Không. Ràng buộc này giữ tới hết dự án.
 
 ---
+
+## QD-015 — Giáo viên từ khoá dự phòng: XLM-R large + CRF
+
+**Ngày** 2026-08-21 · **Người quyết** người dùng · **Điều kiện** chỉ thi hành nếu
+v4 (PhoBERT + CRF) không vượt Key-F1 0,4397 trên `val` · **Liên quan** `HC-009`, `QD-007`
+
+**Bối cảnh** — TN-03 cổng G1: giáo viên từ khoá PhoBERT-base thua học sinh qua ba cấu
+hình (0,2926 · 0,3015 · 0,3047 so với 0,4397). `HC-009` chỉ ra phép so lẫn bốn yếu tố;
+v4 đang chạy để tách bạch yếu tố CRF. Người dùng đặt câu hỏi vì sao giáo viên chỉ được
+3–5 epoch trong khi học sinh có 100, và đề xuất đổi mô hình nếu v4 vẫn không đủ.
+
+**Về số epoch — trả lời để lưu lại.** Con số 3/5 đặt theo hai căn cứ: quy ước fine-tune
+PLM (2–5 epoch, quá thì dễ quá khớp) và ngân sách 6 giờ GPU của `B5` cho TN-03. Đó là
+đặt theo quy ước và ngân sách, **không** theo bằng chứng. Bằng chứng thu được sau đó lại
+xác nhận epoch không phải nút thắt:
+
+| epoch | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| v2 (argmax) | 0,2078 | 0,2883 | 0,2855 | **0,3015** | 0,2996 |
+| v3 (trọng số 10) | 0,2950 | 0,2754 | **0,3047** | 0,2906 | 0,2933 |
+
+Cả hai bão hoà từ epoch 3–4 rồi dao động, không phải đang leo dở. Học sinh thì leo tới
+epoch 91–95 mới đạt đỉnh vì nó học từ số không. Vậy "100 so với 5 epoch" trong `HC-009`
+là chênh lệch **có thật nhưng không phải nguyên nhân** — với hai cấu hình này.
+
+**Các phương án đã cân nhắc**
+
+| # | Phương án | Ưu | Nhược | Chi phí |
+|---|---|---|---|---|
+| A | **XLM-R large + CRF** | 560M tham số, 24 tầng, 1024 chiều ẩn. **514 vị trí → 510 subword trong MỘT cửa**, phủ nhiều hơn cả 2 cửa ghép của PhoBERT (476) mà không cần khâu ghép. Tiền huấn luyện CC-100, không dính `YC-07`. Xuất đặc trưng mức từ dễ, khớp `QD-009` sẵn | Đa ngữ nên có thể kém PhoBERT ở sắc thái tiếng Việt; chiều ẩn 1024 khác 768 nên lớp chiếu FKD phải đổi kích thước | ~2–3 giờ GPU |
+| B | PhoBERT-large + CRF | Cùng họ, đổi ít mã nhất, so sánh sạch nhất với kết quả hiện có | **Cùng dữ liệu tiền huấn luyện với base** nên nhiều khả năng lặp lại đúng giới hạn cũ; vẫn chỉ 258 vị trí | ~2 giờ GPU |
+| C | LLM sinh từ khoá (Qwen/SeaLLM + LoRA) | Tiềm năng cao nhất | Đổi bài toán từ gán nhãn sang sinh văn bản → phải viết lại cách trích đặc trưng mức từ, `QD-009` phải sửa | cao nhất |
+| D | Dùng ViT5 làm giáo viên cho cả hai nhánh | Rẻ nhất, ViT5 đã qua cổng | Chỉ còn **một** giáo viên → mất bản đồ đồng thuận (`QD-008`), tức mất đóng góp chính của đề tài | ~0 |
+
+**Quyết định** — Phương án **A**, thi hành **có điều kiện**: chỉ chạy nếu v4 trượt.
+
+**Lý do** — Quyết định của người dùng. Có cơ sở cấu trúc chứ không chỉ là "mô hình to
+hơn": lợi thế 510-subword-một-cửa giải quyết luôn vấn đề phủ ngữ cảnh mà `LOI-003` phải
+vá bằng cửa sổ trượt, và loại bỏ khâu ghép cửa vốn là một nguồn lỗi.
+
+**Hệ quả**
+- Cần sửa theo: `--model` đã thêm vào `train_teacher_key.py`, độ dài cửa đọc **từ config**
+  của mô hình chứ không hardcode (tránh lặp lại `LOI-001`). Lớp chiếu FKD trong
+  `fkd/trainer.py` phải nhận chiều 1024 thay vì 768 — **chưa kiểm**.
+- Mất gì: nếu XLM-R qua cổng, hai giáo viên sẽ thuộc hai họ khác nhau (XLM-R đa ngữ +
+  ViT5 tiếng Việt). Bản đồ đồng thuận vẫn tính được vì nó chỉ cần độ nổi bật trên lưới
+  từ chung, nhưng phải nói rõ trong bài báo rằng hai giáo viên không cùng họ.
+
+**Khi nào cần xem lại** — Ngay khi v4 xong.
+
+---

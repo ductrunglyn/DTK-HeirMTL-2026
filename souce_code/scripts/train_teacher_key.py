@@ -37,6 +37,22 @@ from fkd.teachers import (PHOBERT_MAX, WINDOW_OVERLAP, KeyphraseTeacher,
 # 0,539 trong khi hoc sinh co 0,603, tuc giao vien thua ngay tu vach xuat phat.
 # Xem LOI-003.
 MAX_WINDOWS = 2
+
+# Do dai cua so, dat lai theo config cua mo hinh trong main(). Mac dinh PhoBERT
+# de giu nguyen hanh vi cu khi khong truyen --model.
+WIN_LEN = PHOBERT_MAX
+
+
+def win_len_for(model_name: str) -> int:
+    """So subword noi dung toi da trong MOT cua, doc TU CONFIG cua mo hinh.
+
+    RoBERTa/XLM-R dich chi so vi tri len padding_idx+1 = 2, va con phai tru
+    hai token dac biet <s></s> -> max_position_embeddings - 4.
+    Dat sai se gay "CUDA error: device-side assert triggered" o LayerNorm, va
+    thong bao loi KHONG he chi ra nguyen nhan that (LOI-001).
+    """
+    from transformers import AutoConfig
+    return AutoConfig.from_pretrained(model_name).max_position_embeddings - 4
 from transmtl.evaluation import evaluate_keyphrase_lists
 from transmtl.preprocessing import (get_word_spans, normalize_text,
                                     parse_keywords_field)
@@ -125,9 +141,9 @@ class KeyDS(Dataset):
         self.index = []
         for ri, (words, _, _) in enumerate(self.rows):
             ids, _ = tokenize_by_word(self.tok, words)
-            n_sub = min(len(ids), PHOBERT_MAX + (PHOBERT_MAX - WINDOW_OVERLAP)
+            n_sub = min(len(ids), WIN_LEN + (WIN_LEN - WINDOW_OVERLAP)
                         * (MAX_WINDOWS - 1))
-            for k, (a, b) in enumerate(_windows(n_sub, PHOBERT_MAX, WINDOW_OVERLAP)):
+            for k, (a, b) in enumerate(_windows(n_sub, WIN_LEN, WINDOW_OVERLAP)):
                 if k >= MAX_WINDOWS:
                     break
                 self.index.append((ri, a, b))
@@ -237,12 +253,21 @@ def main() -> int:
     # phep so chi con khac nhau o tien huan luyen.
     ap.add_argument("--crf", action="store_true",
                     help="dung CRF o dau ra thay cho argmax (giong hoc sinh)")
+    # QD-015: doi giao vien khi PhoBERT khong du. Do dai cua so lay TU CONFIG
+    # cua mo hinh chu khong hardcode — xlm-roberta-large co 514 vi tri (=510
+    # subword noi dung trong MOT cua) so voi 258 cua PhoBERT (=254).
+    ap.add_argument("--model", default=F.PHOBERT_NAME,
+                    help="ten PLM lam giao vien (vd xlm-roberta-large)")
     args = ap.parse_args()
+
+    global WIN_LEN
+    WIN_LEN = win_len_for(args.model)
+    print(f"[model] {args.model} | cua so {WIN_LEN} subword x toi da {MAX_WINDOWS} cua")
 
     out = args.out or str(Path(F.CKPT_DIR) / "teacher_key.pt")
     Path(F.CKPT_DIR).mkdir(parents=True, exist_ok=True)
 
-    model = KeyphraseTeacher(F.PHOBERT_NAME).to(args.device)
+    model = KeyphraseTeacher(args.model).to(args.device)
     tok = model.tokenizer
     pad, cls, sep = tok.pad_token_id, tok.cls_token_id, tok.sep_token_id
     coll = lambda b: collate(b, pad, cls, sep)
