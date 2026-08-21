@@ -22,7 +22,7 @@ import torch.nn as nn
 from .agreement import agreement_map, agreement_weights
 from .alignment import pool_student_to_words
 from .cache import FeatureCache
-from .losses import weighted_cosine_distill
+from .losses import logit_distill_key, weighted_cosine_distill
 
 logger = logging.getLogger("fkd.trainer")
 
@@ -57,6 +57,11 @@ class FKDTrainer:
         use_sum: bool = True,
         shuffle_teacher: bool = False,
         shuffle_seed: int = 12345,
+        # BL-2 (GT-2): "logit" chung cat tren khong gian NHAN thay vi khong gian
+        # bieu dien. Ca luan diem cua bai la chuyen tu logit sang feature, nen
+        # nhanh nay la doi chung BAT BUOC chu khong phai tuy chon.
+        kd_mode: str = "feature",
+        kd_temperature: float = 2.0,
     ):
         self.beta_max = float(beta_max)
         self.warmup = int(beta_warmup_epochs)
@@ -73,8 +78,26 @@ class FKDTrainer:
         self.teacher_dim_key = teacher_dim_key or teacher_dim
         self.teacher_dim_sum = teacher_dim_sum or teacher_dim
 
-        self.cache_key = FeatureCache(cache_dir, split, "key") if use_key else None
-        self.cache_sum = FeatureCache(cache_dir, split, "sum") if use_sum else None
+        if kd_mode not in ("feature", "logit"):
+            raise ValueError(f"kd_mode phai la 'feature' hoac 'logit', nhan '{kd_mode}'")
+        self.kd_mode = kd_mode
+        self.kd_temperature = float(kd_temperature)
+
+        if kd_mode == "logit":
+            # Chung cat logit chi co nghia cho nhanh tu khoa: nhanh tom tat sinh
+            # chuoi tu vung 40k, muc tieu mem tren do vua khong cache noi vua
+            # khong phai thu B6 dang so sanh.
+            if use_sum:
+                logger.warning(
+                    "kd_mode='logit': BO nhanh tom tat. Chung cat logit chi ap "
+                    "dung cho nhanh tu khoa (5 nhan BIOES); nhanh tom tat sinh "
+                    "chuoi tren tu vung 40k nen khong cache muc tieu mem duoc.")
+            self.use_sum = use_sum = False
+            self.cache_key = FeatureCache(cache_dir, split, "keylogit")
+            self.cache_sum = None
+        else:
+            self.cache_key = FeatureCache(cache_dir, split, "key") if use_key else None
+            self.cache_sum = FeatureCache(cache_dir, split, "sum") if use_sum else None
 
         # BL-6: hoan vi anh xa article -> dac trung. Kien truc, so tham so va
         # lich huan luyen giu NGUYEN; chi noi dung tri thuc bi lam sai bai.
@@ -97,6 +120,13 @@ class FKDTrainer:
         Chieu LEN khong gian giao vien (kieu TinyBERT) chu khong nen giao vien
         xuong 300 chieu: nen xuong se vut bo chinh thu ta muon truyen (B6 muc 3.6).
         """
+        if self.kd_mode == "logit":
+            # KHONG co lop chieu nao: hoc sinh da san sinh ra 5 emission, so
+            # thang voi phan bo cua giao vien. Day cung la ly do BL-2 khong the
+            # bi phan bien la "hon nho them tham so".
+            logger.info("FKD logit: khong gan lop chieu nao (0 tham so them).")
+            return
+
         if self.use_key:
             self.proj_key = nn.Linear(self.d_model, self.teacher_dim_key).to(device)
             setattr(model, f"{PROJ_PREFIX}_key", self.proj_key)
@@ -124,7 +154,10 @@ class FKDTrainer:
             parts.append(f"key({len(self.cache_key)} bai)")
         if self.use_sum:
             parts.append(f"sum({len(self.cache_sum)} bai)")
-        cfg = f"beta_max={self.beta_max} warmup={self.warmup} lambda_A={self.lambda_A}"
+        cfg = (f"mode={self.kd_mode} beta_max={self.beta_max} "
+               f"warmup={self.warmup} lambda_A={self.lambda_A}")
+        if self.kd_mode == "logit":
+            cfg += f" T={self.kd_temperature}"
         if self.shuffle_teacher:
             cfg += " [HOAN VI - BL-6]"
         return f"{' + '.join(parts) or 'khong giao vien'} | {cfg}"
@@ -153,8 +186,16 @@ class FKDTrainer:
         article_ids: List[str],
         token_maps: List[List[int]],
         device,
+        key_emissions: Optional[torch.Tensor] = None,   # (B, L, 5) — chi cho BL-2
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         """Tinh (kd_key, kd_sum) cho ca batch."""
+        if self.kd_mode == "logit":
+            if key_emissions is None:
+                raise ValueError(
+                    "kd_mode='logit' can key_emissions cua hoc sinh. "
+                    "transmtl/train.py phai truyen out['key_emissions'] vao.")
+            return self._logit_losses(key_emissions, article_ids, token_maps, device)
+
         B, L, _ = branch_key.shape
 
         feats_k, feats_s, sal_k, sal_s, n_words = [], [], [], [], []
@@ -226,6 +267,54 @@ class FKDTrainer:
             kd_sum = weighted_cosine_distill(self.proj_sum(s), Ts, smask & tmask, omega)
 
         return kd_key, kd_sum
+
+    # ---------------------------------------------------------------- #
+    def _logit_losses(self, key_emissions, article_ids, token_maps, device):
+        """BL-2: KL giua phan bo nhan cua giao vien va emission cua hoc sinh.
+
+        Can chinh y het nhanh dac trung — cung luoi tu (QD-009), cung cach cat
+        theo phan hoc sinh that su doc. Chi khac: gop o day la gop EMISSION chu
+        khong phai bieu dien an, va khong co lop chieu nao.
+        """
+        B, L, C = key_emissions.shape
+        probs, n_words = [], []
+        n_miss = 0
+        for aid in article_ids:
+            fk, _ = self._lookup(aid)
+            if fk is None:
+                n_miss += 1
+                probs.append(None); n_words.append(0)
+                continue
+            probs.append(fk[0]); n_words.append(fk[0].shape[0])
+        self._stat["miss"] += n_miss
+
+        for b, tm in enumerate(token_maps):
+            if n_words[b] == 0:
+                continue
+            seen = (max(tm[:L]) + 1) if tm else 0
+            n_words[b] = min(n_words[b], seen)
+
+        M_max = max(n_words) if n_words else 0
+        zero = key_emissions.sum() * 0.0
+        if M_max == 0:
+            return zero, zero
+
+        pad_mask = torch.zeros(B, L, dtype=torch.bool, device=device)
+        for b, tm in enumerate(token_maps):
+            pad_mask[b, : min(L, len(tm))] = True
+
+        Tq = torch.zeros(B, M_max, C, device=device)
+        tmask = torch.zeros(B, M_max, dtype=torch.bool, device=device)
+        for b, M in enumerate(n_words):
+            if M == 0:
+                continue
+            tmask[b, :M] = True
+            Tq[b, :M] = torch.from_numpy(probs[b][:M]).to(device)
+
+        u, umask = pool_student_to_words(key_emissions, token_maps, n_words, pad_mask)
+        u = u[:, :M_max]; umask = umask[:, :M_max]
+        kd_key = logit_distill_key(u, Tq, umask & tmask, self.kd_temperature)
+        return kd_key, zero
 
     # ---------------------------------------------------------------- #
     def log_batch(self, kd_key, kd_sum, beta: float) -> None:

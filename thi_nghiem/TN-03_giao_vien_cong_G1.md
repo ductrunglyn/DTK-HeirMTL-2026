@@ -97,8 +97,16 @@ ngưỡng** — qua rõ ràng.
 |---|---|---|---|---|
 | v1 | cắt cứng 254 subword, không trọng số, 3 epoch | 0,2926 | 0,5389 | 0,2008 |
 | v2 | **cửa sổ trượt** (`QD-007`), không trọng số, 5 epoch | 0,3015 | 0,5334 | 0,2102 |
-| v3 | cửa sổ trượt + **trọng số lớp 10**, 5 epoch | **0,3047** | 0,2794 | 0,3350 |
+| v3 | cửa sổ trượt + **trọng số lớp 10**, 5 epoch | 0,3047 | 0,2794 | 0,3350 |
+| v4 | cửa sổ trượt + **CRF** (đúng lớp của học sinh), 5 epoch | **0,3151** | 0,5257 | 0,2249 |
 | — | *học sinh để đối chiếu* | *0,4397* | *0,6251* | *0,3398* |
+
+Quỹ đạo v4 theo epoch: `0,2705 → 0,2875 → 0,3151 → 0,3109 → 0,3097`. Đỉnh ở epoch 3 rồi
+tụt — **bão hoà, không phải thiếu epoch.** Cùng dạng với v2 (đỉnh epoch 4) và v3 (đỉnh
+epoch 3). Bốn cấu hình, bốn lần đáp xuống vùng 0,29–0,32.
+
+**CRF là yếu tố duy nhất có đóng góp đo được** (+0,0136 so với đỉnh v2), nhưng chỉ lấp
+được 11% khoảng cách 0,1246 tới ngưỡng.
 
 ### Ba nghi can, ba lần kiểm
 
@@ -107,6 +115,12 @@ ngưỡng** — qua rõ ràng.
 | Cắt cứng 254 subword (`LOI-003`) | chạy lại với cửa sổ trượt | **Không phải.** v2 epoch 2 = 0,2883 so với v1 = 0,2854, nằm trong nhiễu. Trần recall có tăng 0,539 → 0,595 nhưng recall thực mới 0,21 nên trần chưa hề là ràng buộc |
 | Mất cân bằng lớp 99:1 (`LOI-004`) | chạy với trọng số lớp 10 | **Có tác dụng thật nhưng không đủ.** Recall 0,2102 → 0,3350 (gần bằng học sinh), nhưng precision sụp 0,53 → 0,28. F1 chỉ nhích 0,3015 → 0,3047 |
 | Hai hàm chuyển nhãn khác nhau | chấm lại **cùng checkpoint** bằng cả hai hàm | **Không phải.** Nhãn I/E lệch chuẩn chỉ 9,7%; chấm bằng hàm khoan dung của học sinh cho F1 **thấp hơn** 0,0077 |
+| Thiếu CRF (`HC-009`) | chạy v4 với **đúng lớp `torchcrf.CRF`** học sinh dùng | **Có ảnh hưởng thật nhưng nhỏ.** 0,3015 → 0,3151, lấp được 11% khoảng cách. Không đảo được phán quyết |
+| Ít epoch (`HC-009`) | đối chiếu quỹ đạo 5 epoch của cả 3 cấu hình | **Không phải.** Cả ba bão hoà từ epoch 3–4 rồi dao động. Học sinh leo tới epoch 91–95 vì học từ số không; giáo viên tiền huấn luyện hội tụ sớm là đúng bản chất |
+
+**Sau bốn lần kiểm, kết luận thu hẹp lại còn một khả năng:** PhoBERT-base không đủ mạnh
+cho nhiệm vụ này trên bộ dữ liệu này. Đó là căn cứ để `QD-015` (XLM-R large) được chạy —
+chạy vì đã loại hết các giải thích khác, không phải chạy vì hết cách.
 
 ## Kết luận về giả thuyết
 - [ ] ỦNG HỘ — cả hai giáo viên vượt → đi tiếp TN-03b

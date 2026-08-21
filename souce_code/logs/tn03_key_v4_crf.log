@@ -33,3 +33,51 @@ To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_V
     ep2 1800/2331 loss 0.0330
     ep2 2000/2331 loss 0.0329
     ep2 2200/2331 loss 0.0328
+[ep 2] loss 0.0328 | val Key-F1 0.2875 (P 0.5888 R 0.1901) | 1347s
+    luu -> checkpoints/teacher_key_crf.pt
+    ep3 200/2331 loss 0.0262
+    ep3 400/2331 loss 0.0265
+    ep3 600/2331 loss 0.0263
+    ep3 800/2331 loss 0.0263
+    ep3 1000/2331 loss 0.0266
+    ep3 1200/2331 loss 0.0267
+    ep3 1400/2331 loss 0.0268
+    ep3 1600/2331 loss 0.0269
+    ep3 1800/2331 loss 0.0268
+    ep3 2000/2331 loss 0.0268
+    ep3 2200/2331 loss 0.0269
+[ep 3] loss 0.0269 | val Key-F1 0.3151 (P 0.5257 R 0.2249) | 1500s
+    luu -> checkpoints/teacher_key_crf.pt
+    ep4 200/2331 loss 0.0218
+    ep4 400/2331 loss 0.0213
+    ep4 600/2331 loss 0.0210
+    ep4 800/2331 loss 0.0211
+    ep4 1000/2331 loss 0.0211
+    ep4 1200/2331 loss 0.0210
+    ep4 1400/2331 loss 0.0210
+    ep4 1600/2331 loss 0.0210
+    ep4 1800/2331 loss 0.0210
+    ep4 2000/2331 loss 0.0211
+    ep4 2200/2331 loss 0.0211
+[ep 4] loss 0.0212 | val Key-F1 0.3109 (P 0.5294 R 0.2200) | 2762s
+    ep5 200/2331 loss 0.0157
+    ep5 400/2331 loss 0.0158
+    ep5 600/2331 loss 0.0159
+    ep5 800/2331 loss 0.0158
+    ep5 1000/2331 loss 0.0160
+    ep5 1200/2331 loss 0.0160
+    ep5 1400/2331 loss 0.0161
+    ep5 1600/2331 loss 0.0161
+    ep5 1800/2331 loss 0.0161
+    ep5 2000/2331 loss 0.0162
+    ep5 2200/2331 loss 0.0162
+[ep 5] loss 0.0163 | val Key-F1 0.3097 (P 0.4954 R 0.2253) | 2156s
+
+============================================================
+CONG G1 (YC-12) — giao vien tu khoa
+============================================================
+  Key-F1 giao vien (val): 0.3151
+  Key-F1 hoc sinh  (TN-02): 0.4397
+  ✗ TRUOT CONG — giao vien KHONG manh hon hoc sinh.
+    Chung cat tu giao vien yeu hon hoc tro la vo nghia.
+    Theo YC-12: dung huong, hoac doi giao vien (PhoBERT-large/XLM-R).

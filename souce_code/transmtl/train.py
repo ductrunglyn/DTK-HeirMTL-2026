@@ -155,7 +155,10 @@ def train_one_epoch(
             beta = fkd.beta_at(epoch)
             if beta > 0.0:
                 kd_key, kd_sum = fkd.distill_losses(
-                    out["branch_key"], out["branch_sum"], article_ids, token_maps, device
+                    out["branch_key"], out["branch_sum"], article_ids, token_maps,
+                    device,
+                    # BL-2 can emission cua hoc sinh de so tren khong gian nhan.
+                    key_emissions=out.get("key_emissions"),
                 )
                 L_key = L_key + beta * kd_key
                 L_sum = L_sum + beta * kd_sum

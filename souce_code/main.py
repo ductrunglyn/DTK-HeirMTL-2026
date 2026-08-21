@@ -44,6 +44,8 @@ def build_argparser() -> argparse.ArgumentParser:
     p.add_argument("--lambda-a", type=float, default=F.LAMBDA_A,
                    help="cuong do cong dong thuan; 0 = BL-5 (khong hoa giai)")
     p.add_argument("--beta", type=float, default=F.BETA_MAX)
+    p.add_argument("--kd-temperature", type=float, default=2.0,
+                   help="nhiet do KL cho --kd logit (BL-2)")
     p.add_argument("--warmup", type=int, default=F.BETA_WARMUP)
     p.add_argument("--shuffle-teacher", action="store_true",
                    help="BL-6: hoan vi dac trung giao vien giua cac bai (GT-4)")
@@ -63,7 +65,7 @@ def build_argparser() -> argparse.ArgumentParser:
 
 def make_fkd(args):
     """Dung FKDTrainer theo co dong lenh. None = baseline thuan."""
-    if args.kd != "feature":
+    if args.kd == "none":
         return None
     from fkd import FKDTrainer
     return FKDTrainer(
@@ -77,6 +79,8 @@ def make_fkd(args):
         use_key=args.teachers in ("key", "both"),
         use_sum=args.teachers in ("sum", "both"),
         shuffle_teacher=args.shuffle_teacher,
+        kd_mode=args.kd,                  # "feature" | "logit"
+        kd_temperature=args.kd_temperature,
     )
 
 
@@ -90,11 +94,6 @@ def main() -> int:
 
     if args.mode == "train":
         from transmtl.train import train_model
-        if args.kd == "logit":
-            raise NotImplementedError(
-                "Nhanh chung cat logit (BL-2) can logit giao vien da cache. "
-                "Chay scripts/extract_teacher.py --logits truoc, xem B5 TN-04."
-            )
         best = train_model(
             data_path=F.TRAIN_CSV, save_score_path=ckpt,
             pad_idx=cfg.PAD_IDX, label_smoothing=cfg.LABEL_SMOOTHING,

@@ -196,9 +196,15 @@ def evaluate(model, loader, device):
     model.eval()
     per_row = {}          # row_idx -> (wtag, words, golds)
     use_crf = getattr(model, "crf", None) is not None
+    amp = getattr(model, "_use_bf16", False)
     for ids, lab, att, raw in loader:
         ids_d, att_d = ids.to(device), att.to(device)
-        logits, _ = model(ids_d, att_d)
+        if amp:
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                logits, _ = model(ids_d, att_d)
+            logits = logits.float()
+        else:
+            logits, _ = model(ids_d, att_d)
         if use_crf:
             mask = att_d.bool().clone()
             mask[:, 0] = True
@@ -258,6 +264,10 @@ def main() -> int:
     # subword noi dung trong MOT cua) so voi 258 cua PhoBERT (=254).
     ap.add_argument("--model", default=F.PHOBERT_NAME,
                     help="ten PLM lam giao vien (vd xlm-roberta-large)")
+    # bf16 chi de CHAY NHANH HON, khong doi thiet ke. Can cho mo hinh large:
+    # xlm-roberta-large gap ~4 lan PhoBERT-base ve tham so va cua so dai gap 2.
+    # LUU Y: CRF van tinh o fp32 vi logsumexp cua no khong on dinh o bf16.
+    ap.add_argument("--bf16", action="store_true", help="dung bf16 cho encoder")
     args = ap.parse_args()
 
     global WIN_LEN
@@ -268,6 +278,7 @@ def main() -> int:
     Path(F.CKPT_DIR).mkdir(parents=True, exist_ok=True)
 
     model = KeyphraseTeacher(args.model).to(args.device)
+    model._use_bf16 = args.bf16
     tok = model.tokenizer
     pad, cls, sep = tok.pad_token_id, tok.cls_token_id, tok.sep_token_id
     coll = lambda b: collate(b, pad, cls, sep)
@@ -319,7 +330,12 @@ def main() -> int:
         for n, (ids, lab, att, _) in enumerate(tr, 1):
             ids_d, att_d, lab_d = (ids.to(args.device), att.to(args.device),
                                    lab.to(args.device))
-            logits, _ = model(ids_d, att_d)
+            if args.bf16:
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    logits, _ = model(ids_d, att_d)
+                logits = logits.float()      # CRF/CE tinh o fp32
+            else:
+                logits, _ = model(ids_d, att_d)
             if model.crf is not None:
                 # CRF khong nhan nhan IGN(-100) va doi mask[:,0] luon True.
                 mask = (lab_d != IGN) & att_d.bool()

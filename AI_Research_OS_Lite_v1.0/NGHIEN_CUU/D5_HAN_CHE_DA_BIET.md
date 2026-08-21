@@ -459,6 +459,23 @@ nghị dừng hướng, đọc qua rất thuyết phục.
 nguyên tiền huấn luyện, bỏ khác biệt kiến trúc đầu ra. ~1–2 giờ GPU. Chưa chạy vì đã tự
 ràng buộc không sửa cấu hình giáo viên thêm (`LOI-004`) — cần người dùng quyết.
 
+### CẬP NHẬT 2026-08-21 — đã chạy, ba trong bốn yếu tố bị loại
+
+Người dùng duyệt chạy. Kết quả v4 (PhoBERT + đúng lớp `torchcrf.CRF` của học sinh):
+
+| Yếu tố lệch | Đã kiểm chưa | Kết luận |
+|---|---|---|
+| Kiến trúc đầu ra (CRF) | ✅ v4 | **Có ảnh hưởng nhưng nhỏ.** 0,3015 → 0,3151, lấp 11% khoảng cách |
+| Số epoch (100 so với 5) | ✅ quỹ đạo 3 cấu hình | **Không phải.** Cả ba bão hoà từ epoch 3–4 rồi dao động |
+| `RESCUE` | ⚠️ không kiểm riêng | `RESCUE` chỉ cứu khỏi sập về đoán "O", mà v4 không hề sập (P 0,53) nên khó là nguyên nhân. Đây là suy luận, không phải phép đo |
+| Tiền huấn luyện | — | Yếu tố còn lại duy nhất chưa loại được |
+
+Bốn cấu hình cho bốn con số trong vùng hẹp 0,2926–0,3151. **Phát biểu cập nhật:** ba trong
+bốn yếu tố lệch đã được kiểm và không cái nào giải thích được khoảng cách 0,1246. Kết luận
+thu hẹp lại còn: *PhoBERT-base không đủ mạnh cho nhiệm vụ này trên bộ dữ liệu này* — vẫn
+**không** đồng nghĩa với *không tồn tại giáo viên từ khoá nào đủ mạnh*. `QD-015`
+(XLM-R large) đang chạy để kiểm đúng phát biểu đó.
+
 **Đã công bố ở đâu**
 - [x] Trong bài báo, mục Limitations *(dự kiến)*
 - [ ] Trong tài liệu bàn giao

@@ -202,7 +202,7 @@ số tuyệt đối (`LL-07`).
 
 | TN | Cấu hình | Lệnh |
 |---|---|---|
-| TN-04 | BL-2 logit-KD | `$PY main.py --mode train --tag logit_s42 --kd logit` ⚠ xem §14 |
+| TN-04 | BL-2 logit-KD | `$PY main.py --mode train --tag logit_s42 --kd logit` (cần cache `keylogit` trước, xem §14) |
 | TN-05 | BL-3 một gv (từ khoá) | `$PY main.py --mode train --tag kd_key_s42 --kd feature --teachers key` |
 | TN-06 | BL-4 một gv (tóm tắt) | `$PY main.py --mode train --tag kd_sum_s42 --kd feature --teachers sum` |
 | TN-07 | BL-5 hai gv, không hoà giải | `$PY main.py --mode train --tag bl5_s42 --kd feature --teachers both --lambda-a 0` |
@@ -337,14 +337,38 @@ toàn `O`. Chạy đủ dữ liệu và ≥3 epoch.
 | Bản đồ đồng thuận | `A(i)` ∈ [0,1], `overlap_stats` chạy |
 | `bootstrap_compare.py` | dữ liệu giả lập có sai lệch cài sẵn → bắt đúng |
 
-**Chưa chạy ở quy mô đầy đủ** (mới chỉ smoke test hoặc chưa chạy):
-`TN-01` … `TN-10` — chưa thí nghiệm nào được chạy thật. Fine-tune ViT5 mới chỉ kiểm
-tokenizer và tải trọng số, **chưa chạy một bước huấn luyện nào**.
+**Đã chạy thật, có số** *(cập nhật 2026-08-21)*:
+`TN-00` `TN-01` `TN-02` (3 seed, 100 epoch mỗi seed) `TN-03` (cổng G1).
 
-**Chưa cài đặt:**
-`--kd logit` (TN-04 / BL-2) hiện **báo `NotImplementedError`**. Nhánh này cần logit giáo
-viên được cache riêng, sẽ viết khi tới `TN-04`. Đây là baseline **bắt buộc** cho `GT-2`,
-không được bỏ.
+**Chưa chạy:** `TN-03b` … `TN-10`.
 
-**Không có `py_vncorenlp` thì sao?** Đã cài rồi, nhưng nếu nạp lỗi thì giáo viên từ khoá
-vẫn chạy trên lưới từ thô — kém hơn nhưng không sập, và có log cảnh báo rõ.
+**`--kd logit` (TN-04 / BL-2) — ĐÃ CÀI ĐẶT 2026-08-21.** Trước đây báo
+`NotImplementedError`. Cách chạy:
+
+```bash
+# 1. cache phan bo nhan cua giao vien (dim=5, khong phai 768)
+$PY scripts/extract_teacher.py --split train --teacher keylogit \
+      --ckpt checkpoints/teacher_key.pt
+
+# 2. huan luyen
+$PY main.py --mode train --tag logit_s42 --kd logit --kd-temperature 2.0
+```
+
+Ba điều cần biết về nhánh này:
+
+- **Nó bỏ nhánh tóm tắt**, có ghi cảnh báo. Chưng cất logit chỉ có nghĩa cho nhánh từ
+  khoá (5 nhãn BIOES); nhánh tóm tắt sinh chuỗi trên từ vựng 40k nên không cache mục tiêu
+  mềm được, và đó cũng không phải thứ `B6` đang so.
+- **Nó gắn 0 tham số thêm** — học sinh đã sẵn sinh ra 5 emission, so thẳng với phân bố
+  giáo viên, không cần lớp chiếu. Nhờ vậy không thể bị phản biện rằng feature-KD thắng
+  chỉ vì nó có thêm tham số.
+- **Cùng lưới từ, cùng cách cắt** với nhánh đặc trưng (`QD-009`), nên `GT-2` so đúng một
+  thứ: chưng cất ở không gian **nhãn** hay ở không gian **biểu diễn**.
+
+Kiểm chứng: `tests/test_logit_kd.py`, 7 test — KL bằng 0 khi trùng khớp, dương khi lệch,
+mask hoạt động, giữ được autograd khi không có vị trí hợp lệ, và **không gắn tham số nào**.
+
+**Không có `py_vncorenlp` thì sao?** Đã cài, và mô hình VnCoreNLP đã tải về `~/vncorenlp`.
+Cần **JDK thật** — JRE không đủ, `py_vncorenlp` đòi `javac` (`conda install -c conda-forge
+openjdk=21`). Nhưng `get_segmenter()` hiện **cố ý chưa được dùng ở đâu**: tách từ sẽ làm
+lưới từ của PhoBERT lệch khỏi lưới của học sinh và phá `QD-009`. Xem `LOI-002`, `HC-007`.

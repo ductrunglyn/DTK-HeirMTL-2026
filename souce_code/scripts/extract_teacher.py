@@ -32,7 +32,11 @@ from transmtl.preprocessing import get_word_spans, normalize_text
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=["train", "val", "test"], required=True)
-    ap.add_argument("--teacher", choices=["key", "sum"], required=True)
+    # "keylogit" = phan bo xac suat 5 nhan BIOES o muc tu, dung cho BL-2 (GT-2).
+    # Dung chung ha tang cache, chi khac dim: 5 thay vi 768.
+    ap.add_argument("--teacher", choices=["key", "sum", "keylogit"], required=True)
+    ap.add_argument("--temperature", type=float, default=1.0,
+                    help="nhiet do lam mem phan bo giao vien (chi cho keylogit)")
     ap.add_argument("--ckpt", default=None,
                     help="checkpoint giao vien da fine-tune; thieu thi dung ban goc "
                          "(CHI de thu nghiem — B6 doi hoi giao vien da fine-tune)")
@@ -45,7 +49,7 @@ def main() -> int:
     if args.limit:
         df = df.head(args.limit)
 
-    if args.teacher == "key":
+    if args.teacher in ("key", "keylogit"):
         from fkd.teachers import KeyphraseTeacher
         model = KeyphraseTeacher(F.PHOBERT_NAME)
         if args.ckpt:
@@ -64,7 +68,8 @@ def main() -> int:
     out_dir = Path(F.CACHE_DIR)
     t0 = time.time()
     n_empty = 0
-    with FeatureCacheWriter(str(out_dir), args.split, args.teacher, F.TEACHER_DIM) as w:
+    dim = 5 if args.teacher == "keylogit" else F.TEACHER_DIM
+    with FeatureCacheWriter(str(out_dir), args.split, args.teacher, dim) as w:
         for n, (_, row) in enumerate(df.iterrows(), 1):
             text = normalize_text(row.get("content", ""))
             words = [x[0] for x in get_word_spans(text)]
@@ -72,6 +77,9 @@ def main() -> int:
                 n_empty += 1
             if args.teacher == "key":
                 feats, sal = model.extract(words, device=args.device)
+            elif args.teacher == "keylogit":
+                feats, sal = model.extract_probs(words, device=args.device,
+                                                 temperature=args.temperature)
             else:
                 feats, sal = model.extract(
                     words, normalize_text(row.get("summary", "")), device=args.device

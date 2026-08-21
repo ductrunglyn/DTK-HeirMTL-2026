@@ -144,6 +144,54 @@ class KeyphraseTeacher(nn.Module):
         acc[nz] /= cnt[nz, None]
         return acc, sal
 
+    @torch.no_grad()
+    def extract_probs(self, words: Sequence[str], device: str = "cuda",
+                      temperature: float = 1.0) -> Tuple[np.ndarray, np.ndarray]:
+        """Trich PHAN BO XAC SUAT 5 nhan BIOES o MUC TU — dung cho BL-2 (GT-2).
+
+        Khac `extract()` o cho tra ve ca 5 chieu chu khong nen ve mot so do noi
+        bat. Day la thu ma chung cat theo LOGIT can: muc tieu mem tren khong
+        gian nhan, khong phai bieu dien an.
+
+        Tra ve:
+          probs (M, 5) float32 — phan bo tren {O, B, I, E, S}, da chuan hoa lai
+                                 sau khi trung binh cong cac cua
+          sal   (M,)   float32 — 1 - P(O), giu de dung chung ha tang cache
+
+        Trung binh XAC SUAT giua cac cua chu khong trung binh logit: logit cua
+        hai lan chay khac nhau khong cung thang do nen cong lai la vo nghia.
+        """
+        M = len(words)
+        if M == 0:
+            return np.zeros((0, 5), np.float32), np.zeros(0, np.float32)
+
+        ids, wid = tokenize_by_word(self.tokenizer, words)
+        n_sub = len(ids)
+        acc = np.zeros((M, self.num_labels), np.float32)
+        cnt = np.zeros(M, np.float32)
+
+        cls_id = self.tokenizer.cls_token_id
+        sep_id = self.tokenizer.sep_token_id
+
+        for a, b in _windows(n_sub, PHOBERT_MAX, WINDOW_OVERLAP):
+            chunk = [cls_id] + ids[a:b] + [sep_id]
+            inp = torch.tensor([chunk], dtype=torch.long, device=device)
+            logits, _ = self.forward(inp, torch.ones_like(inp))
+            prob = torch.softmax(logits[0, 1:-1].float() / temperature,
+                                 dim=-1).cpu().numpy()
+            w_slice = wid[a:b]
+            valid = (w_slice >= 0) & (w_slice < M)
+            np.add.at(acc, w_slice[valid], prob[valid])
+            np.add.at(cnt, w_slice[valid], 1.0)
+
+        nz = cnt > 0
+        acc[nz] /= cnt[nz, None]
+        # Tu khong nam trong cua nao -> dat ve phan bo "chac chan O" thay vi
+        # toan 0, de KL khong nhan mot phan bo khong hop le.
+        acc[~nz, 0] = 1.0
+        acc /= np.clip(acc.sum(axis=1, keepdims=True), 1e-8, None)
+        return acc.astype(np.float32), (1.0 - acc[:, 0]).astype(np.float32)
+
 
 # --------------------------------------------------------------------------- #
 #  Giao vien 2 — tom tat                                                       #

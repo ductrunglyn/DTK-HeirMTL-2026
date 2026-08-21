@@ -1,0 +1,18 @@
+2026-08-21 19:52:39.375103: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-21 19:52:39.572231: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-21 19:52:39.572639: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-21 19:52:39.592072: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-21 19:52:39.642826: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-21 19:52:40.570184: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[model] xlm-roberta-large | cua so 510 subword x toi da 2 cua
+[data] nap train/val (limit=khong)...
+[data] train 33464 cua / 19513 bai | val 11152 cua / 6504 bai
+[crf] dung CRF o dau ra (giong hoc sinh) — 35 tham so
+[loss] cross-entropy tran (khong trong so lop)
+    ep1 200/4183 loss 0.0605
+    ep1 400/4183 loss 0.0479
+    ep1 600/4183 loss 0.0422
+    ep1 800/4183 loss 0.0390
+    ep1 1000/4183 loss 0.0371
+    ep1 1200/4183 loss 0.0353
