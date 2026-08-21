@@ -1,0 +1,81 @@
+2026-08-21 12:06:14.263630: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-21 12:06:14.284367: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-21 12:06:14.284419: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-21 12:06:14.285217: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-21 12:06:14.289007: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-21 12:06:14.753130: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[data] nap train/val (limit=khong)...
+[data] train 37286 cua / 19513 bai | val 12399 cua / 6504 bai
+    ep1 200/2331 loss 0.1154
+    ep1 400/2331 loss 0.0871
+    ep1 600/2331 loss 0.0743
+    ep1 800/2331 loss 0.0670
+    ep1 1000/2331 loss 0.0624
+    ep1 1200/2331 loss 0.0589
+    ep1 1400/2331 loss 0.0566
+    ep1 1600/2331 loss 0.0546
+    ep1 1800/2331 loss 0.0530
+    ep1 2000/2331 loss 0.0517
+    ep1 2200/2331 loss 0.0505
+[ep 1] loss 0.0498 | val Key-F1 0.2078 (P 0.6236 R 0.1247) | 800s
+    luu -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_key.pt
+    ep2 200/2331 loss 0.0357
+    ep2 400/2331 loss 0.0355
+    ep2 600/2331 loss 0.0353
+    ep2 800/2331 loss 0.0351
+    ep2 1000/2331 loss 0.0349
+    ep2 1200/2331 loss 0.0348
+    ep2 1400/2331 loss 0.0348
+    ep2 1600/2331 loss 0.0346
+    ep2 1800/2331 loss 0.0347
+    ep2 2000/2331 loss 0.0346
+    ep2 2200/2331 loss 0.0345
+[ep 2] loss 0.0345 | val Key-F1 0.2883 (P 0.5530 R 0.1950) | 694s
+    luu -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_key.pt
+    ep3 200/2331 loss 0.0287
+    ep3 400/2331 loss 0.0287
+    ep3 600/2331 loss 0.0287
+    ep3 800/2331 loss 0.0288
+    ep3 1000/2331 loss 0.0287
+    ep3 1200/2331 loss 0.0286
+    ep3 1400/2331 loss 0.0287
+    ep3 1600/2331 loss 0.0287
+    ep3 1800/2331 loss 0.0287
+    ep3 2000/2331 loss 0.0287
+    ep3 2200/2331 loss 0.0288
+[ep 3] loss 0.0288 | val Key-F1 0.2855 (P 0.5411 R 0.1939) | 684s
+    ep4 200/2331 loss 0.0226
+    ep4 400/2331 loss 0.0232
+    ep4 600/2331 loss 0.0233
+    ep4 800/2331 loss 0.0232
+    ep4 1000/2331 loss 0.0233
+    ep4 1200/2331 loss 0.0234
+    ep4 1400/2331 loss 0.0233
+    ep4 1600/2331 loss 0.0233
+    ep4 1800/2331 loss 0.0234
+    ep4 2000/2331 loss 0.0234
+    ep4 2200/2331 loss 0.0233
+[ep 4] loss 0.0234 | val Key-F1 0.3015 (P 0.5334 R 0.2102) | 697s
+    luu -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_key.pt
+    ep5 200/2331 loss 0.0174
+    ep5 400/2331 loss 0.0176
+    ep5 600/2331 loss 0.0178
+    ep5 800/2331 loss 0.0181
+    ep5 1000/2331 loss 0.0182
+    ep5 1200/2331 loss 0.0182
+    ep5 1400/2331 loss 0.0183
+    ep5 1600/2331 loss 0.0184
+    ep5 1800/2331 loss 0.0185
+    ep5 2000/2331 loss 0.0185
+    ep5 2200/2331 loss 0.0184
+[ep 5] loss 0.0185 | val Key-F1 0.2996 (P 0.5230 R 0.2099) | 677s
+
+============================================================
+CONG G1 (YC-12) — giao vien tu khoa
+============================================================
+  Key-F1 giao vien (val): 0.3015
+  Key-F1 hoc sinh  (TN-02): 0.4397
+  ✗ TRUOT CONG — giao vien KHONG manh hon hoc sinh.
+    Chung cat tu giao vien yeu hon hoc tro la vo nghia.
+    Theo YC-12: dung huong, hoac doi giao vien (PhoBERT-large/XLM-R).

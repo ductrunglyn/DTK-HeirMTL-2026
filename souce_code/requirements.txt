@@ -1,0 +1,15 @@
+# TransMTL-FKD — moi truong conda `MTL`
+# Da co san (kiem tra 2026-08-17):
+torch>=2.8
+transformers>=4.57
+tokenizers>=0.22
+pytorch-crf>=0.7
+rouge-score
+underthesea>=8.2
+pandas
+numpy<2
+# DA CAI 2026-08-17 vao env MTL:
+sentencepiece==0.2.2  # tokenizer ViT5
+accelerate==1.14.0    # fine-tune giao vien
+py_vncorenlp==0.1.4   # tach tu chuan PhoBERT (can Java, da co OpenJDK 21)
+fasttext             # nap cc.vi.300.bin

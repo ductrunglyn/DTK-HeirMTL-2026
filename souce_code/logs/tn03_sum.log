@@ -1,0 +1,44 @@
+2026-08-21 12:02:43.481845: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-21 12:02:43.506146: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-21 12:02:43.506231: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-21 12:02:43.507037: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-21 12:02:43.511583: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-21 12:02:44.301340: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[data] nap train/val (limit=khong)...
+[data] train 19513 bai | val 6504 bai
+    ep1 400/4879 loss 2.5058
+    ep1 800/4879 loss 2.3681
+    ep1 1200/4879 loss 2.3044
+    ep1 1600/4879 loss 2.2660
+    ep1 2000/4879 loss 2.2393
+    ep1 2400/4879 loss 2.2178
+    ep1 2800/4879 loss 2.2015
+    ep1 3200/4879 loss 2.1870
+    ep1 3600/4879 loss 2.1796
+    ep1 4000/4879 loss 2.1657
+    ep1 4400/4879 loss 2.1608
+    ep1 4800/4879 loss 2.1517
+[ep 1] loss 2.1514 | val R-1 0.5688 R-2 0.2542 R-L 0.3634 | 476s
+    luu -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_sum
+    ep2 400/4879 loss 1.8285
+    ep2 800/4879 loss 1.8451
+    ep2 1200/4879 loss 1.8370
+    ep2 1600/4879 loss 1.8345
+    ep2 2000/4879 loss 1.8358
+    ep2 2400/4879 loss 1.8384
+    ep2 2800/4879 loss 1.8385
+    ep2 3200/4879 loss 1.8401
+    ep2 3600/4879 loss 1.8422
+    ep2 4000/4879 loss 1.8462
+    ep2 4400/4879 loss 1.8491
+    ep2 4800/4879 loss 1.8501
+[ep 2] loss 1.8499 | val R-1 0.5836 R-2 0.2653 R-L 0.3764 | 562s
+    luu -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_sum
+
+============================================================
+CONG G1 (YC-12) — giao vien tom tat
+============================================================
+  ROUGE-L giao vien (val, tap con): 0.3764
+  ROUGE-L hoc sinh  (TN-02): 0.3059
+  ✓ QUA CONG — giao vien manh hon +0.0705

@@ -1,0 +1,42 @@
+2026-08-21 11:43:36.862272: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-21 11:43:36.882626: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-21 11:43:36.882676: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-21 11:43:36.883358: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-21 11:43:36.886804: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-21 11:43:37.397684: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[data] nap train/val (limit=khong)...
+[data] train 19513 bai | val 6504 bai
+    ep1 200/1220 loss 0.1314
+    ep1 400/1220 loss 0.1015
+    ep1 600/1220 loss 0.0887
+    ep1 800/1220 loss 0.0813
+    ep1 1000/1220 loss 0.0765
+    ep1 1200/1220 loss 0.0729
+[ep 1] loss 0.0727 | val Key-F1 0.2038 (P 0.6239 R 0.1218) | 371s
+    luu -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_key.pt
+    ep2 200/1220 loss 0.0491
+    ep2 400/1220 loss 0.0494
+    ep2 600/1220 loss 0.0499
+    ep2 800/1220 loss 0.0495
+    ep2 1000/1220 loss 0.0491
+    ep2 1200/1220 loss 0.0490
+[ep 2] loss 0.0490 | val Key-F1 0.2854 (P 0.5159 R 0.1973) | 380s
+    luu -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_key.pt
+    ep3 200/1220 loss 0.0424
+    ep3 400/1220 loss 0.0416
+    ep3 600/1220 loss 0.0416
+    ep3 800/1220 loss 0.0416
+    ep3 1000/1220 loss 0.0415
+    ep3 1200/1220 loss 0.0416
+[ep 3] loss 0.0417 | val Key-F1 0.2926 (P 0.5389 R 0.2008) | 370s
+    luu -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_key.pt
+
+============================================================
+CONG G1 (YC-12) — giao vien tu khoa
+============================================================
+  Key-F1 giao vien (val): 0.2926
+  Key-F1 hoc sinh  (TN-02): 0.4397
+  ✗ TRUOT CONG — giao vien KHONG manh hon hoc sinh.
+    Chung cat tu giao vien yeu hon hoc tro la vo nghia.
+    Theo YC-12: dung huong, hoac doi giao vien (PhoBERT-large/XLM-R).

@@ -1,0 +1,35 @@
+2026-08-21 12:21:44.397057: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-21 12:21:44.418740: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-21 12:21:44.418784: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-21 12:21:44.419427: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-21 12:21:44.422562: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-21 12:21:45.051087: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[data] val 6504 bai | ckpt /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_sum
+  800/6504 — 72s
+  1600/6504 — 155s
+  2400/6504 — 252s
+  3200/6504 — 348s
+  4000/6504 — 450s
+  4800/6504 — 566s
+  5600/6504 — 687s
+  6400/6504 — 782s
+
+==============================================================
+GIAO VIEN TOM TAT — TOAN BO val (6504 bai)
+==============================================================
+  ROUGE-1      0.5797
+  ROUGE-2      0.2715
+  ROUGE-L      0.3842
+  Novel-1gram  0.0801
+  Novel-2gram  0.2711
+  Novel-3gram  0.4202
+  thoi gian    798s
+
+==============================================================
+CONG G1 (YC-12) — giao vien tom tat, do tren TOAN TAP
+==============================================================
+  ROUGE-L giao vien (val, 6504 bai): 0.3842
+  ROUGE-L hoc sinh  (val, 6504 bai):     0.3059
+  ✓ QUA CONG — giao vien manh hon +0.0783
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/TN-03_teacher_sum_val_full.txt

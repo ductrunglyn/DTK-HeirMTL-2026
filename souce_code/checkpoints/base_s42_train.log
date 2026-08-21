@@ -1,0 +1,590 @@
+
+===== TRAIN SESSION 2026-08-19 20:09:16 | log → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_train.log =====
+🔒 Đã cố định Seed = 42
+[SEED] 42
+Using device: cuda
+[data] Pre-split: train=/home/hoangtrung/hdtrungoi/TransMTL_OntoKG/data_split/train.csv | val=/home/hoangtrung/hdtrungoi/TransMTL_OntoKG/data_split/val.csv | tokenizer corpus=/home/hoangtrung/hdtrungoi/TransMTL_OntoKG/data_split/trainval.csv
+Dang load FastText model tu /home/hoangtrung/hdtrungoi/CoKhanh/TransMTL_K-Fold/word_embedding_pretrain/cc.vi.300.bin...
+Dang tao ma tran embedding co so...
+Da tao vector: 39999/40000
+  Exact: 8422 | Compound: 0 | Generated: 31577
+Initializing TransformerMTL...
+Model: Loaded embedding matrix with shape torch.Size([40000, 300])
+Model: Copy mechanism ENABLED.
+Param group sizes: summary=17401197, shared=18422350, crf=1540, fkd_proj=0
+Epoch 1/100 | Train Loss 3.1072 | Val SumLoss 5.6437 | Val KeyLoss 0.0053
+Metrics: ROUGE1 0.1523 | Key F1 0.0008 | Val Score 0.3054 | time 302.5s
+Auto-balancing weights: Sum ~ 0.5076, Key ~ 0.4924
+Running avg norm: avg_sum=5.696430, avg_key=0.006503
+LR (shared): 5.00e-05 | GPU peak: 9.47 GiB
+💾 Saved BEST ROUGE1 0.1523 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 0.3054 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 2/100 | Train Loss 2.8098 | Val SumLoss 5.4109 | Val KeyLoss 0.0048
+Metrics: ROUGE1 0.1633 | Key F1 0.0063 | Val Score 0.3329 | time 302.3s
+Auto-balancing weights: Sum ~ 0.5049, Key ~ 0.4951
+Running avg norm: avg_sum=5.461673, avg_key=0.005295
+LR (shared): 5.00e-05 | GPU peak: 9.53 GiB
+💾 Saved BEST ROUGE1 0.1633 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 0.3329 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 3/100 | Train Loss 2.6835 | Val SumLoss 5.1717 | Val KeyLoss 0.0043
+Metrics: ROUGE1 0.2580 | Key F1 0.1048 | Val Score 0.6209 | time 298.8s
+Auto-balancing weights: Sum ~ 0.5032, Key ~ 0.4968
+Running avg norm: avg_sum=5.252306, avg_key=0.004774
+LR (shared): 5.00e-05 | GPU peak: 9.42 GiB
+💾 Saved BEST ROUGE1 0.2580 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 0.6209 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 4/100 | Train Loss 2.5727 | Val SumLoss 4.9997 | Val KeyLoss 0.0038
+Metrics: ROUGE1 0.2052 | Key F1 0.2341 | Val Score 0.6445 | time 309.3s
+Auto-balancing weights: Sum ~ 0.5026, Key ~ 0.4974
+Running avg norm: avg_sum=5.079867, avg_key=0.004498
+LR (shared): 5.00e-05 | GPU peak: 9.14 GiB
+[GUARD] val_score 0.6445 cao hơn best nhưng ROUGE1 0.2052 < 92% đỉnh 0.2580 → KHÔNG lưu (tránh checkpoint F1-nháy).
+Epoch 5/100 | Train Loss 2.4823 | Val SumLoss 4.8477 | Val KeyLoss 0.0041
+Metrics: ROUGE1 0.2697 | Key F1 0.3907 | Val Score 0.9302 | time 298.7s
+Auto-balancing weights: Sum ~ 0.5018, Key ~ 0.4982
+Running avg norm: avg_sum=4.910233, avg_key=0.004376
+LR (shared): 5.00e-05 | GPU peak: 9.62 GiB
+💾 Saved BEST ROUGE1 0.2697 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 0.9302 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 6/100 | Train Loss 2.4066 | Val SumLoss 4.7196 | Val KeyLoss 0.0035
+Metrics: ROUGE1 0.2308 | Key F1 0.3578 | Val Score 0.8195 | time 308.1s
+Auto-balancing weights: Sum ~ 0.4988, Key ~ 0.5012
+Running avg norm: avg_sum=4.771978, avg_key=0.003793
+LR (shared): 5.00e-05 | GPU peak: 9.62 GiB
+Epoch 7/100 | Train Loss 2.3372 | Val SumLoss 4.6161 | Val KeyLoss 0.0034
+Metrics: ROUGE1 0.2516 | Key F1 0.3281 | Val Score 0.8312 | time 305.4s
+Auto-balancing weights: Sum ~ 0.4997, Key ~ 0.5003
+Running avg norm: avg_sum=4.652321, avg_key=0.003834
+LR (shared): 5.00e-05 | GPU peak: 9.59 GiB
+Epoch 8/100 | Train Loss 2.2786 | Val SumLoss 4.5371 | Val KeyLoss 0.0036
+Metrics: ROUGE1 0.2620 | Key F1 0.4101 | Val Score 0.9340 | time 227.1s
+Auto-balancing weights: Sum ~ 0.4986, Key ~ 0.5014
+Running avg norm: avg_sum=4.536847, avg_key=0.003672
+LR (shared): 5.00e-05 | GPU peak: 9.42 GiB
+✅ Saved BEST SCORE model: 0.9340 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 9/100 | Train Loss 2.2224 | Val SumLoss 4.4420 | Val KeyLoss 0.0034
+Metrics: ROUGE1 0.2946 | Key F1 0.4075 | Val Score 0.9967 | time 216.6s
+Auto-balancing weights: Sum ~ 0.4983, Key ~ 0.5017
+Running avg norm: avg_sum=4.442310, avg_key=0.003557
+LR (shared): 5.00e-05 | GPU peak: 9.41 GiB
+💾 Saved BEST ROUGE1 0.2946 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 0.9967 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 10/100 | Train Loss 2.1717 | Val SumLoss 4.3683 | Val KeyLoss 0.0034
+Metrics: ROUGE1 0.2897 | Key F1 0.4212 | Val Score 1.0006 | time 216.7s
+Auto-balancing weights: Sum ~ 0.4989, Key ~ 0.5011
+Running avg norm: avg_sum=4.334154, avg_key=0.003534
+LR (shared): 5.00e-05 | GPU peak: 9.26 GiB
+✅ Saved BEST SCORE model: 1.0006 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 11/100 | Train Loss 2.1236 | Val SumLoss 4.3126 | Val KeyLoss 0.0033
+Metrics: ROUGE1 0.3278 | Key F1 0.4231 | Val Score 1.0788 | time 219.6s
+Auto-balancing weights: Sum ~ 0.4991, Key ~ 0.5009
+Running avg norm: avg_sum=4.237417, avg_key=0.003507
+LR (shared): 5.00e-05 | GPU peak: 9.39 GiB
+💾 Saved BEST ROUGE1 0.3278 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 1.0788 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 12/100 | Train Loss 2.0813 | Val SumLoss 4.2451 | Val KeyLoss 0.0033
+Metrics: ROUGE1 0.3356 | Key F1 0.4194 | Val Score 1.0907 | time 221.2s
+Auto-balancing weights: Sum ~ 0.4981, Key ~ 0.5019
+Running avg norm: avg_sum=4.167413, avg_key=0.003355
+LR (shared): 5.00e-05 | GPU peak: 9.35 GiB
+💾 Saved BEST ROUGE1 0.3356 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 1.0907 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 13/100 | Train Loss 2.0397 | Val SumLoss 4.2033 | Val KeyLoss 0.0031
+Metrics: ROUGE1 0.3622 | Key F1 0.3360 | Val Score 1.0604 | time 220.0s
+Auto-balancing weights: Sum ~ 0.4997, Key ~ 0.5003
+Running avg norm: avg_sum=4.067999, avg_key=0.003450
+LR (shared): 5.00e-05 | GPU peak: 9.57 GiB
+💾 Saved BEST ROUGE1 0.3622 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 14/100 | Train Loss 2.0027 | Val SumLoss 4.1519 | Val KeyLoss 0.0032
+Metrics: ROUGE1 0.3618 | Key F1 0.4118 | Val Score 1.1355 | time 219.8s
+Auto-balancing weights: Sum ~ 0.5000, Key ~ 0.5000
+Running avg norm: avg_sum=3.991232, avg_key=0.003647
+LR (shared): 5.00e-05 | GPU peak: 9.56 GiB
+✅ Saved BEST SCORE model: 1.1355 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 15/100 | Train Loss 1.9686 | Val SumLoss 4.1172 | Val KeyLoss 0.0031
+Metrics: ROUGE1 0.3765 | Key F1 0.3858 | Val Score 1.1389 | time 219.1s
+Auto-balancing weights: Sum ~ 0.4990, Key ~ 0.5010
+Running avg norm: avg_sum=3.946159, avg_key=0.003369
+LR (shared): 5.00e-05 | GPU peak: 9.62 GiB
+💾 Saved BEST ROUGE1 0.3765 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 1.1389 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 16/100 | Train Loss 1.9332 | Val SumLoss 4.0710 | Val KeyLoss 0.0030
+Metrics: ROUGE1 0.3942 | Key F1 0.3469 | Val Score 1.1353 | time 225.3s
+Auto-balancing weights: Sum ~ 0.4994, Key ~ 0.5006
+Running avg norm: avg_sum=3.880986, avg_key=0.003361
+LR (shared): 5.00e-05 | GPU peak: 9.62 GiB
+💾 Saved BEST ROUGE1 0.3942 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 17/100 | Train Loss 1.9018 | Val SumLoss 4.0481 | Val KeyLoss 0.0032
+Metrics: ROUGE1 0.3972 | Key F1 0.3939 | Val Score 1.1883 | time 259.1s
+Auto-balancing weights: Sum ~ 0.4996, Key ~ 0.5004
+Running avg norm: avg_sum=3.810339, avg_key=0.003386
+LR (shared): 5.00e-05 | GPU peak: 9.22 GiB
+💾 Saved BEST ROUGE1 0.3972 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 1.1883 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 18/100 | Train Loss 1.8774 | Val SumLoss 4.0256 | Val KeyLoss 0.0033
+Metrics: ROUGE1 0.4147 | Key F1 0.3665 | Val Score 1.1959 | time 216.2s
+Auto-balancing weights: Sum ~ 0.5040, Key ~ 0.4960
+Running avg norm: avg_sum=3.749238, avg_key=0.003774
+LR (shared): 5.00e-05 | GPU peak: 9.40 GiB
+💾 Saved BEST ROUGE1 0.4147 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 1.1959 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 19/100 | Train Loss 1.8632 | Val SumLoss 3.9845 | Val KeyLoss 0.0038
+Metrics: ROUGE1 0.4137 | Key F1 0.3330 | Val Score 1.1605 | time 217.0s
+Auto-balancing weights: Sum ~ 0.5066, Key ~ 0.4934
+Running avg norm: avg_sum=3.691619, avg_key=0.003941
+LR (shared): 5.00e-05 | GPU peak: 9.62 GiB
+Epoch 20/100 | Train Loss 1.8435 | Val SumLoss 3.9583 | Val KeyLoss 0.0038
+Metrics: ROUGE1 0.4105 | Key F1 0.3991 | Val Score 1.2201 | time 277.3s
+Auto-balancing weights: Sum ~ 0.5077, Key ~ 0.4923
+Running avg norm: avg_sum=3.631515, avg_key=0.004049
+LR (shared): 5.00e-05 | GPU peak: 9.53 GiB
+✅ Saved BEST SCORE model: 1.2201 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 21/100 | Train Loss 1.8254 | Val SumLoss 3.9465 | Val KeyLoss 0.0043
+Metrics: ROUGE1 0.4194 | Key F1 0.4252 | Val Score 1.2640 | time 310.6s
+Auto-balancing weights: Sum ~ 0.5104, Key ~ 0.4896
+Running avg norm: avg_sum=3.585541, avg_key=0.004328
+LR (shared): 5.00e-05 | GPU peak: 9.54 GiB
+💾 Saved BEST ROUGE1 0.4194 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 1.2640 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 22/100 | Train Loss 1.8103 | Val SumLoss 3.9266 | Val KeyLoss 0.0045
+Metrics: ROUGE1 0.4339 | Key F1 0.3677 | Val Score 1.2356 | time 338.1s
+Auto-balancing weights: Sum ~ 0.5142, Key ~ 0.4858
+Running avg norm: avg_sum=3.526410, avg_key=0.004568
+LR (shared): 5.00e-05 | GPU peak: 9.59 GiB
+💾 Saved BEST ROUGE1 0.4339 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 23/100 | Train Loss 1.7992 | Val SumLoss 3.9050 | Val KeyLoss 0.0057
+Metrics: ROUGE1 0.4214 | Key F1 0.4132 | Val Score 1.2561 | time 473.4s
+Auto-balancing weights: Sum ~ 0.5215, Key ~ 0.4785
+Running avg norm: avg_sum=3.497580, avg_key=0.005435
+LR (shared): 5.00e-05 | GPU peak: 9.61 GiB
+Epoch 24/100 | Train Loss 1.8110 | Val SumLoss 3.8827 | Val KeyLoss 0.0061
+Metrics: ROUGE1 0.4255 | Key F1 0.2596 | Val Score 1.1107 | time 480.1s
+Auto-balancing weights: Sum ~ 0.5313, Key ~ 0.4687
+Running avg norm: avg_sum=3.436749, avg_key=0.006639
+LR (shared): 5.00e-05 | GPU peak: 9.62 GiB
+Epoch 25/100 | Train Loss 1.8055 | Val SumLoss 3.8878 | Val KeyLoss 0.0062
+Metrics: ROUGE1 0.4392 | Key F1 0.1953 | Val Score 1.0737 | time 490.4s
+Auto-balancing weights: Sum ~ 0.5327, Key ~ 0.4673
+Running avg norm: avg_sum=3.400119, avg_key=0.006568
+LR (shared): 5.00e-05 | GPU peak: 9.43 GiB
+💾 Saved BEST ROUGE1 0.4392 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+[RESCUE] Key F1 0.1953 < 50% đỉnh 0.4252 → khôi phục nhánh key từ đỉnh + reset AdamW.
+Epoch 26/100 | Train Loss 1.7440 | Val SumLoss 3.8662 | Val KeyLoss 0.0045
+Metrics: ROUGE1 0.4443 | Key F1 0.3166 | Val Score 1.2053 | time 471.2s
+Auto-balancing weights: Sum ~ 0.5165, Key ~ 0.4835
+Running avg norm: avg_sum=3.352722, avg_key=0.004925
+LR (shared): 5.00e-05 | GPU peak: 9.56 GiB
+💾 Saved BEST ROUGE1 0.4443 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+[INFO] No improvement in 5 epochs.
+Epoch 27/100 | Train Loss 1.7150 | Val SumLoss 3.8402 | Val KeyLoss 0.0058
+Metrics: ROUGE1 0.4445 | Key F1 0.3394 | Val Score 1.2284 | time 485.2s
+Auto-balancing weights: Sum ~ 0.5271, Key ~ 0.4729
+Running avg norm: avg_sum=3.289689, avg_key=0.005893
+LR (shared): 5.00e-05 | GPU peak: 9.44 GiB
+💾 Saved BEST ROUGE1 0.4445 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 28/100 | Train Loss 1.7238 | Val SumLoss 3.8449 | Val KeyLoss 0.0060
+Metrics: ROUGE1 0.4472 | Key F1 0.2514 | Val Score 1.1458 | time 367.5s
+Auto-balancing weights: Sum ~ 0.5315, Key ~ 0.4685
+Running avg norm: avg_sum=3.261451, avg_key=0.006341
+LR (shared): 5.00e-05 | GPU peak: 9.54 GiB
+💾 Saved BEST ROUGE1 0.4472 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 29/100 | Train Loss 1.7155 | Val SumLoss 3.8282 | Val KeyLoss 0.0058
+Metrics: ROUGE1 0.4494 | Key F1 0.2129 | Val Score 1.1116 | time 339.7s
+Auto-balancing weights: Sum ~ 0.5329, Key ~ 0.4671
+Running avg norm: avg_sum=3.227098, avg_key=0.006380
+LR (shared): 5.00e-05 | GPU peak: 9.62 GiB
+💾 Saved BEST ROUGE1 0.4494 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 30/100 | Train Loss 1.7062 | Val SumLoss 3.8214 | Val KeyLoss 0.0060
+Metrics: ROUGE1 0.4545 | Key F1 0.2856 | Val Score 1.1946 | time 357.8s
+Auto-balancing weights: Sum ~ 0.5347, Key ~ 0.4653
+Running avg norm: avg_sum=3.210017, avg_key=0.006634
+LR (shared): 5.00e-05 | GPU peak: 9.42 GiB
+💾 Saved BEST ROUGE1 0.4545 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 31/100 | Train Loss 1.6919 | Val SumLoss 3.8151 | Val KeyLoss 0.0067
+Metrics: ROUGE1 0.4639 | Key F1 0.3295 | Val Score 1.2573 | time 315.1s
+Auto-balancing weights: Sum ~ 0.5369, Key ~ 0.4631
+Running avg norm: avg_sum=3.174323, avg_key=0.006731
+LR (shared): 5.00e-05 | GPU peak: 9.27 GiB
+💾 Saved BEST ROUGE1 0.4639 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+[INFO] No improvement in 5 epochs.
+Epoch 32/100 | Train Loss 1.7082 | Val SumLoss 3.7896 | Val KeyLoss 0.0091
+Metrics: ROUGE1 0.4607 | Key F1 0.1936 | Val Score 1.1150 | time 341.1s
+Auto-balancing weights: Sum ~ 0.5580, Key ~ 0.4420
+Running avg norm: avg_sum=3.112703, avg_key=0.009280
+LR (shared): 5.00e-05 | GPU peak: 9.55 GiB
+[RESCUE] Key F1 0.1936 < 50% đỉnh 0.4252 → khôi phục nhánh key từ đỉnh + reset AdamW.
+Epoch 33/100 | Train Loss 1.6825 | Val SumLoss 3.7994 | Val KeyLoss 0.0060
+Metrics: ROUGE1 0.4612 | Key F1 0.3782 | Val Score 1.3006 | time 450.9s
+Auto-balancing weights: Sum ~ 0.5309, Key ~ 0.4691
+Running avg norm: avg_sum=3.142058, avg_key=0.005859
+LR (shared): 5.00e-05 | GPU peak: 9.30 GiB
+✅ Saved BEST SCORE model: 1.3006 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 34/100 | Train Loss 1.6288 | Val SumLoss 3.7723 | Val KeyLoss 0.0060
+Metrics: ROUGE1 0.4635 | Key F1 0.3810 | Val Score 1.3081 | time 665.9s
+Auto-balancing weights: Sum ~ 0.5318, Key ~ 0.4682
+Running avg norm: avg_sum=3.060514, avg_key=0.005969
+LR (shared): 5.00e-05 | GPU peak: 9.61 GiB
+✅ Saved BEST SCORE model: 1.3081 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 35/100 | Train Loss 1.6090 | Val SumLoss 3.7686 | Val KeyLoss 0.0062
+Metrics: ROUGE1 0.4667 | Key F1 0.3385 | Val Score 1.2720 | time 716.7s
+Auto-balancing weights: Sum ~ 0.5353, Key ~ 0.4647
+Running avg norm: avg_sum=3.013219, avg_key=0.006093
+LR (shared): 5.00e-05 | GPU peak: 9.44 GiB
+💾 Saved BEST ROUGE1 0.4667 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 36/100 | Train Loss 1.5956 | Val SumLoss 3.7564 | Val KeyLoss 0.0053
+Metrics: ROUGE1 0.4637 | Key F1 0.3645 | Val Score 1.2920 | time 664.2s
+Auto-balancing weights: Sum ~ 0.5362, Key ~ 0.4638
+Running avg norm: avg_sum=2.999873, avg_key=0.006176
+LR (shared): 5.00e-05 | GPU peak: 9.50 GiB
+Epoch 37/100 | Train Loss 1.5951 | Val SumLoss 3.7508 | Val KeyLoss 0.0078
+Metrics: ROUGE1 0.4767 | Key F1 0.4286 | Val Score 1.3820 | time 685.6s
+Auto-balancing weights: Sum ~ 0.5493, Key ~ 0.4507
+Running avg norm: avg_sum=2.943192, avg_key=0.007536
+LR (shared): 5.00e-05 | GPU peak: 9.21 GiB
+💾 Saved BEST ROUGE1 0.4767 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 1.3820 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 38/100 | Train Loss 1.6066 | Val SumLoss 3.7485 | Val KeyLoss 0.0091
+Metrics: ROUGE1 0.4828 | Key F1 0.3822 | Val Score 1.3479 | time 499.3s
+Auto-balancing weights: Sum ~ 0.5568, Key ~ 0.4432
+Running avg norm: avg_sum=2.910028, avg_key=0.008298
+LR (shared): 5.00e-05 | GPU peak: 9.44 GiB
+💾 Saved BEST ROUGE1 0.4828 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 39/100 | Train Loss 1.6130 | Val SumLoss 3.7574 | Val KeyLoss 0.0081
+Metrics: ROUGE1 0.4772 | Key F1 0.3791 | Val Score 1.3334 | time 454.1s
+Auto-balancing weights: Sum ~ 0.5589, Key ~ 0.4411
+Running avg norm: avg_sum=2.896702, avg_key=0.008499
+LR (shared): 5.00e-05 | GPU peak: 9.34 GiB
+Epoch 40/100 | Train Loss 1.6105 | Val SumLoss 3.7639 | Val KeyLoss 0.0065
+Metrics: ROUGE1 0.4658 | Key F1 0.2479 | Val Score 1.1795 | time 684.6s
+Auto-balancing weights: Sum ~ 0.5606, Key ~ 0.4394
+Running avg norm: avg_sum=2.879777, avg_key=0.008556
+LR (shared): 5.00e-05 | GPU peak: 9.19 GiB
+Epoch 41/100 | Train Loss 1.6020 | Val SumLoss 3.7678 | Val KeyLoss 0.0109
+Metrics: ROUGE1 0.4741 | Key F1 0.2723 | Val Score 1.2205 | time 317.1s
+Auto-balancing weights: Sum ~ 0.5627, Key ~ 0.4373
+Running avg norm: avg_sum=2.849262, avg_key=0.008812
+LR (shared): 5.00e-05 | GPU peak: 9.56 GiB
+Epoch 42/100 | Train Loss 1.5991 | Val SumLoss 3.7427 | Val KeyLoss 0.0079
+Metrics: ROUGE1 0.4767 | Key F1 0.3244 | Val Score 1.2778 | time 315.4s
+Auto-balancing weights: Sum ~ 0.5611, Key ~ 0.4389
+Running avg norm: avg_sum=2.856152, avg_key=0.008708
+LR (shared): 5.00e-05 | GPU peak: 9.54 GiB
+[INFO] No improvement in 5 epochs.
+Epoch 43/100 | Train Loss 1.5919 | Val SumLoss 3.7539 | Val KeyLoss 0.0113
+Metrics: ROUGE1 0.4750 | Key F1 0.2907 | Val Score 1.2408 | time 318.5s
+Auto-balancing weights: Sum ~ 0.5612, Key ~ 0.4388
+Running avg norm: avg_sum=2.867198, avg_key=0.008674
+LR (shared): 5.00e-05 | GPU peak: 9.34 GiB
+Epoch 44/100 | Train Loss 1.5881 | Val SumLoss 3.7907 | Val KeyLoss 0.0094
+Metrics: ROUGE1 0.4767 | Key F1 0.4191 | Val Score 1.3725 | time 316.9s
+Auto-balancing weights: Sum ~ 0.5618, Key ~ 0.4382
+Running avg norm: avg_sum=2.847990, avg_key=0.008717
+LR (shared): 5.00e-05 | GPU peak: 9.56 GiB
+Epoch 45/100 | Train Loss 1.5979 | Val SumLoss 3.7352 | Val KeyLoss 0.0119
+Metrics: ROUGE1 0.4755 | Key F1 0.4004 | Val Score 1.3515 | time 311.3s
+Auto-balancing weights: Sum ~ 0.5742, Key ~ 0.4258
+Running avg norm: avg_sum=2.818788, avg_key=0.011030
+LR (shared): 5.00e-05 | GPU peak: 9.55 GiB
+Epoch 46/100 | Train Loss 1.6101 | Val SumLoss 3.7311 | Val KeyLoss 0.0090
+Metrics: ROUGE1 0.4829 | Key F1 0.4075 | Val Score 1.3732 | time 215.3s
+Auto-balancing weights: Sum ~ 0.5756, Key ~ 0.4244
+Running avg norm: avg_sum=2.799753, avg_key=0.011158
+LR (shared): 5.00e-05 | GPU peak: 9.34 GiB
+💾 Saved BEST ROUGE1 0.4829 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 47/100 | Train Loss 1.6012 | Val SumLoss 3.7292 | Val KeyLoss 0.0121
+Metrics: ROUGE1 0.4740 | Key F1 0.4079 | Val Score 1.3558 | time 222.5s
+Auto-balancing weights: Sum ~ 0.5797, Key ~ 0.4203
+Running avg norm: avg_sum=2.763205, avg_key=0.011720
+LR (shared): 5.00e-05 | GPU peak: 9.59 GiB
+[INFO] No improvement in 5 epochs.
+Epoch 48/100 | Train Loss 1.5926 | Val SumLoss 3.7391 | Val KeyLoss 0.0155
+Metrics: ROUGE1 0.4729 | Key F1 0.4077 | Val Score 1.3535 | time 232.7s
+Auto-balancing weights: Sum ~ 0.5797, Key ~ 0.4203
+Running avg norm: avg_sum=2.760449, avg_key=0.011699
+LR (shared): 5.00e-05 | GPU peak: 9.31 GiB
+Epoch 49/100 | Train Loss 1.5866 | Val SumLoss 3.7373 | Val KeyLoss 0.0145
+Metrics: ROUGE1 0.4831 | Key F1 0.4012 | Val Score 1.3675 | time 324.1s
+Auto-balancing weights: Sum ~ 0.5821, Key ~ 0.4179
+Running avg norm: avg_sum=2.714243, avg_key=0.011951
+LR (shared): 5.00e-05 | GPU peak: 9.49 GiB
+💾 Saved BEST ROUGE1 0.4831 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 50/100 | Train Loss 1.5766 | Val SumLoss 3.7295 | Val KeyLoss 0.0118
+Metrics: ROUGE1 0.4777 | Key F1 0.4029 | Val Score 1.3583 | time 316.7s
+Auto-balancing weights: Sum ~ 0.5842, Key ~ 0.4158
+Running avg norm: avg_sum=2.723945, avg_key=0.012214
+LR (shared): 5.00e-05 | GPU peak: 9.62 GiB
+Epoch 51/100 | Train Loss 1.5780 | Val SumLoss 3.7330 | Val KeyLoss 0.0171
+Metrics: ROUGE1 0.4857 | Key F1 0.3914 | Val Score 1.3628 | time 335.6s
+Auto-balancing weights: Sum ~ 0.5843, Key ~ 0.4157
+Running avg norm: avg_sum=2.709371, avg_key=0.012278
+LR (shared): 5.00e-05 | GPU peak: 9.62 GiB
+💾 Saved BEST ROUGE1 0.4857 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 52/100 | Train Loss 1.5680 | Val SumLoss 3.7287 | Val KeyLoss 0.0150
+Metrics: ROUGE1 0.4703 | Key F1 0.4187 | Val Score 1.3594 | time 453.3s
+Auto-balancing weights: Sum ~ 0.5863, Key ~ 0.4137
+Running avg norm: avg_sum=2.662179, avg_key=0.012682
+LR (shared): 5.00e-05 | GPU peak: 9.62 GiB
+[INFO] No improvement in 5 epochs.
+Epoch 53/100 | Train Loss 1.5634 | Val SumLoss 3.7475 | Val KeyLoss 0.0188
+Metrics: ROUGE1 0.4810 | Key F1 0.3875 | Val Score 1.3495 | time 441.0s
+Auto-balancing weights: Sum ~ 0.5857, Key ~ 0.4143
+Running avg norm: avg_sum=2.689493, avg_key=0.012640
+LR (shared): 5.00e-05 | GPU peak: 9.62 GiB
+Epoch 54/100 | Train Loss 1.5590 | Val SumLoss 3.7412 | Val KeyLoss 0.0078
+Metrics: ROUGE1 0.4845 | Key F1 0.3868 | Val Score 1.3559 | time 345.0s
+Auto-balancing weights: Sum ~ 0.5870, Key ~ 0.4130
+Running avg norm: avg_sum=2.657310, avg_key=0.012681
+LR (shared): 5.00e-05 | GPU peak: 9.41 GiB
+Epoch 55/100 | Train Loss 1.5570 | Val SumLoss 3.7282 | Val KeyLoss 0.0077
+Metrics: ROUGE1 0.4877 | Key F1 0.4096 | Val Score 1.3850 | time 302.3s
+Auto-balancing weights: Sum ~ 0.5866, Key ~ 0.4134
+Running avg norm: avg_sum=2.650393, avg_key=0.012574
+LR (shared): 5.00e-05 | GPU peak: 9.36 GiB
+💾 Saved BEST ROUGE1 0.4877 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 1.3850 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 56/100 | Train Loss 1.5527 | Val SumLoss 3.7847 | Val KeyLoss 0.0126
+Metrics: ROUGE1 0.4835 | Key F1 0.3625 | Val Score 1.3296 | time 282.3s
+Auto-balancing weights: Sum ~ 0.5837, Key ~ 0.4163
+Running avg norm: avg_sum=2.650206, avg_key=0.011683
+LR (shared): 5.00e-05 | GPU peak: 9.56 GiB
+Epoch 57/100 | Train Loss 1.5522 | Val SumLoss 3.7126 | Val KeyLoss 0.0189
+Metrics: ROUGE1 0.4899 | Key F1 0.4190 | Val Score 1.3988 | time 317.2s
+Auto-balancing weights: Sum ~ 0.5970, Key ~ 0.4030
+Running avg norm: avg_sum=2.600901, avg_key=0.016551
+LR (shared): 5.00e-05 | GPU peak: 9.53 GiB
+💾 Saved BEST ROUGE1 0.4899 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 1.3988 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 58/100 | Train Loss 1.5691 | Val SumLoss 3.7374 | Val KeyLoss 0.0208
+Metrics: ROUGE1 0.4916 | Key F1 0.4291 | Val Score 1.4123 | time 404.1s
+Auto-balancing weights: Sum ~ 0.6023, Key ~ 0.3977
+Running avg norm: avg_sum=2.611487, avg_key=0.018521
+LR (shared): 5.00e-05 | GPU peak: 9.47 GiB
+💾 Saved BEST ROUGE1 0.4916 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 1.4123 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 59/100 | Train Loss 1.5638 | Val SumLoss 3.7225 | Val KeyLoss 0.0208
+Metrics: ROUGE1 0.4899 | Key F1 0.3941 | Val Score 1.3740 | time 450.5s
+Auto-balancing weights: Sum ~ 0.6028, Key ~ 0.3972
+Running avg norm: avg_sum=2.593096, avg_key=0.018619
+LR (shared): 5.00e-05 | GPU peak: 9.42 GiB
+Epoch 60/100 | Train Loss 1.5599 | Val SumLoss 3.7105 | Val KeyLoss 0.0270
+Metrics: ROUGE1 0.4904 | Key F1 0.4232 | Val Score 1.4041 | time 442.2s
+Auto-balancing weights: Sum ~ 0.6017, Key ~ 0.3983
+Running avg norm: avg_sum=2.591069, avg_key=0.018331
+LR (shared): 5.00e-05 | GPU peak: 9.56 GiB
+Epoch 61/100 | Train Loss 1.5513 | Val SumLoss 3.7261 | Val KeyLoss 0.0262
+Metrics: ROUGE1 0.4996 | Key F1 0.4161 | Val Score 1.4152 | time 329.3s
+Auto-balancing weights: Sum ~ 0.6067, Key ~ 0.3933
+Running avg norm: avg_sum=2.542621, avg_key=0.019358
+LR (shared): 5.00e-05 | GPU peak: 9.48 GiB
+💾 Saved BEST ROUGE1 0.4996 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 1.4152 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 62/100 | Train Loss 1.5469 | Val SumLoss 3.7296 | Val KeyLoss 0.0108
+Metrics: ROUGE1 0.4903 | Key F1 0.4136 | Val Score 1.3942 | time 312.2s
+Auto-balancing weights: Sum ~ 0.6050, Key ~ 0.3950
+Running avg norm: avg_sum=2.519697, avg_key=0.019191
+LR (shared): 5.00e-05 | GPU peak: 9.62 GiB
+Epoch 63/100 | Train Loss 1.5440 | Val SumLoss 3.7392 | Val KeyLoss 0.0307
+Metrics: ROUGE1 0.4796 | Key F1 0.4307 | Val Score 1.3900 | time 334.0s
+Auto-balancing weights: Sum ~ 0.6037, Key ~ 0.3963
+Running avg norm: avg_sum=2.573933, avg_key=0.018992
+LR (shared): 5.00e-05 | GPU peak: 9.38 GiB
+Epoch 64/100 | Train Loss 1.5381 | Val SumLoss 3.7284 | Val KeyLoss 0.0184
+Metrics: ROUGE1 0.4856 | Key F1 0.4213 | Val Score 1.3925 | time 279.6s
+Auto-balancing weights: Sum ~ 0.6051, Key ~ 0.3949
+Running avg norm: avg_sum=2.538340, avg_key=0.019302
+LR (shared): 5.00e-05 | GPU peak: 9.34 GiB
+Epoch 65/100 | Train Loss 1.5332 | Val SumLoss 3.7636 | Val KeyLoss 0.0121
+Metrics: ROUGE1 0.4944 | Key F1 0.4411 | Val Score 1.4298 | time 379.5s
+Auto-balancing weights: Sum ~ 0.6068, Key ~ 0.3932
+Running avg norm: avg_sum=2.514470, avg_key=0.019722
+LR (shared): 5.00e-05 | GPU peak: 9.53 GiB
+✅ Saved BEST SCORE model: 1.4298 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 66/100 | Train Loss 1.5326 | Val SumLoss 3.7166 | Val KeyLoss 0.0270
+Metrics: ROUGE1 0.4927 | Key F1 0.4363 | Val Score 1.4217 | time 404.0s
+Auto-balancing weights: Sum ~ 0.6060, Key ~ 0.3940
+Running avg norm: avg_sum=2.524910, avg_key=0.019963
+LR (shared): 2.50e-05 | GPU peak: 9.62 GiB
+Epoch 67/100 | Train Loss 1.4957 | Val SumLoss 3.7140 | Val KeyLoss 0.0311
+Metrics: ROUGE1 0.4922 | Key F1 0.4290 | Val Score 1.4135 | time 435.8s
+Auto-balancing weights: Sum ~ 0.6062, Key ~ 0.3938
+Running avg norm: avg_sum=2.456179, avg_key=0.019253
+LR (shared): 2.50e-05 | GPU peak: 9.62 GiB
+Epoch 68/100 | Train Loss 1.4820 | Val SumLoss 3.7109 | Val KeyLoss 0.0227
+Metrics: ROUGE1 0.4984 | Key F1 0.4372 | Val Score 1.4339 | time 436.7s
+Auto-balancing weights: Sum ~ 0.6084, Key ~ 0.3916
+Running avg norm: avg_sum=2.423937, avg_key=0.020200
+LR (shared): 2.50e-05 | GPU peak: 9.44 GiB
+✅ Saved BEST SCORE model: 1.4339 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 69/100 | Train Loss 1.4765 | Val SumLoss 3.7073 | Val KeyLoss 0.0304
+Metrics: ROUGE1 0.4990 | Key F1 0.4214 | Val Score 1.4193 | time 398.3s
+Auto-balancing weights: Sum ~ 0.6098, Key ~ 0.3902
+Running avg norm: avg_sum=2.399082, avg_key=0.020831
+LR (shared): 2.50e-05 | GPU peak: 9.48 GiB
+Epoch 70/100 | Train Loss 1.4683 | Val SumLoss 3.7027 | Val KeyLoss 0.0257
+Metrics: ROUGE1 0.4961 | Key F1 0.4367 | Val Score 1.4288 | time 350.7s
+Auto-balancing weights: Sum ~ 0.6087, Key ~ 0.3913
+Running avg norm: avg_sum=2.414008, avg_key=0.020582
+LR (shared): 2.50e-05 | GPU peak: 9.19 GiB
+Epoch 71/100 | Train Loss 1.4619 | Val SumLoss 3.7332 | Val KeyLoss 0.0360
+Metrics: ROUGE1 0.4975 | Key F1 0.4396 | Val Score 1.4345 | time 313.7s
+Auto-balancing weights: Sum ~ 0.6059, Key ~ 0.3941
+Running avg norm: avg_sum=2.426743, avg_key=0.019149
+LR (shared): 2.50e-05 | GPU peak: 9.42 GiB
+✅ Saved BEST SCORE model: 1.4345 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 72/100 | Train Loss 1.4576 | Val SumLoss 3.7043 | Val KeyLoss 0.0141
+Metrics: ROUGE1 0.4953 | Key F1 0.4015 | Val Score 1.3921 | time 309.0s
+Auto-balancing weights: Sum ~ 0.6062, Key ~ 0.3938
+Running avg norm: avg_sum=2.411090, avg_key=0.019355
+LR (shared): 2.50e-05 | GPU peak: 9.48 GiB
+Epoch 73/100 | Train Loss 1.4508 | Val SumLoss 3.7111 | Val KeyLoss 0.0218
+Metrics: ROUGE1 0.5029 | Key F1 0.4121 | Val Score 1.4178 | time 308.2s
+Auto-balancing weights: Sum ~ 0.6072, Key ~ 0.3928
+Running avg norm: avg_sum=2.383033, avg_key=0.019866
+LR (shared): 2.50e-05 | GPU peak: 9.46 GiB
+💾 Saved BEST ROUGE1 0.5029 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 74/100 | Train Loss 1.4485 | Val SumLoss 3.7133 | Val KeyLoss 0.0095
+Metrics: ROUGE1 0.5066 | Key F1 0.4081 | Val Score 1.4213 | time 401.9s
+Auto-balancing weights: Sum ~ 0.6101, Key ~ 0.3899
+Running avg norm: avg_sum=2.377914, avg_key=0.021003
+LR (shared): 2.50e-05 | GPU peak: 9.62 GiB
+💾 Saved BEST ROUGE1 0.5066 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 75/100 | Train Loss 1.4463 | Val SumLoss 3.7182 | Val KeyLoss 0.0264
+Metrics: ROUGE1 0.5049 | Key F1 0.4355 | Val Score 1.4452 | time 446.7s
+Auto-balancing weights: Sum ~ 0.6083, Key ~ 0.3917
+Running avg norm: avg_sum=2.369616, avg_key=0.020545
+LR (shared): 2.50e-05 | GPU peak: 9.38 GiB
+✅ Saved BEST SCORE model: 1.4452 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 76/100 | Train Loss 1.4390 | Val SumLoss 3.7087 | Val KeyLoss 0.0303
+Metrics: ROUGE1 0.5026 | Key F1 0.4281 | Val Score 1.4332 | time 456.0s
+Auto-balancing weights: Sum ~ 0.6098, Key ~ 0.3902
+Running avg norm: avg_sum=2.339674, avg_key=0.021277
+LR (shared): 1.25e-05 | GPU peak: 9.59 GiB
+Epoch 77/100 | Train Loss 1.4246 | Val SumLoss 3.7075 | Val KeyLoss 0.0250
+Metrics: ROUGE1 0.5020 | Key F1 0.4289 | Val Score 1.4329 | time 418.7s
+Auto-balancing weights: Sum ~ 0.6115, Key ~ 0.3885
+Running avg norm: avg_sum=2.303918, avg_key=0.021307
+LR (shared): 1.25e-05 | GPU peak: 9.36 GiB
+Epoch 78/100 | Train Loss 1.4188 | Val SumLoss 3.7130 | Val KeyLoss 0.0321
+Metrics: ROUGE1 0.5012 | Key F1 0.4256 | Val Score 1.4281 | time 453.4s
+Auto-balancing weights: Sum ~ 0.6115, Key ~ 0.3885
+Running avg norm: avg_sum=2.298100, avg_key=0.021417
+LR (shared): 1.25e-05 | GPU peak: 9.45 GiB
+Epoch 79/100 | Train Loss 1.4146 | Val SumLoss 3.7101 | Val KeyLoss 0.0239
+Metrics: ROUGE1 0.5054 | Key F1 0.4326 | Val Score 1.4434 | time 337.2s
+Auto-balancing weights: Sum ~ 0.6114, Key ~ 0.3886
+Running avg norm: avg_sum=2.317671, avg_key=0.021466
+LR (shared): 1.25e-05 | GPU peak: 9.30 GiB
+Epoch 80/100 | Train Loss 1.4107 | Val SumLoss 3.7079 | Val KeyLoss 0.0280
+Metrics: ROUGE1 0.5034 | Key F1 0.4238 | Val Score 1.4307 | time 247.1s
+Auto-balancing weights: Sum ~ 0.6135, Key ~ 0.3865
+Running avg norm: avg_sum=2.294389, avg_key=0.022160
+LR (shared): 1.25e-05 | GPU peak: 9.59 GiB
+[INFO] No improvement in 5 epochs.
+Epoch 81/100 | Train Loss 1.4077 | Val SumLoss 3.7069 | Val KeyLoss 0.0238
+Metrics: ROUGE1 0.5046 | Key F1 0.4264 | Val Score 1.4357 | time 267.2s
+Auto-balancing weights: Sum ~ 0.6108, Key ~ 0.3892
+Running avg norm: avg_sum=2.298986, avg_key=0.021196
+LR (shared): 1.25e-05 | GPU peak: 9.56 GiB
+Epoch 82/100 | Train Loss 1.4034 | Val SumLoss 3.7068 | Val KeyLoss 0.0287
+Metrics: ROUGE1 0.5037 | Key F1 0.4307 | Val Score 1.4380 | time 362.6s
+Auto-balancing weights: Sum ~ 0.6144, Key ~ 0.3856
+Running avg norm: avg_sum=2.294262, avg_key=0.022529
+LR (shared): 6.25e-06 | GPU peak: 9.62 GiB
+Epoch 83/100 | Train Loss 1.4008 | Val SumLoss 3.7093 | Val KeyLoss 0.0267
+Metrics: ROUGE1 0.5070 | Key F1 0.4396 | Val Score 1.4536 | time 395.4s
+Auto-balancing weights: Sum ~ 0.6145, Key ~ 0.3855
+Running avg norm: avg_sum=2.264554, avg_key=0.022396
+LR (shared): 6.25e-06 | GPU peak: 9.59 GiB
+💾 Saved BEST ROUGE1 0.5070 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+✅ Saved BEST SCORE model: 1.4536 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 84/100 | Train Loss 1.3968 | Val SumLoss 3.7053 | Val KeyLoss 0.0314
+Metrics: ROUGE1 0.5044 | Key F1 0.4383 | Val Score 1.4472 | time 460.3s
+Auto-balancing weights: Sum ~ 0.6161, Key ~ 0.3839
+Running avg norm: avg_sum=2.261134, avg_key=0.022822
+LR (shared): 6.25e-06 | GPU peak: 9.45 GiB
+Epoch 85/100 | Train Loss 1.3976 | Val SumLoss 3.7121 | Val KeyLoss 0.0248
+Metrics: ROUGE1 0.5052 | Key F1 0.4334 | Val Score 1.4438 | time 380.2s
+Auto-balancing weights: Sum ~ 0.6159, Key ~ 0.3841
+Running avg norm: avg_sum=2.244772, avg_key=0.022598
+LR (shared): 6.25e-06 | GPU peak: 9.26 GiB
+Epoch 86/100 | Train Loss 1.3944 | Val SumLoss 3.7110 | Val KeyLoss 0.0313
+Metrics: ROUGE1 0.5038 | Key F1 0.4360 | Val Score 1.4436 | time 306.9s
+Auto-balancing weights: Sum ~ 0.6163, Key ~ 0.3837
+Running avg norm: avg_sum=2.257221, avg_key=0.022773
+LR (shared): 6.25e-06 | GPU peak: 9.40 GiB
+Epoch 87/100 | Train Loss 1.3911 | Val SumLoss 3.7119 | Val KeyLoss 0.0290
+Metrics: ROUGE1 0.5027 | Key F1 0.4404 | Val Score 1.4458 | time 377.7s
+Auto-balancing weights: Sum ~ 0.6152, Key ~ 0.3848
+Running avg norm: avg_sum=2.250067, avg_key=0.022354
+LR (shared): 6.25e-06 | GPU peak: 9.31 GiB
+Epoch 88/100 | Train Loss 1.3933 | Val SumLoss 3.7112 | Val KeyLoss 0.0262
+Metrics: ROUGE1 0.5055 | Key F1 0.4383 | Val Score 1.4493 | time 338.1s
+Auto-balancing weights: Sum ~ 0.6187, Key ~ 0.3813
+Running avg norm: avg_sum=2.223994, avg_key=0.023408
+LR (shared): 5.00e-06 | GPU peak: 9.61 GiB
+[INFO] No improvement in 5 epochs.
+Epoch 89/100 | Train Loss 1.3917 | Val SumLoss 3.7128 | Val KeyLoss 0.0310
+Metrics: ROUGE1 0.5045 | Key F1 0.4400 | Val Score 1.4489 | time 336.7s
+Auto-balancing weights: Sum ~ 0.6193, Key ~ 0.3807
+Running avg norm: avg_sum=2.228214, avg_key=0.023361
+LR (shared): 5.00e-06 | GPU peak: 9.27 GiB
+Epoch 90/100 | Train Loss 1.3890 | Val SumLoss 3.7104 | Val KeyLoss 0.0246
+Metrics: ROUGE1 0.5059 | Key F1 0.4405 | Val Score 1.4523 | time 340.8s
+Auto-balancing weights: Sum ~ 0.6192, Key ~ 0.3808
+Running avg norm: avg_sum=2.229332, avg_key=0.023493
+LR (shared): 5.00e-06 | GPU peak: 9.62 GiB
+Epoch 91/100 | Train Loss 1.3840 | Val SumLoss 3.7094 | Val KeyLoss 0.0267
+Metrics: ROUGE1 0.5068 | Key F1 0.4403 | Val Score 1.4538 | time 417.3s
+Auto-balancing weights: Sum ~ 0.6167, Key ~ 0.3833
+Running avg norm: avg_sum=2.233736, avg_key=0.022894
+LR (shared): 5.00e-06 | GPU peak: 9.34 GiB
+✅ Saved BEST SCORE model: 1.4538 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt
+Epoch 92/100 | Train Loss 1.3813 | Val SumLoss 3.7113 | Val KeyLoss 0.0245
+Metrics: ROUGE1 0.5048 | Key F1 0.4338 | Val Score 1.4434 | time 447.2s
+Auto-balancing weights: Sum ~ 0.6159, Key ~ 0.3841
+Running avg norm: avg_sum=2.238377, avg_key=0.022271
+LR (shared): 5.00e-06 | GPU peak: 9.56 GiB
+Epoch 93/100 | Train Loss 1.3810 | Val SumLoss 3.7126 | Val KeyLoss 0.0300
+Metrics: ROUGE1 0.5063 | Key F1 0.4324 | Val Score 1.4449 | time 430.7s
+Auto-balancing weights: Sum ~ 0.6166, Key ~ 0.3834
+Running avg norm: avg_sum=2.228083, avg_key=0.022835
+LR (shared): 5.00e-06 | GPU peak: 9.09 GiB
+Epoch 94/100 | Train Loss 1.3811 | Val SumLoss 3.7098 | Val KeyLoss 0.0248
+Metrics: ROUGE1 0.5036 | Key F1 0.4306 | Val Score 1.4378 | time 371.7s
+Auto-balancing weights: Sum ~ 0.6164, Key ~ 0.3836
+Running avg norm: avg_sum=2.230526, avg_key=0.022782
+LR (shared): 5.00e-06 | GPU peak: 9.59 GiB
+Epoch 95/100 | Train Loss 1.3794 | Val SumLoss 3.7108 | Val KeyLoss 0.0329
+Metrics: ROUGE1 0.5078 | Key F1 0.4304 | Val Score 1.4459 | time 314.1s
+Auto-balancing weights: Sum ~ 0.6159, Key ~ 0.3841
+Running avg norm: avg_sum=2.241540, avg_key=0.022640
+LR (shared): 5.00e-06 | GPU peak: 9.48 GiB
+💾 Saved BEST ROUGE1 0.5078 → /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42_sumbest.pt
+Epoch 96/100 | Train Loss 1.3784 | Val SumLoss 3.7109 | Val KeyLoss 0.0191
+Metrics: ROUGE1 0.5067 | Key F1 0.4327 | Val Score 1.4462 | time 349.2s
+Auto-balancing weights: Sum ~ 0.6178, Key ~ 0.3822
+Running avg norm: avg_sum=2.227624, avg_key=0.023169
+LR (shared): 5.00e-06 | GPU peak: 9.36 GiB
+[INFO] No improvement in 5 epochs.
+Epoch 97/100 | Train Loss 1.3765 | Val SumLoss 3.7144 | Val KeyLoss 0.0284
+Metrics: ROUGE1 0.5054 | Key F1 0.4290 | Val Score 1.4399 | time 323.5s
+Auto-balancing weights: Sum ~ 0.6167, Key ~ 0.3833
+Running avg norm: avg_sum=2.212913, avg_key=0.022611
+LR (shared): 5.00e-06 | GPU peak: 9.62 GiB
+Epoch 98/100 | Train Loss 1.3755 | Val SumLoss 3.7172 | Val KeyLoss 0.0282
+Metrics: ROUGE1 0.5049 | Key F1 0.4268 | Val Score 1.4366 | time 332.8s
+Auto-balancing weights: Sum ~ 0.6158, Key ~ 0.3842
+Running avg norm: avg_sum=2.227747, avg_key=0.022390
+LR (shared): 5.00e-06 | GPU peak: 9.53 GiB
+Epoch 99/100 | Train Loss 1.3763 | Val SumLoss 3.7136 | Val KeyLoss 0.0278
+Metrics: ROUGE1 0.5057 | Key F1 0.4354 | Val Score 1.4468 | time 464.3s
+Auto-balancing weights: Sum ~ 0.6153, Key ~ 0.3847
+Running avg norm: avg_sum=2.221538, avg_key=0.022151
+LR (shared): 5.00e-06 | GPU peak: 9.59 GiB
+Epoch 100/100 | Train Loss 1.3762 | Val SumLoss 3.7121 | Val KeyLoss 0.0237
+Metrics: ROUGE1 0.5057 | Key F1 0.4373 | Val Score 1.4488 | time 412.3s
+Auto-balancing weights: Sum ~ 0.6160, Key ~ 0.3840
+Running avg norm: avg_sum=2.214915, avg_key=0.022408
+LR (shared): 5.00e-06 | GPU peak: 9.44 GiB
+
+[XONG] best val_score = 1.4538 | checkpoint: /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/base_s42.pt

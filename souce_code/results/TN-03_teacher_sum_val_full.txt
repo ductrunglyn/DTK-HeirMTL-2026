@@ -1,0 +1,8 @@
+GIAO VIEN TOM TAT — toan bo val (6504 bai)
+ckpt /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_sum
+ROUGE-1 0.5797
+ROUGE-2 0.2715
+ROUGE-L 0.3842
+Novel-1gram 0.0801
+Novel-2gram 0.2711
+Novel-3gram 0.4202

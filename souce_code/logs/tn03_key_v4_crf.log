@@ -1,0 +1,29 @@
+2026-08-21 14:12:46.952476: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-21 14:12:46.976406: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-21 14:12:46.976458: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-21 14:12:46.980580: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-21 14:12:46.984994: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-21 14:12:47.471327: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[data] nap train/val (limit=khong)...
+[data] train 37286 cua / 19513 bai | val 12399 cua / 6504 bai
+[crf] dung CRF o dau ra (giong hoc sinh) — 35 tham so
+[loss] cross-entropy tran (khong trong so lop)
+    ep1 200/2331 loss 0.1078
+    ep1 400/2331 loss 0.0813
+    ep1 600/2331 loss 0.0705
+    ep1 800/2331 loss 0.0639
+    ep1 1000/2331 loss 0.0598
+    ep1 1200/2331 loss 0.0565
+    ep1 1400/2331 loss 0.0542
+    ep1 1600/2331 loss 0.0523
+    ep1 1800/2331 loss 0.0508
+    ep1 2000/2331 loss 0.0496
+    ep1 2200/2331 loss 0.0486
+[ep 1] loss 0.0479 | val Key-F1 0.2705 (P 0.5771 R 0.1767) | 1327s
+    luu -> checkpoints/teacher_key_crf.pt
+    ep2 200/2331 loss 0.0345
+    ep2 400/2331 loss 0.0336
+    ep2 600/2331 loss 0.0334
+    ep2 800/2331 loss 0.0332
+    ep2 1000/2331 loss 0.0331

@@ -1,0 +1,12 @@
+TN-01 BL-0 baseline tam thuong (val, 300 bai)
+lead-3 + top-4 cum danh tu
+ROUGE-1 0.4427
+ROUGE-2 0.1998
+ROUGE-L 0.2830
+Key-P 0.1133
+Key-R 0.1041
+Key-F1 0.1085
+Combined 0.1957
+Novel-1gram 0.0000
+Novel-2gram 0.0000
+Novel-3gram 0.0000

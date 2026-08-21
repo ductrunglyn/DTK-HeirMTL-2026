@@ -1,0 +1,27 @@
+INFO:preprocessing:✅ Built corpus at vocab_subword/corpus.txt
+INFO:preprocessing:Tokenizer exists and corpus checksum unchanged -> skipping tokenizer training.
+INFO:data_utils:Tokenizing dataset texts with BPE tokenizer...
+INFO:data_utils:✅ Tokenizer vocab_size=40000; pad=0 unk=1
+INFO:absl:Using default tokenizer.
+INFO:test:Running evaluation on test set... (beam_size=3, len_penalty=0.6)
+🔒 Đã cố định Seed = 42
+[QD-014] Dang cham TEST. Moi cau hinh chi duoc cham mot lan; ghi ly do vao bang cuoi C2.
+[data] Pre-split test: eval trên toàn bộ /home/hoangtrung/hdtrungoi/TransMTL_OntoKG/data_split/test.csv | tokenizer corpus=/home/hoangtrung/hdtrungoi/TransMTL_OntoKG/data_split/trainval.csv
+Dang load FastText model tu /home/hoangtrung/hdtrungoi/CoKhanh/TransMTL_K-Fold/word_embedding_pretrain/cc.vi.300.bin...
+Dang tao ma tran embedding co so...
+Da tao vector: 39999/40000
+  Exact: 8422 | Compound: 0 | Generated: 31577
+Model: Loaded embedding matrix with shape torch.Size([40000, 300])
+Model: Copy mechanism ENABLED.
+INFO:test:Đã ghi 6504 dự đoán/mẫu → results/preds_base_s44.pkl
+INFO:test:Evaluation finished in 227.1s on 6504 samples.
+INFO:test:=== FINAL TEST RESULTS ===
+INFO:test:Mode: MMoE | Copy: ON
+INFO:test:Avg Summary Loss: 3.8551
+INFO:test:Avg Key Loss:     0.0146
+INFO:test:ROUGE-1: 0.5056
+INFO:test:ROUGE-2: 0.1661
+INFO:test:ROUGE-L: 0.3028
+INFO:test:Keyphrase F1: 0.4467 (P: 0.6110, R: 0.3520)
+INFO:test:Novel n-gram: 1g 0.3410 | 2g 0.7722 | 3g 0.9153  (B4 muc 2 — doc CUNG ROUGE, khong phai cang cao cang tot)
+[XONG] ket qua -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/base_s44_test.txt

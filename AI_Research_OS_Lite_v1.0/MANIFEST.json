@@ -1,0 +1,17 @@
+{
+  "name": "AI Research OS Lite",
+  "version": "2.0.0",
+  "language": "vi",
+  "entry_point": "Pipeline_template.md",
+  "content_folder": "NGHIEN_CUU",
+  "file_roles": {
+    "A_": "nguoi dung dien truoc khi bat dau",
+    "B_": "Claude soan, nguoi dung duyet",
+    "C_": "Claude tu ghi trong qua trinh lam viec",
+    "D_": "tri nho du an, chi them khong xoa",
+    "E_": "vat lieu bai bao",
+    "MAU_": "mau trang de copy"
+  },
+  "steps": 9,
+  "focus": ["AI research", "experiments", "project memory", "scientific writing"]
+}

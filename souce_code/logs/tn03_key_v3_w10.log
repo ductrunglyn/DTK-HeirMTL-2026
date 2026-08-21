@@ -1,0 +1,81 @@
+2026-08-21 12:38:05.434088: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-21 12:38:05.457641: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-21 12:38:05.457686: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-21 12:38:05.458369: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-21 12:38:05.462716: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-21 12:38:05.925717: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[data] nap train/val (limit=khong)...
+[data] train 37286 cua / 19513 bai | val 12399 cua / 6504 bai
+[loss] trong so lop: O=1.0, B/I/E/S=10.0
+    ep1 200/2331 loss 0.3437
+    ep1 400/2331 loss 0.2863
+    ep1 600/2331 loss 0.2627
+    ep1 800/2331 loss 0.2457
+    ep1 1000/2331 loss 0.2340
+    ep1 1200/2331 loss 0.2260
+    ep1 1400/2331 loss 0.2203
+    ep1 1600/2331 loss 0.2150
+    ep1 1800/2331 loss 0.2109
+    ep1 2000/2331 loss 0.2075
+    ep1 2200/2331 loss 0.2038
+[ep 1] loss 0.2021 | val Key-F1 0.2950 (P 0.2694 R 0.3259) | 714s
+    luu -> checkpoints/teacher_key_w10.pt
+    ep2 200/2331 loss 0.1426
+    ep2 400/2331 loss 0.1436
+    ep2 600/2331 loss 0.1428
+    ep2 800/2331 loss 0.1438
+    ep2 1000/2331 loss 0.1427
+    ep2 1200/2331 loss 0.1419
+    ep2 1400/2331 loss 0.1414
+    ep2 1600/2331 loss 0.1414
+    ep2 1800/2331 loss 0.1410
+    ep2 2000/2331 loss 0.1411
+    ep2 2200/2331 loss 0.1407
+[ep 2] loss 0.1406 | val Key-F1 0.2754 (P 0.2221 R 0.3623) | 670s
+    ep3 200/2331 loss 0.1109
+    ep3 400/2331 loss 0.1101
+    ep3 600/2331 loss 0.1096
+    ep3 800/2331 loss 0.1094
+    ep3 1000/2331 loss 0.1098
+    ep3 1200/2331 loss 0.1098
+    ep3 1400/2331 loss 0.1098
+    ep3 1600/2331 loss 0.1096
+    ep3 1800/2331 loss 0.1102
+    ep3 2000/2331 loss 0.1104
+    ep3 2200/2331 loss 0.1102
+[ep 3] loss 0.1102 | val Key-F1 0.3047 (P 0.2794 R 0.3350) | 650s
+    luu -> checkpoints/teacher_key_w10.pt
+    ep4 200/2331 loss 0.0834
+    ep4 400/2331 loss 0.0832
+    ep4 600/2331 loss 0.0837
+    ep4 800/2331 loss 0.0835
+    ep4 1000/2331 loss 0.0851
+    ep4 1200/2331 loss 0.0856
+    ep4 1400/2331 loss 0.0862
+    ep4 1600/2331 loss 0.0865
+    ep4 1800/2331 loss 0.0862
+    ep4 2000/2331 loss 0.0862
+    ep4 2200/2331 loss 0.0865
+[ep 4] loss 0.0868 | val Key-F1 0.2906 (P 0.2484 R 0.3502) | 668s
+    ep5 200/2331 loss 0.0668
+    ep5 400/2331 loss 0.0656
+    ep5 600/2331 loss 0.0662
+    ep5 800/2331 loss 0.0669
+    ep5 1000/2331 loss 0.0670
+    ep5 1200/2331 loss 0.0677
+    ep5 1400/2331 loss 0.0677
+    ep5 1600/2331 loss 0.0678
+    ep5 1800/2331 loss 0.0679
+    ep5 2000/2331 loss 0.0683
+    ep5 2200/2331 loss 0.0686
+[ep 5] loss 0.0689 | val Key-F1 0.2933 (P 0.2493 R 0.3562) | 744s
+
+============================================================
+CONG G1 (YC-12) — giao vien tu khoa
+============================================================
+  Key-F1 giao vien (val): 0.3047
+  Key-F1 hoc sinh  (TN-02): 0.4397
+  ✗ TRUOT CONG — giao vien KHONG manh hon hoc sinh.
+    Chung cat tu giao vien yeu hon hoc tro la vo nghia.
+    Theo YC-12: dung huong, hoac doi giao vien (PhoBERT-large/XLM-R).

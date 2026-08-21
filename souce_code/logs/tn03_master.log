@@ -1,0 +1,29 @@
+===== GIAO VIEN TU KHOA (PhoBERT) — 2026-08-21 11:43:32 =====
+teacher key rc=0 — 2026-08-21 12:02:39
+    ep3 1200/1220 loss 0.0416
+[ep 3] loss 0.0417 | val Key-F1 0.2926 (P 0.5389 R 0.2008) | 370s
+    luu -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_key.pt
+
+============================================================
+CONG G1 (YC-12) — giao vien tu khoa
+============================================================
+  Key-F1 giao vien (val): 0.2926
+  Key-F1 hoc sinh  (TN-02): 0.4397
+  ✗ TRUOT CONG — giao vien KHONG manh hon hoc sinh.
+    Chung cat tu giao vien yeu hon hoc tro la vo nghia.
+    Theo YC-12: dung huong, hoac doi giao vien (PhoBERT-large/XLM-R).
+===== GIAO VIEN TOM TAT (ViT5) — 2026-08-21 12:02:39 =====
+teacher sum rc=0 — 2026-08-21 12:20:08
+    ep2 4000/4879 loss 1.8462
+    ep2 4400/4879 loss 1.8491
+    ep2 4800/4879 loss 1.8501
+[ep 2] loss 1.8499 | val R-1 0.5836 R-2 0.2653 R-L 0.3764 | 562s
+    luu -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_sum
+
+============================================================
+CONG G1 (YC-12) — giao vien tom tat
+============================================================
+  ROUGE-L giao vien (val, tap con): 0.3764
+  ROUGE-L hoc sinh  (TN-02): 0.3059
+  ✓ QUA CONG — giao vien manh hon +0.0705
+===== TN-03 XONG — 2026-08-21 12:20:08 =====

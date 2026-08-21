@@ -1,0 +1,32 @@
+# ─── DU LIEU VA CHECKPOINT — KHONG DUOC CONG BO ───────────────────────────────
+# A2 muc 4 (nguoi dung ghi): "Chi su dung cho muc dich nghien cuu va hoc thuat",
+# "Khong cong bo checkpoint mo hinh sau khi huan luyen tren du lieu nay".
+# Day KHONG phai chuyen kich thuoc file — day la rang buoc cua du an.
+souce_code/checkpoints/*
+!souce_code/checkpoints/.gitkeep
+!souce_code/checkpoints/*_train.log
+!souce_code/checkpoints/*_results.txt
+
+# corpus.txt la van ban goc cua bo du lieu (106 MB) — day len la cong bo du lieu.
+# Giu lai vocab BPE va sha256 de nguoi khac kiem tra tinh toan ven.
+souce_code/vocab_subword/corpus.txt
+
+# File .pkl chua CA van ban nguon va tom tat sinh ra (truong "src", "pred_sum")
+# -> cung la du lieu. Giu lai cac file .txt chi chua con so.
+souce_code/results/*.pkl
+
+# Cache dac trung giao vien (memmap fp16, hang GB)
+souce_code/cache/*
+!souce_code/cache/.gitkeep
+
+# ─── Rac cua Python ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.ipynb_checkpoints/
+
+# ─── Moi truong ──────────────────────────────────────────────────────────────
+.env
+.venv/
+venv/

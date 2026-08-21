@@ -1,0 +1,9 @@
+TN-01 BL-0 baseline tam thuong (test, 6504 bai)
+lead-3 + top-4 cum danh tu
+ROUGE-1 0.4517
+ROUGE-2 0.2144
+ROUGE-L 0.2935
+Key-P 0.1129
+Key-R 0.1081
+Key-F1 0.1104
+Combined 0.2020

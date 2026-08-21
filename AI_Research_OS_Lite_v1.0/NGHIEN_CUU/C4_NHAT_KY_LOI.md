@@ -1,0 +1,215 @@
+> **⬜ C — CLAUDE TỰ GHI** · Claude tự cập nhật trong lúc làm việc · Bạn **không cần** đụng vào, chỉ xem khi muốn biết đã làm gì
+
+# C4 — NHẬT KÝ LỖI
+
+Chỉ ghi lỗi mất **hơn 30 phút** để tìm ra, hoặc lỗi làm sai kết quả.
+Lỗi gõ nhầm sửa trong một phút thì không cần ghi.
+
+---
+
+## LOI-XXX — <biểu hiện, không phải nguyên nhân>
+
+| Mục | Nội dung |
+|---|---|
+| Ngày | |
+| Mức độ | chặn / nặng / vừa / nhẹ |
+| Trạng thái | ĐANG MỞ / ĐÃ SỬA / KHÔNG SỬA / TÁI PHÁT |
+
+**Biểu hiện** *(dán nguyên văn thông báo lỗi hoặc kết quả sai)*
+
+**Cách tái hiện**
+```bash
+```
+
+**Đã thử và loại trừ** *(giữ cả những phán đoán sai — chúng ngăn người sau đi lại)*
+1. Nghi ___ → loại vì ___
+
+**Nguyên nhân gốc** *(cơ chế, không phải vị trí dòng code)*
+
+**Cách sửa** — file nào, commit nào
+
+**Vì sao trước đó không phát hiện được** ← mục quan trọng nhất
+
+**Đã thêm gì để không tái phát** *(test / assert / mục kiểm tra)*
+
+**Ảnh hưởng đến kết quả nào**
+*(liệt kê TN-xx phải chạy lại hoặc đánh dấu HỎNG — bỏ sót mục này là cách một con số
+sai lọt vào bài báo)*
+
+**Thời gian mất** — chẩn đoán ___ giờ, sửa ___ giờ
+
+---
+
+## LOI-001 — `CUDA error: device-side assert triggered` khi chạy giáo viên PhoBERT
+
+| Mục | Nội dung |
+|---|---|
+| Ngày | 2026-08-17 |
+| Thời gian mất | ~5 phút *(dưới ngưỡng 30 phút, nhưng ghi lại vì thông báo lỗi hoàn toàn không chỉ ra nguyên nhân và lỗi này sẽ tái diễn)* |
+| Trạng thái | ĐÃ SỬA — `fkd/teachers.py` v0.9 |
+
+**Triệu chứng.** `scripts/train_teacher_key.py` chết ngay batch đầu với
+`torch.AcceleratorError: CUDA error: device-side assert triggered`, stack trace trỏ vào
+`LayerNorm` trong `RobertaEmbeddings.forward` — tức một chỗ **không liên quan gì** tới
+nguyên nhân thật.
+
+**Nguyên nhân.** Chỉ số vị trí vượt bảng nhúng vị trí. `vinai/phobert-base` có
+`max_position_embeddings=258`, nhưng RoBERTa tính chỉ số vị trí bắt đầu từ
+`padding_idx + 1 = 2`, nên độ dài chuỗi tối đa dùng được là **256 token kể cả `<s>` và
+`</s>`** → chỉ **254 subword nội dung**. Mã đang đẩy 256 subword nội dung + 2 token đặc
+biệt = 258, vượt đúng 2 vị trí.
+
+**Cách sửa.** `PHOBERT_MAX = 254` trong `fkd/teachers.py`, kèm bình luận giải thích ngay
+tại chỗ để không ai đặt lại thành 256.
+
+**Dấu hiệu nhận biết lần sau.** Bất kỳ lỗi `device-side assert` nào trỏ vào `LayerNorm`
+hoặc `embedding` của mô hình họ BERT/RoBERTa gần như luôn là **chỉ số vượt biên**, không
+phải lỗi ở chính LayerNorm. Chạy lại với `CUDA_LAUNCH_BLOCKING=1` để có stack trace thật,
+và kiểm giới hạn vị trí trước tiên.
+
+**Ảnh hưởng tới kết luận nghiên cứu.** Không. Phép đo "53,0% từ khoá trong 256 token đầu"
+ở `QD-007` đo trên tokenizer BPE của học sinh, không phải PhoBERT, nên quyết định dùng cửa
+sổ trượt vẫn nguyên hiệu lực.
+
+---
+
+## LOI-002 — `get_segmenter()` là mã chết; PhoBERT đang chạy trên văn bản CHƯA tách từ
+
+**Ngày** 2026-08-21 · **Phát hiện khi** chuẩn bị chạy TN-03 (cổng G1) ·
+**Liên quan** `BH-001` (cùng lớp lỗi), `QD-009`, `HC-007`
+
+**Triệu chứng** — Chạy thử giáo viên từ khoá, log cảnh báo `Khong nap duoc py_vncorenlp`.
+Sửa xong (tải mô hình VnCoreNLP + cài `openjdk=21` vào env conda vì máy chỉ có JRE, không
+có `javac`, và không có sudo) thì `grep -rn "get_segmenter"` cho đúng **một** kết quả:
+chính dòng định nghĩa nó. **Không ai gọi.**
+
+**Nguyên nhân thật — không phải quên nối dây.** `QD-009` chốt rằng cả ba tokenizer (BPE
+40k của học sinh, PhoBERT, ViT5) cùng chiếu lên **một lưới từ chung lấy từ văn bản thô**.
+`tokenize_by_word()` gọi `tokenizer.encode(w)` trên **từng từ thô**. Nếu cho VnCoreNLP tách
+từ trước, PhoBERT sẽ thấy `Thủ_tướng` là **một** từ trong khi học sinh thấy `Thủ` và
+`tướng` là **hai** — lưới từ lệch nhau và toàn bộ cơ chế căn chỉnh của `QD-009` hỏng.
+
+Nói cách khác: `get_segmenter()` được viết như một tiện ích, rồi thiết kế lưới từ chung
+khiến nó không dùng được nếu không viết thêm phần ánh xạ từ-đã-tách về từ-thô. Nó bị bỏ
+lại chứ không bị quên.
+
+**Đã xử lý thế nào** — Giữ **không tách từ**, vì như vậy nhất quán giữa lúc huấn luyện
+giáo viên và lúc trích đặc trưng, và giữ nguyên `QD-009`. Cái giá là giáo viên PhoBERT yếu
+hơn tiềm năng — ghi thành `HC-007`.
+
+Vẫn sửa `get_segmenter()` cho chạy được (thêm `save_dir`, giữ nguyên cwd vì `py_vncorenlp`
+tự đổi thư mục làm việc) và **để lại kèm chú thích rõ vì sao chưa dùng** — nếu cổng G1
+trượt sát ngưỡng thì đây là việc đầu tiên phải thử.
+
+**Mất bao lâu** — ~25 phút (tải mô hình, cài JDK, truy đường gọi).
+
+**Dấu hiệu nhận biết lần sau** — Một hàm tiện ích có log cảnh báo tử tế và thông điệp
+hướng dẫn cài đặt chi tiết là **dấu hiệu đáng ngờ**, không phải dấu hiệu yên tâm: người
+viết đã lường trước nó có thể không chạy, tức là nó chưa từng chạy trong đường chính.
+Luôn `grep -rn "<tên hàm>"` trước khi bỏ công sửa nó.
+
+## LOI-003 — Đường huấn luyện giáo viên cắt cứng 254 subword, trái với `QD-007`; cổng G1 lần 1 vô hiệu
+
+**Ngày** 2026-08-21 · **Phát hiện khi** TN-03 báo TRƯỢT cổng G1 ·
+**Liên quan** `QD-007`, `HC-001`, `LOI-002`
+
+**Triệu chứng** — Cổng G1 lần chạy đầu: giáo viên PhoBERT đạt Key-F1 **0,2926** trên `val`
+so với học sinh **0,4397**. Thua 33% tương đối. Script in kết luận `✗ TRUOT CONG` và đề
+nghị dừng hướng theo `YC-12`.
+
+**Vì sao không tin ngay** — Một PhoBERT-base 135M tham số đã tiền huấn luyện mà thua mô
+hình 35,83M huấn luyện từ đầu ở chính nhiệm vụ gán nhãn token là điều **bất thường**, không
+phải điều tự nhiên. Kết quả bất thường theo hướng bất lợi phải bị nghi ngờ ngang với kết
+quả bất thường theo hướng có lợi.
+
+**Nguyên nhân thật** — `KeyDS.__getitem__` có dòng:
+
+```python
+ids, wid = ids[:PHOBERT_MAX], wid[:PHOBERT_MAX]   # cat cung 254 subword
+```
+
+`QD-007` chốt giáo viên dùng **cửa sổ trượt 2 cửa để phủ đủ 512 token của học sinh**, và
+`KeyphraseTeacher.extract()` **có** cài cửa sổ trượt — nhưng chỉ ở đường trích đặc trưng.
+Đường huấn luyện và đánh giá thì cắt cứng. Hệ quả đo được trên 400 bài `val`:
+
+| Thiết lập | Trần recall |
+|---|---|
+| 1 cửa, 254 subword *(đang chạy)* | **0,539** |
+| 2 cửa, 476 subword *(đúng `QD-007`)* | **0,595** |
+| Học sinh, 512 token BPE *(TN-00)* | 0,603 |
+
+Giáo viên bị ép trần thấp hơn học sinh **6,4 điểm** ngay từ vạch xuất phát. Recall đo được
+0,2008 so với trần 0,539 — mới đạt 37% trần, trong khi học sinh đạt 56% trần của nó.
+
+**Đã xử lý thế nào** — Viết lại `KeyDS` thành trải phẳng theo **cửa** (mỗi phần tử dataset
+là một cửa, giữ `row_idx`), và viết lại `evaluate()` để **gộp dự đoán về mức bài** trước
+khi tách cụm — chấm điểm từng cửa rồi lấy trung bình sẽ là một đại lượng khác hẳn. Ở vùng
+chồng lấn, nhãn khác `O` được ưu tiên. Đã đo lại: trần lên 0,595, khớp học sinh.
+
+Đồng thời tăng 3 → 5 epoch, vì quỹ đạo lần 1 (`0,2038 → 0,2854 → 0,2926`) cho thấy vẫn
+đang lên chứ chưa bão hoà.
+
+**Mất bao lâu** — ~20 phút chẩn đoán + sửa, sau khi mất ~20 phút chạy lần 1 vô ích.
+
+**Dấu hiệu nhận biết lần sau** — Khi một cấu phần có **hai đường đi** (ở đây: đường huấn
+luyện và đường trích đặc trưng), phải kiểm cả hai cùng tuân một quyết định thiết kế. Cửa
+sổ trượt được cài đúng ở `extract()` nên đọc lướt qua sẽ tưởng `QD-007` đã được thi hành.
+Cụ thể: `grep -n "PHOBERT_MAX" *.py` cho thấy ngay hai chỗ dùng nó theo hai kiểu khác nhau.
+
+**Hệ quả với kết luận nghiên cứu** — **Phán quyết cổng G1 lần 1 VÔ HIỆU.** Không được ghi
+vào `C3` như một kết quả âm tính, và tuyệt đối không được dùng làm căn cứ dừng hướng.
+
+## LOI-004 — Giáo viên từ khoá đấu tay không với mất cân bằng lớp 99:1 mà học sinh có hai lớp giáp
+
+**Ngày** 2026-08-21 · **Phát hiện khi** truy vì sao sửa `LOI-003` không cải thiện gì ·
+**Liên quan** `LOI-003`, `HC-001`
+
+**Triệu chứng** — Sau khi sửa cắt cửa sổ (`LOI-003`), giáo viên gần như không khá hơn:
+
+| | epoch 1 | epoch 2 |
+|---|---|---|
+| v1 (cắt 254) | 0,2038 (R 0,1218) | 0,2854 (R 0,1973) |
+| v2 (cửa sổ trượt) | 0,2078 (R 0,1247) | 0,2883 (R 0,1950) |
+
+Chênh lệch nằm trong nhiễu. **Cửa sổ trượt không phải ràng buộc đang chặn.**
+
+**Nguyên nhân thật** — Đo phân bố nhãn vàng trên 500 bài `val`, 334.996 từ:
+
+| Nhãn | Số từ | Tỷ lệ |
+|---|---|---|
+| O | 332.276 | **99,19%** |
+| B | 894 | 0,27% |
+| I | 617 | 0,18% |
+| E | 896 | 0,27% |
+| S | 313 | 0,09% |
+
+Chỉ **0,81%** token mang nhãn từ khoá. Với mức mất cân bằng này, cross-entropy trần đẩy
+mô hình về đoán `O` — đúng chế độ hỏng mà học sinh được trang bị **hai lớp giáp** để sống
+sót: **CRF** (mô hình hoá chuyển trạng thái) và cơ chế **`RESCUE`** (`HC-006`, kích hoạt
+2–12 lần mỗi lần chạy, tức nó *thường xuyên* phải cứu).
+
+Giáo viên có **cả hai đều không**: bộ phân loại token thuần, argmax, không trọng số lớp.
+Ta đang so một mô hình có giáp với một mô hình tay không, rồi định kết luận rằng mô hình
+tay không "yếu hơn về bản chất".
+
+**Đã xử lý thế nào** — Thêm cờ `--class-weight`: nhân trọng số cho bốn lớp B/I/E/S trong
+`CrossEntropyLoss`. Không dùng nghịch đảo tần suất (~122×) vì sẽ nhảy sang thái cực ngược
+lại và làm precision sụp; chạy `--class-weight 10`.
+
+**RÀNG BUỘC TỰ ĐẶT, ghi trước khi thấy kết quả:** đây là **lần sửa cấu hình cuối cùng**
+cho giáo viên từ khoá. Nếu vẫn trượt thì báo NO-GO cho nhánh từ khoá kèm chẩn đoán, không
+sửa tiếp. Lý do phải ghi ràng buộc này: đã hai lần sửa cấu hình sau khi thấy kết quả trượt,
+và sửa lần thứ ba trở đi thì ranh giới giữa "sửa lỗi cấu hình" và "chỉnh cho tới khi qua
+cổng" biến mất.
+
+**Vì sao hai lần sửa trước là sửa lỗi chứ không phải chỉnh cho qua** — `LOI-003` vi phạm
+trực tiếp `QD-007` đã ghi từ trước. Mất cân bằng 99:1 mà không xử lý là sai cấu hình theo
+chuẩn chung của bài toán gán nhãn chuỗi, và bằng chứng nằm ngay trong chính dự án này: học
+sinh cần tới CRF **và** `RESCUE` mới trụ được. Cả hai đều là lỗi xác định được **độc lập**
+với việc kết quả có qua cổng hay không.
+
+**Mất bao lâu** — ~15 phút chẩn đoán.
+
+**Dấu hiệu nhận biết lần sau** — Trước khi so hai mô hình, liệt kê **cơ chế chống hỏng**
+mà mỗi bên có. Nếu một bên có cơ chế mà bên kia không, phép so đang đo cơ chế chứ không
+đo năng lực.
