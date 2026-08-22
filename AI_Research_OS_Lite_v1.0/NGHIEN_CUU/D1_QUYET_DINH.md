@@ -694,3 +694,32 @@ vá bằng cửa sổ trượt, và loại bỏ khâu ghép cửa vốn là mộ
 **Khi nào cần xem lại** — Ngay khi v4 xong.
 
 ---
+
+---
+
+## `QD-016` — Chọn trên `val`, `test` chỉ để báo cáo (Stage 1)
+
+**Ngày:** 2026-08-22 · **Người quyết:** người dùng
+
+**Bối cảnh.** Thiết kế Stage 1 của người dùng có bước *"đánh giá lại trên tập test... chọn
+ra model tốt nhất cho từng task vụ"*. Việc **chọn** trên test là model selection trên test —
+`A1` §8 cấm, và `C2` đã ở 4/3 dòng cảnh báo.
+
+**Ba phương án đã trình.** Chọn trên `val` · chọn trên `test` và ghi nhận hạn chế · chia đôi
+`test`.
+
+**Quyết định: chọn trên `val`.**
+
+| Bước | Tập |
+|---|---|
+| Chọn epoch tốt nhất, mỗi nhiệm vụ mỗi giáo viên | `val` |
+| Chọn giáo viên nào thắng nhiệm vụ nào | `val` |
+| Kịch bản A (chưa học chéo) vs B (đã học chéo) | `test`, đo **đúng một lần** |
+
+**Vì sao.** Người dùng vẫn thấy đúng bảng so sánh A/B trên test như mong muốn; chỉ khác là
+test không tham gia vào việc chọn. Phương án chia đôi test bị loại vì `A1` §8 cấm đổi cách
+chia dữ liệu, và 6504 bài chia đôi sẽ nới dải nhiễu Key-F1 từ 0,0085 lên khoảng 0,0120 —
+đủ để nuốt mất chính hiệu ứng cần đo.
+
+**Hệ quả.** `C2` sẽ tăng từ 4 lên 5 dòng khi đo kịch bản A, và 6 khi đo kịch bản B. Hai lần
+chạm này là **báo cáo**, không phải tinh chỉnh — phải ghi rõ như vậy trong `C2`.

@@ -46,3 +46,11 @@ To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_V
     ep2 1200/9757 loss 1.3349
     ep2 1600/9757 loss 1.3377
     ep2 2000/9757 loss 1.3353
+    ep2 2400/9757 loss 1.3290
+    ep2 2800/9757 loss 1.3274
+    ep2 3200/9757 loss 1.3222
+    ep2 3600/9757 loss 1.3251
+    ep2 4000/9757 loss 1.3272
+    ep2 4400/9757 loss 1.3210
+    ep2 4800/9757 loss 1.3150
+    ep2 5200/9757 loss 1.3127

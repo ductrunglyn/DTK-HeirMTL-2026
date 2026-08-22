@@ -1,0 +1,46 @@
+{
+  "best": 0.0,
+  "lich_su": [
+    {
+      "epoch": 1,
+      "chinh": 0.0,
+      "kq": {
+        "micro": {
+          "Precision": 0.0,
+          "Recall": 0.0,
+          "F1-score": 0.0
+        },
+        "macro_F1": 0.0,
+        "present": {
+          "Precision": 0.0,
+          "Recall": 0.0,
+          "F1-score": 0.0
+        },
+        "absent": {
+          "Precision": 0.0,
+          "Recall": 0.0,
+          "F1-score": 0.0
+        },
+        "ty_le_cum_vang_du_doan": 1.0,
+        "tran_present": 0.7368421052631579
+      }
+    }
+  ],
+  "args": {
+    "model": "VietAI/vit5-base",
+    "task": "key",
+    "epochs": 1,
+    "bs": 2,
+    "accum": 8,
+    "lr": 3e-05,
+    "max_in": 256,
+    "max_out": 32,
+    "beams": 2,
+    "eval_bs": 2,
+    "eval_limit": 4,
+    "patience": 2,
+    "limit": 8,
+    "bf16": false,
+    "tag": "smoke_key"
+  }
+}
