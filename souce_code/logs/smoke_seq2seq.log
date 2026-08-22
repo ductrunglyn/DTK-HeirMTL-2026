@@ -21,3 +21,19 @@ CONG G1 — smoke_key
 ==================================================================
   -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/TN-03_stage1_smoke_key.json
 ########## TASK=sum ##########
+[smoke_sum] 226.0M | cpu | max_in 256 max_out 32
+[data] train 8 | val 8 (danh gia 4)
+[ep 1] loss 6.8442 | 6s
+    ROUGE-1 0.3104 | ROUGE-2 0.1106 | ROUGE-L 0.2137  (hoc sinh 0.3056)
+    n-gram moi: novel-1gram 0.3847 | novel-2gram 0.6326 | novel-3gram 0.7974   <- HC-008: thang ROUGE nho chep?
+    -> luu /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_smoke_sum.pt (0.2137)
+
+==================================================================
+CONG G1 — smoke_sum
+  dinh val   : 0.2137
+  hoc sinh   : 0.3056
+  ✗ KHONG VUOT (-0.0919)
+  Luu y (B6 v2 §5): cong moi lay MAX cua hai giao vien nen DE QUA HON
+  cong cu. Phai neu trong bai bao.
+==================================================================
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/TN-03_stage1_smoke_sum.json

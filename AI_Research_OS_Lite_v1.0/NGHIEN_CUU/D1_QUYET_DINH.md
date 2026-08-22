@@ -723,3 +723,41 @@ chia dữ liệu, và 6504 bài chia đôi sẽ nới dải nhiễu Key-F1 từ 
 
 **Hệ quả.** `C2` sẽ tăng từ 4 lên 5 dòng khi đo kịch bản A, và 6 khi đo kịch bản B. Hai lần
 chạm này là **báo cáo**, không phải tinh chỉnh — phải ghi rõ như vậy trong `C2`.
+
+---
+
+## `QD-017` — Ngưỡng nhiễu `QD-012` chỉ là mốc thô; bước chọn dùng paired bootstrap
+
+**Ngày:** 2026-08-22 · **Người quyết:** người dùng (điều kiện kèm khi duyệt `B6` v2)
+
+**Bối cảnh.** Người dùng hỏi ngưỡng `R-L 0,0059 · Key-F1 0,0085` lấy từ đâu. Truy lại:
+độ lệch chuẩn mẫu (ddof=1) giữa 3 seed của baseline TN-02 trên test —
+R-L {0,3124 · 0,3016 · 0,3028}, Key-F1 {0,4297 · 0,4370 · 0,4467}. Số thô ở
+`checkpoints/base_s{42,43,44}_test_results.txt`. Điểm tốt của quy trình: `B4` §1.4 chốt
+**luật** trước, để ô số `CHƯA BIẾT`, TN-02 chỉ điền vào chỗ đã hẹn.
+
+**Hai sai lệch phát hiện khi truy lại.**
+
+1. `QD-012` ghi "ước lượng từ n=3 rất nhiễu" nhưng **không định lượng**. Định lượng
+   (chi-bình phương, 2 bậc tự do): KTC 95% của σ thật là **R-L [0,0031 – 0,0372]** và
+   **Key-F1 [0,0044 – 0,0536]** — rộng gấp **12 lần**.
+2. Đó là độ lệch của **MỘT hệ**, không phải của **HIỆU giữa hai hệ**. `SE(hiệu)` với 3 seed
+   mỗi bên `= s·√(2/3)` = 0,0048 · 0,0070; tiêu chí ~95% cần ~2·SE = **0,0096 · 0,0140**.
+   Ngưỡng đang dùng **dễ dãi hơn** một phép thử ý nghĩa thật.
+
+**Quyết định.**
+
+| Phép so | Công cụ |
+|---|---|
+| Teacher A vs teacher B (chọn Stage 1) | **paired bootstrap 10.000 lần trên `val`** |
+| Teacher vs student (cổng G1) | ngưỡng seed `QD-012`, ghi rõ là **mốc THÔ** |
+| Cấu hình FKD vs baseline (TN-04+) | cả hai (`B4` §1.4 + `YC-08`/`YC-09`) |
+
+Mọi lần nêu ngưỡng seed **phải kèm KTC 95% của chính nó**. Nêu `0,0059` như hằng số là
+trình bày sai độ chắc chắn.
+
+**Không huỷ `QD-012`.** `QD-012` vẫn đúng trong phạm vi nó được lập ra (so cấu hình FKD với
+baseline, cùng kiến trúc student). `QD-017` giới hạn phạm vi áp dụng, không thay số.
+
+**Cần sửa theo.** `B6` v2 §6.5 (đã sửa) · `scripts/bootstrap_compare.py` cần thêm chế độ so
+hai teacher trên `val` · `D5`/`HC-011`.

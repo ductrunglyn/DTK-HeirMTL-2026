@@ -1,8 +1,9 @@
 # B6 v2 — PHƯƠNG PHÁP ĐỀ XUẤT (BẢN VIẾT LẠI, **CHỜ NGƯỜI DÙNG DUYỆT**)
 
-> ⚠ **CHƯA DUYỆT.** Claude không được tự đánh dấu ĐÃ DUYỆT cho file `B_`.
+> ✅ **ĐÃ DUYỆT** — người dùng, 2026-08-22, kèm điều kiện sửa §6.4 (đã sửa, xem bên dưới).
 > Bản này viết lại theo thiết kế hai giai đoạn người dùng mô tả ngày 2026-08-22.
 > `B6` v1 vẫn giữ nguyên, không xoá.
+> *(Tên file vẫn còn hậu tố `_DE_XUAT` để không phá đường dẫn đang mở; nội dung đã duyệt.)*
 
 ## 0. Vì sao phải viết lại
 
@@ -117,7 +118,7 @@ Vấn đề: hai nhánh đang được chấm bằng hai quy ước khác nhau n
 | 1 | ROUGE **macro**, Key-F1 **micro** | Thêm `macro_F1` cho từ khoá. **Không** lặng lẽ đổi chỉ số chính — đổi `B4` §1.2 cần người dùng duyệt |
 | 2 | Key-F1 phụ thuộc **trần kiến trúc** (BIOES 57,5% · sinh 100%) | Thêm nhóm **CÓ SẴN** — phép so đã cân trần, dùng khi đối chiếu bộ sinh với bộ gán nhãn |
 | 3 | Tóm tắt có chỉ số chống chép (n-gram mới), từ khoá **không có** | Thêm nhóm **VẮNG**. Mô hình từ khoá chỉ xuất cụm có sẵn đang làm đúng việc lead-3 làm với tóm tắt |
-| 4 | Hai nhiệm vụ có ngưỡng nhiễu khác nhau | Mỗi quyết định chọn dùng ngưỡng của **chính nhiệm vụ đó** (`QD-012`). Chênh lệch nằm trong dải nhiễu là **hoà**, không phải thắng |
+| 4 | Hai nhiệm vụ có ngưỡng nhiễu khác nhau, và ngưỡng `QD-012` đang bị dùng sai chỗ | Xem §6.5 — **sửa theo điều kiện duyệt của người dùng 2026-08-22** |
 
 Điểm 3 là phép đối ứng đáng chú ý:
 **n-gram mới : tóm tắt :: F1 nhóm VẮNG : từ khoá.** Cả hai đo cùng một câu hỏi — mô hình
@@ -125,6 +126,37 @@ có làm gì hơn việc chép không.
 
 **Đã cài đặt** trong `transmtl/evaluation.py`: `evaluate_keyphrase_full()` và
 `in_bang_tu_khoa()`. Đã kiểm bằng ví dụ tay.
+
+### 6.5 Dùng công cụ nào cho phép so nào — sửa theo điều kiện duyệt
+
+Bản đầu của §6.4 viết: *"mỗi quyết định chọn dùng ngưỡng của chính nhiệm vụ đó"*, tức lấy
+`QD-012` (R-L 0,0059 · Key-F1 0,0085) ra phân xử **teacher nào thắng nhiệm vụ nào**. Sai
+theo hai tầng, người dùng phát hiện ngày 2026-08-22:
+
+1. `0,0059`/`0,0085` là độ lệch chuẩn giữa 3 seed của **student TransMTL**. Hai teacher là
+   kiến trúc khác hẳn, không có lý do gì phương sai của chúng bằng phương sai của student.
+2. Đó là độ lệch **điểm số của MỘT hệ**, không phải độ lệch của **HIỆU giữa hai hệ**.
+   Với 3 seed mỗi bên, `SE(hiệu) = s·√(2/3)` = 0,0048 (R-L) · 0,0070 (Key-F1); một tiêu chí
+   ~95% cần khoảng **2·SE** = 0,0096 · 0,0140. Ngưỡng đang dùng **dễ dãi hơn** một phép thử
+   ý nghĩa thật, chứ không nghiêm ngặt hơn. Bản thân ±1 SD chỉ là khoảng ~68%.
+
+**Bảng công cụ đúng:**
+
+| Phép so | Công cụ | Vì sao |
+|---|---|---|
+| Teacher A vs teacher B (bước chọn Stage 1) | **paired bootstrap 10.000 lần trên `val`** | cùng tập, cùng bài, so từng cặp — không cần giả định gì về phương sai giữa seed |
+| Teacher vs student (cổng G1) | ngưỡng seed `QD-012`, **là mốc THÔ** | chỉ có 1 lần chạy mỗi teacher; ngưỡng seed là thứ duy nhất có sẵn |
+| Cấu hình FKD vs baseline (TN-04 trở đi) | ngưỡng seed **và** paired bootstrap, cả hai | `B4` §1.4 + `YC-08`/`YC-09` |
+
+**Bắt buộc khi báo cáo ngưỡng seed:** kèm khoảng tin cậy của chính nó. Với n=3, KTC 95% của
+σ thật là **R-L [0,0031 – 0,0372]** và **Key-F1 [0,0044 – 0,0536]** — rộng gấp 12 lần. Nêu
+`0,0059` như một hằng số mà không nêu khoảng này là trình bày sai độ chắc chắn.
+
+Hai công cụ trả lời hai câu khác nhau và không thay thế nhau:
+- ngưỡng seed: *huấn luyện lại thì còn ra số này không?*
+- paired bootstrap: *đổi mẫu test thì còn ra số này không?*
+
+Cài đặt sẵn có: `scripts/bootstrap_compare.py`. Cần bổ sung chế độ so hai teacher trên `val`.
 
 ## 7. Nhánh từ khoá của student có phải đổi không?
 
@@ -166,8 +198,8 @@ Mục 2 và 3 chưa có script — phải viết. Mục 1 đã có `scripts/trai
 
 ## 9. Cần người dùng quyết trước khi chạy tiếp
 
-1. Duyệt `B6` v2 này (hoặc sửa).
-2. Xác nhận cách xử lý test ở §4 — chọn trên `val`, test chỉ để báo cáo.
+1. ~~Duyệt `B6` v2 này~~ — **XONG 2026-08-22**, duyệt kèm điều kiện sửa §6.4 → đã sửa ở §6.5.
+2. ~~Xác nhận cách xử lý test ở §4~~ — **XONG 2026-08-22** → `QD-016`.
 3. §6.1: có đổi chỉ số chính của từ khoá từ micro sang macro không (sửa `B4` §1.2)? Người
    viết khuyến nghị **giữ micro làm chính** và báo cáo macro kèm theo, để không phá tính so
    sánh với `0,4397` và với hai công trình trước.

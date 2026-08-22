@@ -505,3 +505,29 @@ khi bài chỉ có "Djokovic"), và đuôi dài thật (79,3% cụm duy nhất c
 2. Cải thiện Key-F1 đến từ việc đoán thẻ chuyên mục **không phải** cải thiện năng lực
    trích xuất. Nếu triển khai hướng đó, bắt buộc báo cáo cả hai dạng có/không thẻ.
 3. Chưa kiểm được hai công trình so sánh có tính phần khối lượng này vào số của họ không.
+
+---
+
+## `HC-011` — Ngưỡng nhiễu của dự án ước lượng từ n=3, khoảng bất định rộng gấp 12 lần
+
+**Ngày:** 2026-08-22 · **Nguồn:** truy lại `QD-012` theo câu hỏi của người dùng
+
+`R-L 0,0059` và `Key-F1 0,0085` là độ lệch chuẩn mẫu giữa **3 seed**. Với n=3, khoảng tin
+cậy 95% của σ thật là **[0,0031 – 0,0372]** và **[0,0044 – 0,0536]** — rộng gấp 12 lần từ
+đầu này sang đầu kia.
+
+Ba giới hạn phải nêu trong bài báo:
+
+1. **n=3.** Con số có thể lệch 6 lần theo cả hai hướng. Không được trình bày như hằng số.
+2. **Là SD của một hệ, không phải của hiệu.** Dùng ±1 SD làm ngưỡng phán "A hơn B" là dùng
+   sai công cụ, và theo hướng **dễ dãi**: tiêu chí ~95% cho hiệu cần ~0,0096 (R-L) và
+   ~0,0140 (Key-F1). Xem `QD-017`.
+3. **Đo trên student TransMTL, tập test.** Áp cho teacher (kiến trúc khác) hoặc cho `val` là
+   ngoại suy. Với teacher, `QD-017` chuyển sang paired bootstrap.
+
+Ngoài ra huấn luyện không tái lập từng bit dù cố định seed (đo 2026-08-19: cùng seed 42,
+ROUGE-1 epoch 1 ra 0,1520 rồi 0,1523), nên các số này là **chặn trên** của nhiễu seed thuần
+tuý — điểm này `QD-012` đã ghi.
+
+**Khi nào hết hạn chế:** TN-08 chạy 3 seed cấu hình đầy đủ; gộp 6 lần chạy cho ước lượng
+tốt hơn. Vẫn là n nhỏ.

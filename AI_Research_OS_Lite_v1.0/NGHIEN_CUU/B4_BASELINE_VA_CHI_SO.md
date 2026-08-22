@@ -100,6 +100,15 @@ Ngưỡng "5% tương đối" của `QD-002` quy ra 0,0186 trên Combined — g�
 dù cố định seed, nên các số trên là **chặn trên** của nhiễu seed thuần tuý. Xem
 `QD-012` và `thi_nghiem/TN-02_baseline_3seed.md`.
 
+> **Bổ sung 2026-08-22 (`QD-017`) — không sửa quy tắc đã duyệt, chỉ giới hạn phạm vi.**
+> Cảnh báo trên nay đã được định lượng: KTC 95% của σ thật là **R-L [0,0031 – 0,0372]** và
+> **Key-F1 [0,0044 – 0,0536]**, rộng gấp 12 lần. Ngoài ra hai số này là độ lệch của **MỘT
+> hệ**, không phải của **HIỆU giữa hai hệ**: với 3 seed mỗi bên, tiêu chí ~95% cho hiệu cần
+> ~0,0096 (R-L) và ~0,0140 (Key-F1) — ngưỡng hiện tại **dễ dãi hơn**, không nghiêm ngặt hơn.
+> Quy tắc ở mục này **vẫn giữ nguyên** cho phạm vi nó được lập ra (so cấu hình FKD với
+> baseline, cùng kiến trúc student). Khi so **hai giáo viên với nhau** thì dùng paired
+> bootstrap trên `val`, không dùng ngưỡng này. Xem `QD-017` và `HC-011`.
+
 Quy tắc đã chốt trước:
 
 > Chênh lệch Combined **nhỏ hơn độ lệch chuẩn giữa 3 seed của baseline** thì **không được
