@@ -531,3 +531,46 @@ tuý — điểm này `QD-012` đã ghi.
 
 **Khi nào hết hạn chế:** TN-08 chạy 3 seed cấu hình đầy đủ; gộp 6 lần chạy cho ước lượng
 tốt hơn. Vẫn là n nhỏ.
+
+---
+
+## `HC-012` — Nhãn giả sinh TRONG MẪU: hai pha của Stage 1 dùng chung một tập
+
+**Ngày:** 2026-08-22 · **Phát hiện bởi:** thầy hướng dẫn của người dùng, qua câu hỏi
+*"Phần chia dữ liệu 2 phần (build pre-trained models, self-learning) thế nào?"*
+
+**Vấn đề.** `scripts/cross_check.py` sinh nhãn giả trên **chính tập `train`** mà hai giáo
+viên vừa được fine-tune. Không có phần chia nào giữa pha *build* và pha *self-learning*.
+
+**Vì sao nghiêm trọng.** Mô hình đã fine-tune trên `train` đã nhớ một phần tập đó. Khi nó
+sinh từ khoá cho một bài **trong train** và ta coi đồng thuận là bằng chứng "nhãn vàng bị
+thiếu", ta chủ yếu đọc lại tín hiệu huấn luyện của chính nó. Huấn luyện tiếp trên nhãn giả
+ấy thì giáo viên **tự xác nhận chính mình**, và mọi cải thiện đo được sau học chéo không
+tách khỏi hiệu ứng đó.
+
+Điều này làm **giả thuyết cơ chế ở `E1/METHOD` không kiểm chứng được** dưới thiết kế hiện
+tại — không phải sai, mà là không đo được.
+
+**Cách sửa — sinh ngoài mẫu (cross-fitting, chuẩn out-of-fold của stacking):**
+
+```
+Chia train thành A và B
+  fit trên A -> sinh nhãn giả cho B
+  fit trên B -> sinh nhãn giả cho A     (mọi nhãn giả từ mô hình CHƯA thấy bài đó)
+Huấn luyện giáo viên cuối trên TOÀN BỘ train + nhãn giả
+val/test giữ nguyên
+```
+
+**Chi phí:** không phải 4×. Mỗi mô hình fold huấn luyện trên một nửa dữ liệu, hai fold cộng
+lại bằng đúng một lần chạy toàn tập → tổng là **2×** (một cho các mô hình fold, một cho
+giáo viên cuối), khoảng 14 giờ thêm.
+
+**Phép đo phải chạy TRƯỚC khi quyết.** Đo Key-F1 của giáo viên trên 2 000 bài `train` so với
+2 000 bài `val`:
+- chênh trong ngưỡng nhiễu `0,0085` → nhớ ít, rò rỉ không đáng kể, cross-fitting là thủ tục
+- chênh lớn → nhớ nhiều, mọi nhãn giả sinh trong mẫu đều nhiễm
+
+Chưa chạy. Không nên tiêu 14 giờ trước khi biết mua được gì.
+
+**Trạng thái:** `TN-05` **BỊ CHẶN** cho tới khi phép đo trên có kết quả và người dùng quyết.
+`cross_check.py` giữ nguyên, không chạy trên train cho tới lúc đó.
