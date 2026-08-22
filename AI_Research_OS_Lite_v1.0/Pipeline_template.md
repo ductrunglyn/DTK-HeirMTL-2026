@@ -15,70 +15,63 @@
 ```
 TÊN DỰ ÁN        : TransMTL-FKD — chưng cất đặc trưng hai giáo viên có kiểm tra chéo
 NGÀY BẮT ĐẦU     : 2026-08-17
-CẬP NHẬT LẦN CUỐI: 2026-08-22
+CẬP NHẬT LẦN CUỐI: 2026-08-22 20:20
 
-BƯỚC HIỆN TẠI    : 5 — CHẠY THÍ NGHIỆM CHÍNH (cổng G1 đã xử xong)
-TRẠNG THÁI BƯỚC  : BỊ CHẶN — cần người dùng duyệt hướng đi mới
-ĐANG LÀM FILE    : B6 (phải viết lại), C3, thi_nghiem/
+BƯỚC HIỆN TẠI    : 5 — CHẠY THÍ NGHIỆM CHÍNH (Stage 1, kịch bản A)
+TRẠNG THÁI BƯỚC  : ĐANG CHẠY
+ĐANG LÀM FILE    : thi_nghiem/TN-04, souce_code/scripts/
 
-ĐANG CHỜ AI      : NGƯỜI DÙNG — 2 quyết định kiến trúc, xem ĐANG VƯỚNG
+ĐANG CHỜ AI      : CLAUDE (TN-04 chạy) — 3 quyết định của người dùng đang treo
+                   nhưng KHÔNG chặn TN-04
 
-CHỜ VIỆC GÌ      : 1. TN-01 XONG 2026-08-18 -> R-L 0,2935 · Key-F1 0,1104.
-                      Sàn tóm tắt rất cao, lead-3 vượt cả hai công trình trước
-                      ở ROUGE-2. Xem HC-005 + BH-002.
-                   2. TN-02 XONG 2026-08-20. MỐC CHÍNH THỨC:
-                        ROUGE-L 0,3056 ±0,0059 | Key-F1 0,4378 ±0,0085
-                        s42 0,3124/0,4297 | s43 0,3016/0,4370 | s44 0,3028/0,4467
-                      KẾT QUẢ ÂM TÍNH: R-L chỉ hơn sàn 2,3%; R-2 THUA sàn 21,2%.
-                   3. TN-03 CỔNG G1 XONG 2026-08-22 — KẾT QUẢ CHIA ĐÔI:
-                        Nhánh tóm tắt  ĐẠT   ViT5 +0,0783 ROUGE-L
-                        Nhánh từ khoá  TRƯỢT đỉnh 0,3566 so với 0,4397 (-0,0831)
-                      5 cấu hình, 2 họ mô hình (PhoBERT-base 135M, XLM-R large
-                      560M). Bão hoà từ epoch 4/8. 3 trong 4 nhiễu loạn của
-                      HC-009 đã bị loại bằng đo đạc. Điều kiện NO-GO ghi trước
-                      đã thoả -> nhánh giáo viên từ khoá LOẠI.
-                      Báo cáo dùng max trên cả 8 epoch, không dùng đỉnh của
-                      riêng lần chạy tiếp (LOI-005).
-                   4. TN-00b/c/d XONG 2026-08-22 — TRẦN CỦA BÀI TOÁN:
-                        BIOES           57,5%   <- kiến trúc hiện tại
-                        Sinh + copy     71,9%   (B1 = 14,4 điểm)
-                        Sinh tự do     100%     (B2 = 28,1 điểm)
-                      Học sinh 0,4397 = 76,5% CỦA TRẦN, không phải 44%.
-                      B2 là hỗn hợp: thẻ chuyên mục (tin nóng = 5,9% toàn bộ
-                      nhãn vàng), tên riêng thiếu phần đầu, đuôi dài thật.
-                      TN-00c/d KHÔNG chạm test — đây là quyết định kiến trúc.
+CHỜ VIỆC GÌ      : 1. TN-01 XONG 18/8 -> lead-3 R-L 0,2935 · Key-F1 0,1104
+                   2. TN-02 XONG 20/8 -> tái lập TransMTL_v2, lệch +0,0047
+                      so với số công bố, TRONG dải nhiễu 0,0085
+                   3. TN-03 XONG 22/8 -> cổng G1 CHIA ĐÔI:
+                        tóm tắt ĐẠT (ViT5 +0,0731 so với v2)
+                        từ khoá TRƯỢT (XLM-R 0,3566, -0,0765)
+                      XLM-R sau đó bị LOẠI VÌ CẤU TRÚC: encoder-only, không
+                      sinh được tóm tắt -> không đủ tư cách teacher Stage 1
+                   4. TN-03c XONG 22/8 -> BARTpho SINH từ khoá 0,3662 (-0,0669)
+                      Cân trần thì GÁN NHÃN THẮNG SINH 0,0283. "Dư địa" của bộ
+                      sinh CHỈ là nhóm VẮNG. LOI-006 suýt cho kết luận ngược.
+                   5. TN-00b/c/d XONG 22/8 -> TRẦN của bài toán:
+                        BIOES 57,5% | sinh+copy 71,9% | sinh tự do 100%
+                      Học sinh 0,4331 = 76% CỦA TRẦN, không phải 43%
+                   6. HC-012 ĐO 22/8 -> giáo viên NHỚ train rất nhiều:
+                        TRAIN 0,5713 vs VAL 0,3750 = +0,1963 (23 lần nhiễu)
+                        riêng nhóm VẮNG +0,1770 (+81%)
+                      -> nhãn giả sinh TRONG MẪU chủ yếu là KÝ ỨC
+                      -> cross-fitting BẮT BUỘC, đã cài code
 
-VIỆC TIẾP THEO   : Chờ người dùng chốt. Không khởi động thí nghiệm mới.
+VIỆC TIẾP THEO   : TN-04 chạy nốt (ViT5 ep7/12, rồi BARTpho) ~8 giờ.
+                   Sau đó: đo lại checkpoint đã chọn bằng beam trên TOÀN val,
+                   rồi kịch bản A trên test (đo ĐÚNG MỘT LẦN, QD-016).
 
-MÔI TRƯỜNG       : ĐÃ XONG 2026-08-17. Python: conda env MTL
-                   (/home/hoangtrung/miniconda3/envs/MTL/bin/python).
-                   Hướng dẫn chạy: souce_code/HUONG_DAN_CHAY.md
+MÔI TRƯỜNG       : conda env MTL (/home/hoangtrung/miniconda3/envs/MTL/bin/python)
+                   GPU 32,6 GB DÙNG CHUNG với người dùng khác — kiểm trước khi
+                   phóng việc mới.
 
-ĐANG VƯỚNG       : CẦN NGƯỜI DÙNG QUYẾT (1) — QD-008 giả định HAI giáo viên,
-                   nay chỉ còn MỘT hợp lệ (ViT5, nhánh tóm tắt). B6 phải viết
-                   lại. Ba phương án đã soạn, chờ chọn. Claude KHÔNG tự duyệt.
+ĐANG VƯỚNG       : TN-05 (học chéo) BỊ CHẶN — chờ người dùng quyết có tiêu ~14
+                   giờ cho cross-fitting không. Code đã sẵn, chưa chạy gì.
 
-                   CẦN NGƯỜI DÙNG QUYẾT (2) — có đổi đầu từ khoá của học sinh
-                   sang SINH hay không. B1 = 14,4 điểm rơi đúng VÙNG XÁM của
-                   luật ghi trước (10-20). Rào cản thật là RESCUE: nếu nhánh
-                   từ khoá dùng chung bộ giải mã với tóm tắt thì khôi phục nó
-                   sẽ phá nhánh tóm tắt. Xem TN-00c.
+                   BA QUYẾT ĐỊNH TREO (không chặn TN-04):
+                   1. Có làm cross-fitting không (HC-012 nói là bắt buộc nếu
+                      muốn TN-05 kết luận được điều gì)
+                   2. Yêu cầu "cả hai teacher hơn student ở task mạnh nhất" là
+                      ĐIỀU KIỆN CỨNG hay MỤC TIÊU. Tóm tắt đạt (+0,0713),
+                      từ khoá thiếu (-0,0634, đang thu hẹp)
+                   3. Phân vị lọc nhãn giả: mức 50 giữ 52% ứng viên, quá rộng
+                      so với thông lệ (top 10-20%). TN-05 nên quét và chọn
+                      trên val
 
-                   Ý tưởng cross-check (YT-01) có LỖI THIẾT KẾ đã thừa nhận:
-                   ViT5 chấm được cụm của XLM-R, nhưng XLM-R KHÔNG chấm được
-                   bản tóm tắt của ViT5. Đó là bộ lọc một chiều, không phải
-                   học lẫn nhau. Tín hiệu ngược duy nhất khả dĩ (độ phủ từ
-                   khoá) sẽ đẩy ViT5 về phía chép — đúng bẫy HC-005.
-
-                   CHƯA CÀI ĐẶT nhưng không chặn:
+                   CHƯA CÀI nhưng không chặn:
                    - Vòng huấn luyện FKD đầy đủ chưa chạy lần nào (cache/ rỗng)
-                   - --kd logit ĐÃ cài xong 2026-08-21, 7 test đạt
-                   - LOI-005 (resume làm hỏng best/patience) chưa sửa thật
-                   Còn treo, tới Bước 7 mới cần:
-                   - E6 BibTeX chính thức · A2 §6 bộ dữ liệu công khai
-                   - A4 §1 tạp chí đích
-                   - E7: hai công trình so sánh có tính thẻ chuyên mục vào
-                     Key-F1 của họ không? Chưa kiểm được.
+                   - bootstrap_compare.py cần thêm chế độ so hai teacher trên val
+                   - LOI-005 (resume làm hỏng best/patience) chưa sửa ở
+                     train_teacher_key.py; script mới đã lưu đủ trạng thái
+                   Tới Bước 7 mới cần:
+                   - E6 BibTeX · A2 §6 bộ dữ liệu công khai · A4 §1 tạp chí đích
 ```
 
 ## Bước 0 — đã xong (2026-08-17)
