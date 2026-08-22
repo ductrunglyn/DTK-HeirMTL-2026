@@ -119,3 +119,19 @@ sau khi nhìn kết quả.
 **Ghi trước cho `TN-05`:** nếu nhãn giả nâng được **nhóm VẮNG** của giáo viên mà **không hạ
 nhóm CÓ SẴN** quá ngưỡng nhiễu, lập luận `E1/METHOD` đứng. Nếu nó nâng chỉ số đầy đủ nhưng
 hạ nhóm CÓ SẴN, thì cái ta mua được là nhiễu chứ không phải tri thức, và phải ghi vào `D4`.
+
+
+---
+
+## Ghi thêm 2026-08-22 20:20 — `HC-012` đã đo, `TN-05` bị chặn
+
+Thầy hướng dẫn của người dùng hỏi *"Phần chia dữ liệu 2 phần (build pre-trained models,
+self-learning) thế nào?"* → không có phần chia nào. Đã đo mức độ ghi nhớ:
+
+`TRAIN 0,5713` so với `VAL 0,3750` — chênh **+0,1963 = 23,1 lần** ngưỡng nhiễu. Riêng nhóm
+VẮNG (nhóm mà nhãn giả nhắm tới) chênh **+0,1770**, tức +81% tương đối.
+
+`TN-05` không được chạy cho tới khi có cross-fitting. Xem `HC-012`.
+
+**Điều này KHÔNG ảnh hưởng tới `TN-04`.** Mọi con số của `TN-04` đo trên `val`, mà `val`
+chưa từng nằm trong dữ liệu huấn luyện giáo viên. Bốn dự đoán ghi trước vẫn phán xử được.

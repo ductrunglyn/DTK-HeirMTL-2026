@@ -570,7 +570,24 @@ giáo viên cuối), khoảng 14 giờ thêm.
 - chênh trong ngưỡng nhiễu `0,0085` → nhớ ít, rò rỉ không đáng kể, cross-fitting là thủ tục
 - chênh lớn → nhớ nhiều, mọi nhãn giả sinh trong mẫu đều nhiễm
 
-Chưa chạy. Không nên tiêu 14 giờ trước khi biết mua được gì.
+**ĐÃ ĐO 2026-08-22 20:20** — `scripts/do_ghi_nho.py`, ViT5-base đa nhiệm epoch 6,
+2 000 bài mỗi tập, beam 4:
 
-**Trạng thái:** `TN-05` **BỊ CHẶN** cho tới khi phép đo trên có kết quả và người dùng quyết.
-`cross_check.py` giữ nguyên, không chạy trên train cho tới lúc đó.
+| | TRAIN | VAL | chênh |
+|---|---|---|---|
+| micro F1 | **0,5713** | 0,3750 | **+0,1963** = **23,1 lần** ngưỡng nhiễu |
+| nhóm CÓ SẴN | 0,6885 | 0,4763 | +0,2122 |
+| **nhóm VẮNG** | **0,3956** | **0,2186** | **+0,1770** (+81% tương đối) |
+
+**Kết luận: nhớ rất nhiều. Cross-fitting BẮT BUỘC.**
+
+Dòng quan trọng nhất là dòng cuối. Nhóm VẮNG là **đúng nhóm mà nhãn giả đồng thuận nhắm
+tới**, và nó cao hơn 81% trên train. Ước lượng thô: `(0,3956−0,2186)/0,3956 ≈ 45%` năng
+lực biểu kiến ở nhóm vắng là hiện vật của ghi nhớ, không phải tri thức tổng quát.
+
+Nếu chạy `cross_check.py` như đã viết, nhãn giả thu được chủ yếu là ký ức, và giả thuyết
+cơ chế ở `E1/METHOD` sẽ được "xác nhận" bởi một phép đo hỏng — đúng kiểu tự lừa mà toàn bộ
+khung `A_`/`B_`/`C_` được lập ra để chặn.
+
+**Trạng thái:** `TN-05` **BỊ CHẶN**. `cross_check.py` **không được chạy trên train** dưới
+thiết kế hiện tại. Phải cài cross-fitting trước. Chi phí 2×, khoảng 14 giờ.

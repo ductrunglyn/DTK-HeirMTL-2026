@@ -188,3 +188,5 @@ To disable this warning, you can either:
     ep7 10000/19513 loss 1.0465
     ep7 12000/19513 loss 1.0506
     ep7 14000/19513 loss 1.0520
+    ep7 16000/19513 loss 1.0525
+    ep7 18000/19513 loss 1.0540
