@@ -1,0 +1,33 @@
+{
+  "kq": {
+    "micro": {
+      "Precision": 0.4180327868852459,
+      "Recall": 0.32597327135386406,
+      "F1-score": 0.36630754162585705
+    },
+    "macro_F1": 0.3629305000555,
+    "present": {
+      "Precision": 0.5380710659898477,
+      "Recall": 0.4407484407484408,
+      "F1-score": 0.48457142857142854
+    },
+    "absent": {
+      "Precision": 0.24729241877256317,
+      "Recall": 0.18050065876152832,
+      "F1-score": 0.20868240670220867
+    },
+    "ty_le_cum_vang_du_doan": 0.4128166915052161,
+    "tran_present": 0.5589773387565369
+  },
+  "ckpt": "checkpoints/teacher_key_gen.pt",
+  "args": {
+    "ckpt": "checkpoints/teacher_key_gen.pt",
+    "model": null,
+    "split": "val",
+    "max_in": 1024,
+    "max_out": 64,
+    "beams": 4,
+    "bs": 16,
+    "limit": 400
+  }
+}

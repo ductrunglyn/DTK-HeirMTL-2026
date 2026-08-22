@@ -30,9 +30,12 @@ from transmtl.evaluation import evaluate_keyphrase_full, in_bang_tu_khoa
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from train_teacher_seq2seq import DS, danh_gia
 
-GV_BIOES = 0.3566     # giao vien gan nhan tot nhat (TN-03, XLM-R large + CRF)
-HOC_SINH = 0.4397     # hoc sinh TransMTL (TN-02)
-TRAN_BIOES = 0.575    # TN-00c
+GV_BIOES = 0.3566          # XLM-R large + CRF, val (TN-03)
+XLMR_PR  = (0.5264, 0.2696)   # P, R day du cua no
+HS_F1    = 0.4398          # hoc sinh TransMTL, trung binh 3 seed tren VAL (TN-02)
+HS_PR    = (0.6162, 0.3419)   # P, R day du, trung binh 3 seed val
+TRAN_VAL = 0.573           # ty le cum vang CO SAN tren val (TN-00b)
+NHIEU    = 0.0085          # nguong nhieu Key-F1 (QD-012), doc kem QD-017
 
 
 def main():
@@ -68,21 +71,47 @@ def main():
     print(in_bang_tu_khoa(kq, f"val ({min(args.limit, len(ds))} bai)"))
     print("=" * 70)
     p = kq["present"]["F1-score"]
-    print(f"\nLUAT QUYET DINH ghi truoc (TN-03c):")
-    print(f"  present-F1 (da can tran) : {p:.4f}")
-    print(f"  gan nhan BIOES tot nhat  : {GV_BIOES:.4f}   ({p-GV_BIOES:+.4f})")
-    print(f"  micro-F1 (tran 100%)     : {kq['micro']['F1-score']:.4f}")
-    print(f"  hoc sinh TransMTL        : {HOC_SINH:.4f}")
-    if p > GV_BIOES:
-        print(f"\n  -> SINH GIOI HON gan nhan NGAY CA KHI CAN TRAN (+{p-GV_BIOES:.4f}).")
-        print(f"     Can cu manh de xet doi kien truc student. Chi phi ~21 gio GPU.")
-    elif kq["micro"]["F1-score"] > GV_BIOES:
-        print(f"\n  -> Cai thang chi la TRAN, khong phai nang luc.")
-        print(f"     present-F1 {p:.4f} <= {GV_BIOES:.4f}. Doi kien truc la danh doi thuan.")
+    # ===================================================================
+    # LOI-006: ban dau doan nay so present-F1 (CHI tren nhan vang co san)
+    # voi 0,3566 cua XLM-R (tren TOAN BO nhan vang) roi ket luan "sinh gioi
+    # hon gan nhan ngay ca khi can tran". SAI — do la so mot so DA can tran
+    # voi mot so CHUA can tran, dung loi ma B6 v2 §6.5 duoc viet ra de chan.
+    #
+    # Phep can dung: bo GAN NHAN chi xuat duoc cum co san, nen moi khop cua no
+    # deu nam trong nhom co san. Gioi han vao nhom do thi P giu nguyen, R chia
+    # cho tran. Quy doi nhu duoi.
+    # ===================================================================
+    def can_tran(P, R):
+        r = R / TRAN_VAL
+        return 2 * P * r / (P + r) if (P + r) else 0.0
+
+    xlmr_p = can_tran(*XLMR_PR)
+    hs_p = can_tran(*HS_PR)
+    print(f"\nPHEP SO DA CAN TRAN — chi tren nhan vang CO SAN (tran val {TRAN_VAL:.3f})")
+    print(f"  {'he':<30}{'F1 day du':>11}{'F1 CO SAN':>11}{'F1 VANG':>10}")
+    print("  " + "-" * 62)
+    print(f"  {'Hoc sinh TransMTL (3 seed)':<30}{HS_F1:>11.4f}{hs_p:>11.4f}{0.0:>10.4f}")
+    print(f"  {'XLM-R large + CRF':<30}{GV_BIOES:>11.4f}{xlmr_p:>11.4f}{0.0:>10.4f}")
+    print(f"  {'mo hinh nay (SINH)':<30}{kq['micro']['F1-score']:>11.4f}{p:>11.4f}"
+          f"{kq['absent']['F1-score']:>10.4f}")
+
+    d_day_du = kq["micro"]["F1-score"] - GV_BIOES
+    d_co_san = p - xlmr_p
+    print(f"\n  Chi so DAY DU vs XLM-R : {d_day_du:+.4f}"
+          f"  ({'HOA — trong dai nhieu' if abs(d_day_du) < NHIEU else 'ngoai dai nhieu'} {NHIEU:.4f})")
+    print(f"  Nhom CO SAN  vs XLM-R : {d_co_san:+.4f}"
+          f"  ({'HOA' if abs(d_co_san) < NHIEU else 'THAT SU KHAC'})")
+    if d_co_san < -NHIEU:
+        print(f"\n  -> O CUNG MOT TRAN, GAN NHAN THANG SINH ({-d_co_san:.4f}).")
+        print(f"     Loi the duy nhat cua sinh la nhom VANG ({kq['absent']['F1-score']:.4f}),")
+        print(f"     phan ma bo gan nhan khong bao gio cham toi. Hai chieu triet tieu nhau")
+        print(f"     nen chi so day du ra bang nhau.")
+        print(f"     -> KHONG co can cu de doi kien truc student sang sinh.")
+    elif d_co_san > NHIEU:
+        print(f"\n  -> SINH THANG NGAY CA KHI CAN TRAN (+{d_co_san:.4f}).")
+        print(f"     Can cu de xet doi kien truc student. Chi phi ~21 gio GPU.")
     else:
-        print(f"\n  -> Sinh khong mua duoc gi. Student GIU BIOES.")
-    print(f"\n  Ghi chu: nhom VANG F1 {kq['absent']['F1-score']:.4f} — day la phan ma bo")
-    print(f"  gan nhan BIOES KHONG BAO GIO cham toi duoc (42,5% nhan vang, TN-00c).")
+        print(f"\n  -> Hai kien truc HOA o cung mot tran.")
 
     o = Path(F.RESULT_DIR) / f"{Path(args.ckpt).stem}_full_val.json"
     o.parent.mkdir(parents=True, exist_ok=True)

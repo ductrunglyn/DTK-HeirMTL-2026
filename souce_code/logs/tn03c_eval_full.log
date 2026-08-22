@@ -5,3 +5,28 @@
 2026-08-22 16:31:10.248444: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
 To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
 2026-08-22 16:31:10.639403: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[ckpt] checkpoints/teacher_key_gen.pt | epoch 5 | best luc luu 0.3642 | model vinai/bartpho-syllable
+
+======================================================================
+  val (2000 bai)
+    micro   F1 0.3642 (P 0.4064 R 0.3300)
+    macro   F1 0.3557   <- cung quy uoc voi ROUGE
+    CO SAN  F1 0.4656 (P 0.5141 R 0.4254)  <- phep so DA CAN TRAN
+    VANG    F1 0.2244 (P 0.2540 R 0.2011)  <- doi ung cua n-gram moi
+    tran cua tap nay: 0.5750 cum co san | mo hinh sinh 0.4143 cum vang
+======================================================================
+
+LUAT QUYET DINH ghi truoc (TN-03c):
+  present-F1 (da can tran) : 0.4656
+  gan nhan BIOES tot nhat  : 0.3566   (+0.1090)
+  micro-F1 (tran 100%)     : 0.3642
+  hoc sinh TransMTL        : 0.4397
+
+  -> SINH GIOI HON gan nhan NGAY CA KHI CAN TRAN (+0.1090).
+     Can cu manh de xet doi kien truc student. Chi phi ~21 gio GPU.
+
+  Ghi chu: nhom VANG F1 0.2244 — day la phan ma bo
+  gan nhan BIOES KHONG BAO GIO cham toi duoc (42,5% nhan vang, TN-00c).
+
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/teacher_key_gen_full_val.json
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/teacher_key_gen_vi_du.txt

@@ -243,3 +243,55 @@ vào checkpoint, resume thì nạp lại. Chưa làm vì nhánh giáo viên từ
 **Dấu hiệu nhận biết lần sau** — Khi thêm `--resume` vào một script, liệt kê mọi biến
 *nằm ngoài* `state_dict` mà vòng lặp huấn luyện dựa vào để ra quyết định. Mỗi biến như vậy
 là một chỗ resume sẽ âm thầm sai. Ở đây có ba: `best`, patience, trạng thái optimizer.
+
+---
+
+## `LOI-006` — So một số ĐÃ cân trần với một số CHƯA cân trần, rồi kết luận ngược
+
+**Ngày:** 2026-08-22 · **Phát hiện bởi:** người viết, khi đọc kết quả của chính mình
+
+**Chuyện gì xảy ra** — `scripts/eval_teacher_gen_full.py` in ra:
+
+```
+present-F1 (da can tran) : 0.4656
+gan nhan BIOES tot nhat  : 0.3566   (+0.1090)
+-> SINH GIOI HON gan nhan NGAY CA KHI CAN TRAN
+```
+
+`0,4656` là F1 tính **chỉ trên nhãn vàng có sẵn**; `0,3566` là F1 của XLM-R tính trên
+**toàn bộ** nhãn vàng. Hai mẫu số khác nhau. Kết luận in ra là **ngược** với sự thật.
+
+Phép cân đúng: bộ gán nhãn BIOES chỉ xuất được cụm có sẵn, nên mọi khớp của nó đều nằm
+trong nhóm có sẵn → giới hạn vào nhóm đó thì `P` giữ nguyên, `R` chia cho trần.
+
+| hệ | F1 đầy đủ | **F1 nhóm CÓ SẴN** | F1 nhóm VẮNG |
+|---|---|---|---|
+| Học sinh TransMTL | 0,4398 | **0,6063** | 0,0000 |
+| XLM-R large + CRF | 0,3566 | **0,4969** | 0,0000 |
+| BARTpho sinh | 0,3642 | **0,4656** | 0,2244 |
+
+Ở cùng một trần, **gán nhãn thắng sinh 0,0313** — không phải sinh thắng 0,1090.
+
+**Vì sao lọt** — Không phải sơ suất ngẫu nhiên. Cùng ngày tôi viết hẳn `B6` v2 §6.5 và
+`QD-017` để chặn đúng loại lỗi này, rồi mắc lại nó ở dòng `print` ngay bên dưới. Nguyên
+nhân: tôi thêm `present-F1` vào bộ số liệu nhưng **giữ nguyên các hằng số mốc cũ**
+(`GV_BIOES = 0.3566`, `HOC_SINH = 0.4397`) vốn là số đầy đủ, rồi đặt chúng cạnh nhau trong
+cùng một khối in.
+
+**Nghiêm trọng đến đâu** — Luật quyết định ghi trước của `TN-03c` cũng mắc **cùng lỗi**:
+nó viết `present-F1 > 0,3566` → đổi kiến trúc student. Luật đó thoả (0,4656 > 0,3566) nhưng
+phép so vô hiệu. Nếu không bắt được, dự án đã tiêu **~21 giờ GPU** huấn luyện lại baseline
+cho một hướng mà bằng chứng thật ra chống lại.
+
+**Cách khắc phục** — Script nay tự quy đổi mốc về cùng trần trước khi so, và in cả ba hệ
+trong một bảng để không thể đặt nhầm hai con số cạnh nhau. Ước lượng đã sửa: học sinh nếu
+đổi sang sinh được ~**0,4246** so với 0,4397 hiện tại — **kém 0,0151**, dưới giả định hào
+phóng rằng mô hình 35,83M không tiền huấn luyện đạt bằng BARTpho 396M ở nhóm vắng.
+
+**Dấu hiệu nhận biết lần sau** — Khi thêm một chỉ số mới có **mẫu số khác** với chỉ số cũ,
+mọi hằng số mốc đang có trong file lập tức trở thành bẫy. Quy tắc: không đặt hai con số
+cạnh nhau trong một dòng `print` nếu chưa nói rõ được chúng chia cho cùng cái gì.
+
+**Ghi chú so lệch tập** — XLM-R đo trên toàn bộ val (6 504 bài), BARTpho ban đầu chỉ 2 000.
+Độ nhạy subset đo được là 0,019 giữa 400 và 2 000 bài, gấp 2,2 lần ngưỡng nhiễu. Đang đo
+lại BARTpho trên toàn val để phép so cuối cùng đồng nhất.

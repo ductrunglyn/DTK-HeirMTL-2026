@@ -1,0 +1,120 @@
+--- bai 0
+  SINH : tiền số ; đầu tư tiền số ; mỹ
+  VANG : tiền số, bitcoin, gen z, người mỹ
+
+--- bai 1
+  SINH : sùi mào gà ; hpv ; vaccine hpv
+  VANG : sùi mào gà, hpv, phòng ngừa, triệu chứng, giang mai, u nhú tiền đình
+
+--- bai 2
+  SINH : mỹ ; donald trump
+  VANG : mỹ, tiffany&amp, co, orlando, texas
+
+--- bai 3
+  SINH : nợ thuế ; người lao động ; cơ quan quản lý thuế ; gia hạn nộp thuế
+  VANG : doanh nghiệp, nộp thuế, cưỡng chế thuế, quyền lợi
+
+--- bai 4
+  SINH : facebook ; youtube ; tiktok ; zalo ; tiktok
+  VANG : facebook, zalo, youtube, tiktok
+
+--- bai 5
+  SINH : volodymyrsky ; ukraine ; chiến sự nga – ukraine ; tin nóng
+  VANG : ukraine, donald trump, volodymyr zelensky, chiến sự nga – ukraine, tin nóng
+
+--- bai 6
+  SINH : tp hcm ; phan mạnh quỳnh ; mỹ tâm
+  VANG : tp hcm, phan mạnh quỳnh, mỹ tâm
+
+--- bai 7
+  SINH : joker: folie à deux ; giải oscar ; oscar 2025
+  VANG : mâm xôi vàng, joker (nhân vật điện ảnh), lady gaga, joaquin phoenix, joker 2, joker: folie à deux
+
+--- bai 8
+  SINH : giải ngân ; đầu tư công ; phó thủ tướng lê thành long ; tin nóng
+  VANG : vốn đầu tư công, đầu tư công, giải ngân, kinh tế việt nam, tin nóng
+
+--- bai 9
+  SINH : triều tiên ; nga ; chiến sự nga – ukraine ; tin nóng
+  VANG : ukraine, triều tiên, nga, chiến sự nga – ukraine
+
+--- bai 10
+  SINH : đường ruột ; giải độc ; thực phẩm
+  VANG : làm sạch ruột, thải độc
+
+--- bai 11
+  SINH : vương thiên nhất ; cờ tướng
+  VANG : cờ tướng, vương thiên nhất, trung quốc
+
+--- bai 12
+  SINH : mỹ ; starship ; tin nóng
+  VANG : starship, tàu vũ trụ, vụ nổ, spacex, faa, mỹ
+
+--- bai 13
+  SINH : bánh canh cua 40.000 đồng ở hà nội
+  VANG : bánh canh cua giá 200.000 đồng ở hà nội
+
+--- bai 14
+  SINH : mỹ phẩm hữu cơ ; sữa rửa mặt hữu cơ ; chăm sóc da
+  VANG : tata harper, sữa rửa mặt, trẻ hóa da, sữa rửa mặt hữu cơ, mỹ phẩm hữu cơ, mỹ phẩm thuần chay, xu hướng thời trang, ghi nhận
+
+--- bai 15
+  SINH : trung quốc ; kinh tế trung quốc ; gdp trung quốc ; tin nóng
+  VANG : trung quốc, kinh tế trung quốc, gdp trung quốc, tin nóng
+
+--- bai 16
+  SINH : học sinh ; môn toán ; chơi với toán ; tin nóng
+  VANG : học toán, dạy toán, toán học
+
+--- bai 17
+  SINH : msb ; cẩm nang tiêu dùng thông minh ; chi tiêu ngày tết
+  VANG : ngân hàng hàng hải việt nam, msb, tài chính cá nhân msb
+
+--- bai 18
+  SINH : ly hôn ; tình yêu ; hôn nhân
+  VANG : ly hôn, người trẻ, kết hôn, cưới vội, tin nóng
+
+--- bai 19
+  SINH : donald trump ; mỹ ; tin nóng
+  VANG : mỹ, donald trump, tin nóng
+
+--- bai 20
+  SINH : cầm lái ; chăm sóc xe ; tin nóng
+  VANG : ống xả, chăm sóc xe, cầm lái
+
+--- bai 21
+  SINH : thủ tướng phạm minh chính ; wef ; davos ; tin nóng
+  VANG : thủ tướng phạm minh chính, thụy sĩ, diễn đàn kinh tế thế giới, davos, wef, việt nam, kinh tế việt nam
+
+--- bai 22
+  SINH : cà mau ; nước sạch ; nhà máy nước sạch ; nông thôn
+  VANG : nhà máy cấp nước, vùng nông thôn, thiếu nước ngọt, cà mau
+
+--- bai 23
+  SINH : học bổng chính phủ ; học bổng hiệp định ; học bổng du học ; tin nóng
+  VANG : du học, học bổng du học, học bổng hiệp định
+
+--- bai 24
+  SINH : namibia ; sư tử đen ; đàn trâu
+  VANG : voi châu phi, tê giác, sư tử, namibia
+
+--- bai 25
+  SINH : funix ; học bổng funix ; công nghệ thông tin ; usaid wise
+  VANG : funix, usaid, chuyển đổi số, nhân lực số, học công nghệ thông tin
+
+--- bai 26
+  SINH : du học trung quốc ; học bổng chính phủ ; học bổng csc ; tin nóng
+  VANG : du học trung quốc, du học sinh việt nam, học bổng chính phủ trung quốc, học bổng csc, đại học bắc kinh
+
+--- bai 27
+  SINH : doanh nghiệp lớn ; phát triển kinh tế ; kinh tế việt nam ; việt nam ; tin nóng
+  VANG : doanh nghiệp tư nhân, kinh tế việt nam, doanh nghiệp, tin nóng
+
+--- bai 28
+  SINH : thái lan ; du lịch thái lan ; công ty du lịch vietravel
+  VANG : ẩm thực thái lan, du lịch thái lan, vietravel, light art museum &amp, balloon garden
+
+--- bai 29
+  SINH : tai nạn lao động ; cắt tóc ; ghép da đầu
+  VANG : tai nạn lao động
+
