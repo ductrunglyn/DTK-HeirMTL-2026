@@ -36,6 +36,7 @@ SEP = " ; "
 # MOC do duoc, dung de in phan xu cong G1 ngay trong log.
 HS_ROUGEL, HS_KEYF1 = 0.3056, 0.4397     # hoc sinh TransMTL (TN-02)
 GV_BIOES_KEYF1 = 0.3566                   # giao vien gan nhan tot nhat (TN-03)
+NHIEU_ROUGEL, NHIEU_KEYF1 = 0.0059, 0.0085   # QD-012, doc kem QD-017
 TRAN_BIOES = 0.575                        # TN-00c
 
 
@@ -209,11 +210,23 @@ def main():
                 break
 
     moc = HS_ROUGEL if args.task == "sum" else HS_KEYF1
+    nhieu = NHIEU_ROUGEL if args.task == "sum" else NHIEU_KEYF1
+    d = best - moc
+    # QD-017: chenh lech nho hon nguong nhieu KHONG duoc goi la thang/thua.
+    # Khong co dong nay thi log se in "VUOT" cho mot chenh lech nam gon trong
+    # dai nhieu — dung loai loi ma QD-017 duoc lap ra de chan.
+    if abs(d) < nhieu:
+        phan = f"= HOA ({d:+.4f}, nam trong dai nhieu {nhieu:.4f})"
+    else:
+        phan = f"{'✓ VUOT' if d > 0 else '✗ KHONG VUOT'} ({d:+.4f})"
     print("\n" + "=" * 66)
     print(f"CONG G1 — {tag}")
     print(f"  dinh val   : {best:.4f}")
     print(f"  hoc sinh   : {moc:.4f}")
-    print(f"  {'✓ VUOT' if best > moc else '✗ KHONG VUOT'} ({best-moc:+.4f})")
+    print(f"  {phan}")
+    print(f"  Nguong nhieu {nhieu:.4f} la MOC THO (QD-017): do lech chuan 3 seed cua")
+    print(f"  STUDENT, n=3, KTC 95% rong gap 12 lan. Buoc chon giua hai giao vien")
+    print(f"  phai dung paired bootstrap tren val, khong dung con so nay.")
     print("  Luu y (B6 v2 §5): cong moi lay MAX cua hai giao vien nen DE QUA HON")
     print("  cong cu. Phai neu trong bai bao.")
     print("=" * 66, flush=True)
