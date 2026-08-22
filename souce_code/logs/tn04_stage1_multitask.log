@@ -8,3 +8,181 @@ To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_V
 2026-08-22 17:02:43.664674: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
 [vit5-base] 226.0M | cuda | DA NHIEM VU, tien to ['tom tat: ', 'tu khoa: ']
 [data] train 39026 vi du (19513 sum + 19513 key) | val sum 6504 key 6504
+    ep1 2000/19513 loss 5.0721
+    ep1 4000/19513 loss 3.8207
+    ep1 6000/19513 loss 3.3183
+    ep1 8000/19513 loss 3.0316
+    ep1 10000/19513 loss 2.8403
+    ep1 12000/19513 loss 2.7104
+    ep1 14000/19513 loss 2.6132
+    ep1 16000/19513 loss 2.5348
+    ep1 18000/19513 loss 2.4702
+[ep 1] loss 2.4303 | huan luyen 1504s
+  [sum] 0.3523 | student v2 0.3108 (+0.0415 VUOT) | don nhiem vu 0.3839 (-0.0316)
+      n-gram moi: novel-1gram 0.1187 | novel-2gram 0.3635 | novel-3gram 0.5361   <- HC-008
+      -> luu teacher_mt_vit5-base_sum.pt
+  [key] 0.2807 | student v2 0.4331 (-0.1524 kem) | don nhiem vu 0.3662 (-0.0855)
+        Tu khoa
+      micro   F1 0.2807 (P 0.3452 R 0.2365)
+      macro   F1 0.2735   <- cung quy uoc voi ROUGE
+      CO SAN  F1 0.3831 (P 0.4544 R 0.3312)  <- phep so DA CAN TRAN
+      VANG    F1 0.1333 (P 0.1732 R 0.1084)  <- doi ung cua n-gram moi
+      tran cua tap nay: 0.5750 cum co san | mo hinh sinh 0.3883 cum vang
+      -> luu teacher_mt_vit5-base_key.pt
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+    ep2 2000/19513 loss 1.8021
+    ep2 4000/19513 loss 1.7948
+    ep2 6000/19513 loss 1.7940
+    ep2 8000/19513 loss 1.7847
+    ep2 10000/19513 loss 1.7742
+    ep2 12000/19513 loss 1.7722
+    ep2 14000/19513 loss 1.7697
+    ep2 16000/19513 loss 1.7672
+    ep2 18000/19513 loss 1.7628
+[ep 2] loss 1.7586 | huan luyen 1510s
+  [sum] 0.3656 | student v2 0.3108 (+0.0548 VUOT) | don nhiem vu 0.3839 (-0.0183)
+      n-gram moi: novel-1gram 0.1212 | novel-2gram 0.3826 | novel-3gram 0.5610   <- HC-008
+      -> luu teacher_mt_vit5-base_sum.pt
+  [key] 0.3259 | student v2 0.4331 (-0.1072 kem) | don nhiem vu 0.3662 (-0.0403)
+        Tu khoa
+      micro   F1 0.3259 (P 0.3900 R 0.2799)
+      macro   F1 0.3189   <- cung quy uoc voi ROUGE
+      CO SAN  F1 0.4424 (P 0.5194 R 0.3852)  <- phep so DA CAN TRAN
+      VANG    F1 0.1632 (P 0.2006 R 0.1375)  <- doi ung cua n-gram moi
+      tran cua tap nay: 0.5750 cum co san | mo hinh sinh 0.4059 cum vang
+      -> luu teacher_mt_vit5-base_key.pt
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+    ep3 2000/19513 loss 1.5524
+    ep3 4000/19513 loss 1.5372
+    ep3 6000/19513 loss 1.5334
+    ep3 8000/19513 loss 1.5324
+    ep3 10000/19513 loss 1.5364
+    ep3 12000/19513 loss 1.5387
+    ep3 14000/19513 loss 1.5408
+    ep3 16000/19513 loss 1.5440
+    ep3 18000/19513 loss 1.5444
+[ep 3] loss 1.5441 | huan luyen 1552s
+  [sum] 0.3754 | student v2 0.3108 (+0.0646 VUOT) | don nhiem vu 0.3839 (-0.0085)
+      n-gram moi: novel-1gram 0.1051 | novel-2gram 0.3434 | novel-3gram 0.5131   <- HC-008
+      -> luu teacher_mt_vit5-base_sum.pt
+  [key] 0.3334 | student v2 0.4331 (-0.0997 kem) | don nhiem vu 0.3662 (-0.0328)
+        Tu khoa
+      micro   F1 0.3334 (P 0.3744 R 0.3005)
+      macro   F1 0.3236   <- cung quy uoc voi ROUGE
+      CO SAN  F1 0.4334 (P 0.4633 R 0.4072)  <- phep so DA CAN TRAN
+      VANG    F1 0.1839 (P 0.2233 R 0.1563)  <- doi ung cua n-gram moi
+      tran cua tap nay: 0.5750 cum co san | mo hinh sinh 0.3705 cum vang
+      -> luu teacher_mt_vit5-base_key.pt
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+    ep4 2000/19513 loss 1.3673
+    ep4 4000/19513 loss 1.3653
+    ep4 6000/19513 loss 1.3704
+    ep4 8000/19513 loss 1.3719
+    ep4 10000/19513 loss 1.3711
+    ep4 12000/19513 loss 1.3720
+    ep4 14000/19513 loss 1.3745
+    ep4 16000/19513 loss 1.3770
+    ep4 18000/19513 loss 1.3773
+[ep 4] loss 1.3797 | huan luyen 1676s
+  [sum] 0.3743 | student v2 0.3108 (+0.0635 VUOT) | don nhiem vu 0.3839 (-0.0096)
+      n-gram moi: novel-1gram 0.1193 | novel-2gram 0.3833 | novel-3gram 0.5624   <- HC-008
+  [key] 0.3500 | student v2 0.4331 (-0.0831 kem) | don nhiem vu 0.3662 (-0.0162)
+        Tu khoa
+      micro   F1 0.3500 (P 0.3727 R 0.3299)
+      macro   F1 0.3395   <- cung quy uoc voi ROUGE
+      CO SAN  F1 0.4581 (P 0.4688 R 0.4479)  <- phep so DA CAN TRAN
+      VANG    F1 0.1902 (P 0.2155 R 0.1703)  <- doi ung cua n-gram moi
+      tran cua tap nay: 0.5750 cum co san | mo hinh sinh 0.3794 cum vang
+      -> luu teacher_mt_vit5-base_key.pt
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+    ep5 2000/19513 loss 1.2323
+    ep5 4000/19513 loss 1.2369
+    ep5 6000/19513 loss 1.2337
+    ep5 8000/19513 loss 1.2372
+    ep5 10000/19513 loss 1.2415
+    ep5 12000/19513 loss 1.2424
+    ep5 14000/19513 loss 1.2478
+    ep5 16000/19513 loss 1.2493
+    ep5 18000/19513 loss 1.2507
+[ep 5] loss 1.2527 | huan luyen 1667s
+  [sum] 0.3779 | student v2 0.3108 (+0.0671 VUOT) | don nhiem vu 0.3839 (-0.0060)
+      n-gram moi: novel-1gram 0.1243 | novel-2gram 0.4019 | novel-3gram 0.5859   <- HC-008
+      -> luu teacher_mt_vit5-base_sum.pt
+  [key] 0.3526 | student v2 0.4331 (-0.0805 kem) | don nhiem vu 0.3662 (-0.0136)
+        Tu khoa
+      micro   F1 0.3526 (P 0.3752 R 0.3327)
+      macro   F1 0.3426   <- cung quy uoc voi ROUGE
+      CO SAN  F1 0.4677 (P 0.4929 R 0.4450)  <- phep so DA CAN TRAN
+      VANG    F1 0.1937 (P 0.2089 R 0.1806)  <- doi ung cua n-gram moi
+      tran cua tap nay: 0.5750 cum co san | mo hinh sinh 0.4145 cum vang
+      -> luu teacher_mt_vit5-base_key.pt
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+    ep6 2000/19513 loss 1.1256
+    ep6 4000/19513 loss 1.1300
+    ep6 6000/19513 loss 1.1328
+    ep6 8000/19513 loss 1.1339
+    ep6 10000/19513 loss 1.1355
+    ep6 12000/19513 loss 1.1348
+    ep6 14000/19513 loss 1.1397
+    ep6 16000/19513 loss 1.1440
+    ep6 18000/19513 loss 1.1456
+[ep 6] loss 1.1463 | huan luyen 1158s
+  [sum] 0.3800 | student v2 0.3108 (+0.0692 VUOT) | don nhiem vu 0.3839 (-0.0039)
+      n-gram moi: novel-1gram 0.1343 | novel-2gram 0.4186 | novel-3gram 0.6007   <- HC-008
+      -> luu teacher_mt_vit5-base_sum.pt
+  [key] 0.3697 | student v2 0.4331 (-0.0634 kem) | don nhiem vu 0.3662 (+0.0035)
+        Tu khoa
+      micro   F1 0.3697 (P 0.4055 R 0.3397)
+      macro   F1 0.3603   <- cung quy uoc voi ROUGE
+      CO SAN  F1 0.4799 (P 0.4997 R 0.4616)  <- phep so DA CAN TRAN
+      VANG    F1 0.2030 (P 0.2422 R 0.1747)  <- doi ung cua n-gram moi
+      tran cua tap nay: 0.5750 cum co san | mo hinh sinh 0.3660 cum vang
+      -> luu teacher_mt_vit5-base_key.pt
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+    ep7 2000/19513 loss 1.0314
+    ep7 4000/19513 loss 1.0292
+    ep7 6000/19513 loss 1.0365
+    ep7 8000/19513 loss 1.0428
+    ep7 10000/19513 loss 1.0465

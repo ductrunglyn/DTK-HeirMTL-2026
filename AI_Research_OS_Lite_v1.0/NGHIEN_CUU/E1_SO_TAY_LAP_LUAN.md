@@ -361,3 +361,39 @@ một điểm yếu thành một đoạn phân tích sắc sảo.
 **3. Vì sao kết quả âm tính vẫn có giá trị**
 Chứng minh một hướng phổ biến không hiệu quả trong bối cảnh này là đóng góp thật —
 nhưng phải lập luận được vì sao nó không hiệu quả, chứ không chỉ báo rằng nó không chạy.
+
+---
+
+## `METHOD` — Vì sao học chéo nhắm vào nhóm VẮNG, không nhắm vào epoch
+
+*(Ghi 2026-08-22, dùng cho phần Method của bài báo)*
+
+Khoảng cách giữa giáo viên và học sinh ở nhánh từ khoá **không phải một khoảng cách đồng
+nhất**. Tách theo hai nhóm nhãn vàng thì nó đảo dấu:
+
+| | nhóm CÓ SẴN (57,3%) | nhóm VẮNG (42,7%) | đầy đủ |
+|---|---|---|---|
+| Học sinh TransMTL_v2 | **0,6063** | 0,0000 | 0,4331 |
+| Giáo viên sinh (BARTpho) | 0,4685 | **0,2263** | 0,3662 |
+
+Học sinh **hơn** giáo viên `0,1378` ở phần cả hai đều làm được, và chỉ thua ở phần nó
+**bằng 0 vì cấu trúc** — bộ gán nhãn BIOES chỉ đánh dấu được dãy từ liên tiếp có sẵn trong
+bài, nên 42,7% nhãn vàng nằm ngoài tầm với của nó bất kể huấn luyện bao lâu (`HC-010`).
+
+Điều đó xác định **cơ chế** mà một bước cải thiện phải đi qua:
+
+- **Tăng epoch / tăng cỡ mô hình** đẩy nhóm CÓ SẴN. Đó là nơi học sinh đã mạnh sẵn sau 100
+  epoch chuyên biệt cộng `RESCUE`. Đo được: đà tăng của giáo viên giảm một nửa mỗi epoch.
+- **Học chéo + nhãn giả đồng thuận** đẩy nhóm VẮNG. Hai giáo viên cùng sinh ra một cụm
+  không có trong nhãn vàng, cùng cho điểm cao → nhiều khả năng đó là nhãn vàng **bị thiếu**
+  chứ không phải ảo giác. Cơ chế này không giúp gì cho nhóm CÓ SẴN, nhưng nó là cơ chế duy
+  nhất trong tầm tay chạm được vào 42,7% kia.
+
+**Lập luận cho bài báo:** giá trị của giáo viên trong khung này không nằm ở chỗ nó giỏi hơn
+học sinh **nói chung** — nó không giỏi hơn. Nó nằm ở chỗ nó biết một thứ mà học sinh **không
+thể biết** do giới hạn kiến trúc. Đó là một lý do chưng cất khác với lý do thông thường
+("thầy giỏi hơn trò"), và nó đo được: `0,2263` so với `0,0000`.
+
+**Điều này chưa được kiểm chứng.** Nó là giả thuyết cơ chế, không phải kết quả. Phép thử là
+`TN-05`: nếu nhãn giả đồng thuận nâng được nhóm VẮNG của giáo viên mà không hạ nhóm CÓ SẴN,
+lập luận đứng; nếu nó chỉ thêm nhiễu, lập luận đổ và phải ghi vào `D4`.

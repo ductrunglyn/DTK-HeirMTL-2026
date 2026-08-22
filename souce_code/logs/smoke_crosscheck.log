@@ -1,0 +1,34 @@
+2026-08-22 20:01:25.668345: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-22 20:01:25.688236: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-22 20:01:25.688275: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-22 20:01:25.688927: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-22 20:01:25.692476: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-22 20:01:26.371486: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[nap] checkpoints/teacher_mt_vit5-base_key.pt | VietAI/vit5-base | epoch 6 | best 0.3697
+[nap] checkpoints/teacher_mt_vit5-base_key.pt | VietAI/vit5-base | epoch 6 | best 0.3697
+[data] 20 bai tren TRAIN
+[3.1] sinh tu ca hai giao vien...
+[3.2] 29 ung vien (ca hai cung sinh, khong co trong nhan vang)
+[3.2] cham cheo tung cum...
+  nguong phan vi 50.0: A -2.5554 | B -2.5554
+  giu 15 / 29 (51.7%)
+  tuong quan diem hai giao vien: 1.0000
+
+[3.3] them 15 nhan gia vao 13 bai -> /tmp/claude-1001/-home-hoangtrung-hdtrungoi/33f95ee8-ae72-4a65-bd6b-e9b279226155/scratchpad/smoke_pseudo.csv
+  trung binh 1.15 nhan gia moi bai co them
+  20 cum nhan gia hay gap nhat:
+        3x  tin nóng
+        1x  belander graham bell
+        1x  phát minh vĩ đại
+        1x  bình dương
+        1x  người mẫu
+        1x  vì nghĩa vì tình
+        1x  jannik sinner
+        1x  yermolenko
+        1x  giày mới mua
+        1x  học tiếng anh
+        1x  đại học thành đô
+        1x  giáo dục đại học
+        1x  học công nghệ thông tin
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/TN-05_nhan_gia_dong_thuan.json

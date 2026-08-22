@@ -1,0 +1,73 @@
+{
+  "n_ung_vien": 29,
+  "n_giu": 15,
+  "n_them": 15,
+  "n_bai": 13,
+  "tuong_quan": 1.0,
+  "hay_gap": [
+    [
+      "tin nóng",
+      3
+    ],
+    [
+      "belander graham bell",
+      1
+    ],
+    [
+      "phát minh vĩ đại",
+      1
+    ],
+    [
+      "bình dương",
+      1
+    ],
+    [
+      "người mẫu",
+      1
+    ],
+    [
+      "vì nghĩa vì tình",
+      1
+    ],
+    [
+      "jannik sinner",
+      1
+    ],
+    [
+      "yermolenko",
+      1
+    ],
+    [
+      "giày mới mua",
+      1
+    ],
+    [
+      "học tiếng anh",
+      1
+    ],
+    [
+      "đại học thành đô",
+      1
+    ],
+    [
+      "giáo dục đại học",
+      1
+    ],
+    [
+      "học công nghệ thông tin",
+      1
+    ]
+  ],
+  "args": {
+    "ckpt_a": "checkpoints/teacher_mt_vit5-base_key.pt",
+    "ckpt_b": "checkpoints/teacher_mt_vit5-base_key.pt",
+    "split": "train",
+    "max_in": 256,
+    "max_out": 32,
+    "beams": 2,
+    "bs": 4,
+    "limit": 20,
+    "percentile": 50.0,
+    "out": "/tmp/claude-1001/-home-hoangtrung-hdtrungoi/33f95ee8-ae72-4a65-bd6b-e9b279226155/scratchpad/smoke_pseudo.csv"
+  }
+}
