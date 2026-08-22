@@ -268,6 +268,13 @@ def main() -> int:
     # xlm-roberta-large gap ~4 lan PhoBERT-base ve tham so va cua so dai gap 2.
     # LUU Y: CRF van tinh o fp32 vi logsumexp cua no khong on dinh o bf16.
     ap.add_argument("--bf16", action="store_true", help="dung bf16 cho encoder")
+    ap.add_argument("--resume", default=None,
+                    help="nap trong so tu checkpoint roi hoc tiep. LUU Y: trang "
+                         "thai AdamW KHONG duoc luu nen momentum bat dau lai tu "
+                         "0 -> thuong tut mot epoch roi moi hoi.")
+    ap.add_argument("--patience", type=int, default=0,
+                    help="dung som neu Key-F1 val khong cai thien sau N epoch "
+                         "(0 = tat, chay du --epochs)")
     args = ap.parse_args()
 
     global WIN_LEN
@@ -311,6 +318,13 @@ def main() -> int:
     else:
         model.crf = None
 
+    if args.resume:
+        sd = torch.load(args.resume, map_location=args.device)
+        missing, unexpected = model.load_state_dict(sd, strict=False)
+        print(f"[resume] nap {args.resume} | thieu {len(missing)} | thua {len(unexpected)}")
+        if missing or unexpected:
+            print(f"         thieu: {missing[:4]}\n         thua : {unexpected[:4]}")
+
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
 
     if args.class_weight > 0:
@@ -324,6 +338,7 @@ def main() -> int:
         lossf = nn.CrossEntropyLoss(ignore_index=IGN)
         print("[loss] cross-entropy tran (khong trong so lop)")
     best = -1.0
+    _no_improve = 0
 
     for ep in range(1, args.epochs + 1):
         model.train(); t0 = time.time(); tot = 0.0
@@ -357,8 +372,15 @@ def main() -> int:
               f"(P {res['Precision']:.4f} R {res['Recall']:.4f}) | {time.time()-t0:.0f}s")
         if res["F1-score"] > best:
             best = res["F1-score"]
+            _no_improve = 0
             torch.save(model.state_dict(), out)
             print(f"    luu -> {out}")
+        else:
+            _no_improve += 1
+            if args.patience > 0 and _no_improve >= args.patience:
+                print(f"[DUNG SOM] Key-F1 khong cai thien {args.patience} epoch lien tiep "
+                      f"-> bao hoa. Dinh {best:.4f}.")
+                break
 
     print(f"\n{'='*60}\nCONG G1 (YC-12) — giao vien tu khoa\n{'='*60}")
     print(f"  Key-F1 giao vien (val): {best:.4f}")

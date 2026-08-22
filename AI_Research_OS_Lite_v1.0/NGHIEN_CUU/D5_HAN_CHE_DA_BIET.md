@@ -482,3 +482,26 @@ thu hẹp lại còn: *PhoBERT-base không đủ mạnh cho nhiệm vụ này tr
 - [ ] Chưa công bố ở đâu
 
 ---
+
+---
+
+## `HC-010` — Key-F1 bị chặn trên bởi chính cách gắn nhãn của corpus
+
+**Ngày:** 2026-08-22 · **Nguồn:** `TN-00b`, `TN-00c`, `TN-00d`
+
+Chỉ **57,5%** cụm từ khoá vàng tồn tại trong bài dưới dạng dãy từ liên tiếp. 42,5% còn lại
+nằm ngoài tầm với của *mọi* bộ gán nhãn BIOES, kể cả bộ hoàn hảo. Học sinh đạt `0,4397`
+tức **76,5% của trần**, không phải 44% của 100%.
+
+Trần sụp theo độ dài cụm: 1 từ 84,2% · 4 từ 36,9% · 9 từ 9,4%.
+
+Phần vắng mặt gồm: **B1** 14,4% (mọi từ đều có, nằm rời rạc — bộ sinh có copy với tới
+được) và **B2** 28,1% (thiếu từ không có trong bài). B2 lại gồm ba loại: thẻ chuyên mục
+(riêng `tin nóng` = 5,9% toàn bộ nhãn vàng), tên riêng thiếu phần đầu (`novak djokovic`
+khi bài chỉ có "Djokovic"), và đuôi dài thật (79,3% cụm duy nhất chỉ xuất hiện một lần).
+
+**Hệ quả cho bài báo:**
+1. Mọi con số Key-F1 phải được nêu kèm trần 57,5%, nếu không người đọc sẽ hiểu sai.
+2. Cải thiện Key-F1 đến từ việc đoán thẻ chuyên mục **không phải** cải thiện năng lực
+   trích xuất. Nếu triển khai hướng đó, bắt buộc báo cáo cả hai dạng có/không thẻ.
+3. Chưa kiểm được hai công trình so sánh có tính phần khối lượng này vào số của họ không.

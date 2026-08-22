@@ -16,3 +16,94 @@ To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_V
     ep1 800/4183 loss 0.0390
     ep1 1000/4183 loss 0.0371
     ep1 1200/4183 loss 0.0353
+    ep1 1400/4183 loss 0.0342
+    ep1 1600/4183 loss 0.0333
+    ep1 1800/4183 loss 0.0326
+    ep1 2000/4183 loss 0.0321
+    ep1 2200/4183 loss 0.0316
+    ep1 2400/4183 loss 0.0312
+    ep1 2600/4183 loss 0.0308
+    ep1 2800/4183 loss 0.0304
+    ep1 3000/4183 loss 0.0302
+    ep1 3200/4183 loss 0.0298
+    ep1 3400/4183 loss 0.0296
+    ep1 3600/4183 loss 0.0293
+    ep1 3800/4183 loss 0.0292
+    ep1 4000/4183 loss 0.0291
+[ep 1] loss 0.0289 | val Key-F1 0.3167 (P 0.5905 R 0.2164) | 2989s
+    luu -> checkpoints/teacher_key_xlmr.pt
+    ep2 200/4183 loss 0.0208
+    ep2 400/4183 loss 0.0207
+    ep2 600/4183 loss 0.0215
+    ep2 800/4183 loss 0.0216
+    ep2 1000/4183 loss 0.0217
+    ep2 1200/4183 loss 0.0217
+    ep2 1400/4183 loss 0.0215
+    ep2 1600/4183 loss 0.0214
+    ep2 1800/4183 loss 0.0213
+    ep2 2000/4183 loss 0.0213
+    ep2 2200/4183 loss 0.0213
+    ep2 2400/4183 loss 0.0212
+    ep2 2600/4183 loss 0.0212
+    ep2 2800/4183 loss 0.0212
+    ep2 3000/4183 loss 0.0212
+    ep2 3200/4183 loss 0.0212
+    ep2 3400/4183 loss 0.0211
+    ep2 3600/4183 loss 0.0211
+    ep2 3800/4183 loss 0.0211
+    ep2 4000/4183 loss 0.0211
+[ep 2] loss 0.0211 | val Key-F1 0.3313 (P 0.6062 R 0.2280) | 2785s
+    luu -> checkpoints/teacher_key_xlmr.pt
+    ep3 200/4183 loss 0.0165
+    ep3 400/4183 loss 0.0162
+    ep3 600/4183 loss 0.0163
+    ep3 800/4183 loss 0.0162
+    ep3 1000/4183 loss 0.0162
+    ep3 1200/4183 loss 0.0163
+    ep3 1400/4183 loss 0.0164
+    ep3 1600/4183 loss 0.0164
+    ep3 1800/4183 loss 0.0164
+    ep3 2000/4183 loss 0.0165
+    ep3 2200/4183 loss 0.0165
+    ep3 2400/4183 loss 0.0165
+    ep3 2600/4183 loss 0.0165
+    ep3 2800/4183 loss 0.0165
+    ep3 3000/4183 loss 0.0166
+    ep3 3200/4183 loss 0.0166
+    ep3 3400/4183 loss 0.0165
+    ep3 3600/4183 loss 0.0166
+    ep3 3800/4183 loss 0.0165
+    ep3 4000/4183 loss 0.0166
+[ep 3] loss 0.0166 | val Key-F1 0.3435 (P 0.5910 R 0.2421) | 2178s
+    luu -> checkpoints/teacher_key_xlmr.pt
+    ep4 200/4183 loss 0.0114
+    ep4 400/4183 loss 0.0117
+    ep4 600/4183 loss 0.0119
+    ep4 800/4183 loss 0.0120
+    ep4 1000/4183 loss 0.0120
+    ep4 1200/4183 loss 0.0120
+    ep4 1400/4183 loss 0.0120
+    ep4 1600/4183 loss 0.0121
+    ep4 1800/4183 loss 0.0121
+    ep4 2000/4183 loss 0.0121
+    ep4 2200/4183 loss 0.0121
+    ep4 2400/4183 loss 0.0121
+    ep4 2600/4183 loss 0.0121
+    ep4 2800/4183 loss 0.0122
+    ep4 3000/4183 loss 0.0122
+    ep4 3200/4183 loss 0.0123
+    ep4 3400/4183 loss 0.0122
+    ep4 3600/4183 loss 0.0123
+    ep4 3800/4183 loss 0.0124
+    ep4 4000/4183 loss 0.0124
+[ep 4] loss 0.0124 | val Key-F1 0.3566 (P 0.5264 R 0.2696) | 2432s
+    luu -> checkpoints/teacher_key_xlmr.pt
+
+============================================================
+CONG G1 (YC-12) — giao vien tu khoa
+============================================================
+  Key-F1 giao vien (val): 0.3566
+  Key-F1 hoc sinh  (TN-02): 0.4397
+  ✗ TRUOT CONG — giao vien KHONG manh hon hoc sinh.
+    Chung cat tu giao vien yeu hon hoc tro la vo nghia.
+    Theo YC-12: dung huong, hoac doi giao vien (PhoBERT-large/XLM-R).

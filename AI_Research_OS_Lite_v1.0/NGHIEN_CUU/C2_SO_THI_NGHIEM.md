@@ -129,3 +129,12 @@ phép đo sàn (TN-01) và **một** phép đo mốc ba seed (TN-02), không l�
 tham số rồi đo lại. Rủi ro mà bảng này canh — tinh chỉnh lặp trên test — chưa xảy ra.
 Nhưng ngân sách đã hết: từ đây mỗi lần chạm test phải có lý do bằng văn bản, và
 TN-03…TN-10 phải chọn cấu hình **trên `val`** rồi mới đo test đúng một lần.
+
+### Bổ sung 2026-08-22 — hai phép đo KHÔNG chạm test
+
+`TN-00c` và `TN-00d` (mổ xẻ 42,5% từ khoá vắng mặt) chỉ chạy trên **train + val**. Đây là
+lựa chọn có chủ ý: chúng phục vụ một **quyết định kiến trúc** (có đổi học sinh sang sinh
+từ khoá không), và quyết định kiến trúc không được phép nhìn tập test. `TN-00b` đã chạm
+test một lần và đã ghi nhận; `TN-00c/d` cố tình không lặp lại điều đó.
+
+Bảng chạm test vẫn dừng ở **4 dòng**.

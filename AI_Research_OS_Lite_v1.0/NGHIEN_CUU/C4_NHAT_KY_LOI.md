@@ -213,3 +213,33 @@ với việc kết quả có qua cổng hay không.
 **Dấu hiệu nhận biết lần sau** — Trước khi so hai mô hình, liệt kê **cơ chế chống hỏng**
 mà mỗi bên có. Nếu một bên có cơ chế mà bên kia không, phép so đang đo cơ chế chứ không
 đo năng lực.
+
+---
+
+## `LOI-005` — `best` bị đặt lại khi resume, ghi đè checkpoint tốt hơn
+
+**Ngày:** 2026-08-21 · **Phát hiện bởi:** người viết, khi đang theo dõi log
+
+**Chuyện gì xảy ra** — `scripts/train_teacher_key.py` khởi tạo `best = -1.0` ở đầu mỗi
+lần chạy, kể cả khi `--resume`. Lần chạy đầu đạt đỉnh **0,3566**; lần chạy tiếp cao nhất
+chỉ 0,3503 nhưng vẫn thoả `> best` nội bộ, nên `checkpoints/teacher_key_xlmr.pt` **bị ghi
+đè bằng checkpoint kém hơn**. `--patience 2` cũng đếm sai gốc: nó so với mốc nội bộ của
+lần chạy sau chứ không so với 0,3566.
+
+**Vì sao lọt** — `--resume` được thêm vào sau, chỉ nạp `state_dict`. Trạng thái *huấn
+luyện* (best, bộ đếm patience, trạng thái AdamW) không nằm trong checkpoint nên không có
+gì để nạp lại. Không ai kiểm vì lần chạy đầu không dùng resume.
+
+**Cách khắc phục tại chỗ** — Không dừng lần chạy (nó đang leo thật: 0,3413→0,3503). Đã
+sao lưu `teacher_key_xlmr_ep4.pt` trước khi resume nên checkpoint 0,3566 không mất. Cam
+kết **trước khi biết kết quả**: báo cáo **max trên toàn bộ 8 epoch**, không lấy đỉnh riêng
+của lần chạy sau. Đã thực hiện trong phán xử TN-03.
+
+**Cách khắc phục thật (CHƯA LÀM)** — Lưu `best`, bộ đếm patience và `optimizer.state_dict()`
+vào checkpoint, resume thì nạp lại. Chưa làm vì nhánh giáo viên từ khoá đã bị LOẠI.
+
+**Mất bao lâu** — 0 giờ tính toán bị mất (nhờ bản sao lưu), ~4 epoch × ~1,3h chạy thừa.
+
+**Dấu hiệu nhận biết lần sau** — Khi thêm `--resume` vào một script, liệt kê mọi biến
+*nằm ngoài* `state_dict` mà vòng lặp huấn luyện dựa vào để ra quyết định. Mỗi biến như vậy
+là một chỗ resume sẽ âm thầm sai. Ở đây có ba: `best`, patience, trạng thái optimizer.

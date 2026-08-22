@@ -15,66 +15,70 @@
 ```
 TÊN DỰ ÁN        : TransMTL-FKD — chưng cất đặc trưng hai giáo viên có kiểm tra chéo
 NGÀY BẮT ĐẦU     : 2026-08-17
-CẬP NHẬT LẦN CUỐI: 2026-08-21
+CẬP NHẬT LẦN CUỐI: 2026-08-22
 
-BƯỚC HIỆN TẠI    : 4 — CHẠY BASELINE
-TRẠNG THÁI BƯỚC  : ĐANG LÀM
-ĐANG LÀM FILE    : C3 (bảng chính đã có BL-0 + BL-1), souce_code/
+BƯỚC HIỆN TẠI    : 5 — CHẠY THÍ NGHIỆM CHÍNH (cổng G1 đã xử xong)
+TRẠNG THÁI BƯỚC  : BỊ CHẶN — cần người dùng duyệt hướng đi mới
+ĐANG LÀM FILE    : B6 (phải viết lại), C3, thi_nghiem/
 
-ĐANG CHỜ AI      : NGƯỜI DÙNG — TN-02 XONG, cần quyết 2 việc trước khi sang
-                   TN-03 (xem ĐANG VƯỚNG)
+ĐANG CHỜ AI      : NGƯỜI DÙNG — 2 quyết định kiến trúc, xem ĐANG VƯỚNG
 
 CHỜ VIỆC GÌ      : 1. TN-01 XONG 2026-08-18 -> R-L 0,2935 · Key-F1 0,1104.
-                      Phát hiện quan trọng: sàn tóm tắt rất cao, lead-3 vượt cả
-                      hai công trình trước ở ROUGE-2. Xem HC-005 + BH-002.
-                   2. TN-02 XONG 2026-08-20 21:16. MOC CHINH THUC:
-                        ROUGE-L 0,3056 +-0,0059 | Key-F1 0,4378 +-0,0085
-                        (trung binh 3 seed, ca 3 chay du 100 epoch, rc=0)
+                      Sàn tóm tắt rất cao, lead-3 vượt cả hai công trình trước
+                      ở ROUGE-2. Xem HC-005 + BH-002.
+                   2. TN-02 XONG 2026-08-20. MỐC CHÍNH THỨC:
+                        ROUGE-L 0,3056 ±0,0059 | Key-F1 0,4378 ±0,0085
                         s42 0,3124/0,4297 | s43 0,3016/0,4370 | s44 0,3028/0,4467
-                      Ca hai du doan ghi truoc deu DUNG -> QD-012.
-                      Nguong nhieu da dien vao B4 muc 1.4.
-                      KET QUA AM TINH: R-L chi hon san 2,3%; R-2 THUA san 21,2%.
-                      RESCUE kich hoat 2/12/5 lan tuy seed -> HC-006.
-                      Da ghi: C3 (bang chinh) - QD-012 - HC-006 - BH-003 -
-                              B4 muc 1.4 - C2 (4 lan cham test).
-                      Bản ghi giả thuyết đã lập TRƯỚC khi chạy, vẫn dùng lại
-                      được: thi_nghiem/TN-02_baseline_3seed.md
-                      Lệnh: souce_code/scripts/run_tn02.sh
-                      Log:  souce_code/checkpoints/base_s<seed>_train.log
-                            souce_code/logs/tn02_master.log
+                      KẾT QUẢ ÂM TÍNH: R-L chỉ hơn sàn 2,3%; R-2 THUA sàn 21,2%.
+                   3. TN-03 CỔNG G1 XONG 2026-08-22 — KẾT QUẢ CHIA ĐÔI:
+                        Nhánh tóm tắt  ĐẠT   ViT5 +0,0783 ROUGE-L
+                        Nhánh từ khoá  TRƯỢT đỉnh 0,3566 so với 0,4397 (-0,0831)
+                      5 cấu hình, 2 họ mô hình (PhoBERT-base 135M, XLM-R large
+                      560M). Bão hoà từ epoch 4/8. 3 trong 4 nhiễu loạn của
+                      HC-009 đã bị loại bằng đo đạc. Điều kiện NO-GO ghi trước
+                      đã thoả -> nhánh giáo viên từ khoá LOẠI.
+                      Báo cáo dùng max trên cả 8 epoch, không dùng đỉnh của
+                      riêng lần chạy tiếp (LOI-005).
+                   4. TN-00b/c/d XONG 2026-08-22 — TRẦN CỦA BÀI TOÁN:
+                        BIOES           57,5%   <- kiến trúc hiện tại
+                        Sinh + copy     71,9%   (B1 = 14,4 điểm)
+                        Sinh tự do     100%     (B2 = 28,1 điểm)
+                      Học sinh 0,4397 = 76,5% CỦA TRẦN, không phải 44%.
+                      B2 là hỗn hợp: thẻ chuyên mục (tin nóng = 5,9% toàn bộ
+                      nhãn vàng), tên riêng thiếu phần đầu, đuôi dài thật.
+                      TN-00c/d KHÔNG chạm test — đây là quyết định kiến trúc.
 
-VIỆC TIẾP THEO   : TN-03 — CỔNG G1. Giáo viên phải vượt MỐC MỚI ĐO ĐƯỢC:
-                   Key-F1 > 0,4378 (PhoBERT) và ROUGE-L > 0,3056 (ViT5).
-                   Không vượt thì DỪNG HƯỚNG theo YC-12.
-                   Lệnh có sẵn ở HUONG_DAN_CHAY.md §5, ~6 giờ GPU.
+VIỆC TIẾP THEO   : Chờ người dùng chốt. Không khởi động thí nghiệm mới.
 
-MÔI TRƯỜNG       : ĐÃ XONG 2026-08-17 — sentencepiece 0.2.2, accelerate 1.14.0,
-                   py_vncorenlp 0.1.4 (Java 21 sẵn có), VietAI/vit5-base đã tải
-                   (1,7 GB). Hướng dẫn chạy: souce_code/HUONG_DAN_CHAY.md
+MÔI TRƯỜNG       : ĐÃ XONG 2026-08-17. Python: conda env MTL
+                   (/home/hoangtrung/miniconda3/envs/MTL/bin/python).
+                   Hướng dẫn chạy: souce_code/HUONG_DAN_CHAY.md
 
-ĐANG VƯỚNG       : --kd logit (TN-04/BL-2) CHƯA cài đặt, hiện báo
-                   NotImplementedError. Là baseline BẮT BUỘC cho GT-2, phải
-                   viết trước khi tới TN-04.
-                   Vòng huấn luyện FKD đầy đủ CHƯA chạy lần nào (cache/ còn
-                   rỗng; checkpoints/ nay có 3 checkpoint baseline của TN-02) —
-                   các mảnh đã kiểm riêng lẻ, móc nối beta -> distill_losses
-                   trong vòng train thì chưa.
-                   CẦN NGƯỜI DÙNG QUYẾT (1): TN-02 làm HC-005 nặng thêm.
-                   Đo trên mốc thật (không phải số công bố): baseline hơn sàn
-                   lead-3 chỉ 2,3% ở R-L và THUA sàn 21,2% ở R-2. Có bổ sung
-                   chỉ số không thưởng việc chép nguyên văn (tỷ lệ n-gram mới /
-                   BERTScore) vào B4 hay không? Claude khuyến nghị CÓ.
-                   CẦN NGƯỜI DÙNG QUYẾT (2): ngân sách chạm test đã dùng 4/3
-                   dòng cảnh báo của C2. Không lần nào là tinh chỉnh trên test,
-                   nhưng từ TN-03 phải chọn cấu hình trên val rồi đo test đúng
-                   một lần. Xác nhận cách làm này?
-                   Còn treo nhưng KHÔNG chặn:
-                   - E6: BibTeX chính thức + đọc toàn văn TL-05/06/07 -> trước Bước 7
-                   - A2 §6: bộ dữ liệu công khai gần nhất -> trước Bước 7
-                   - A4 §1: tạp chí đích cụ thể -> chưa cần cho tới Bước 7
-                   - LL-07 đề xuất thêm 1 đối chứng "trọng số ngẫu nhiên cùng
-                     phân bố" (chặn câu phản biện mạnh; QD-011 đã bỏ hạn số lần
-                     chạy nên không còn vướng ngân sách)
+ĐANG VƯỚNG       : CẦN NGƯỜI DÙNG QUYẾT (1) — QD-008 giả định HAI giáo viên,
+                   nay chỉ còn MỘT hợp lệ (ViT5, nhánh tóm tắt). B6 phải viết
+                   lại. Ba phương án đã soạn, chờ chọn. Claude KHÔNG tự duyệt.
+
+                   CẦN NGƯỜI DÙNG QUYẾT (2) — có đổi đầu từ khoá của học sinh
+                   sang SINH hay không. B1 = 14,4 điểm rơi đúng VÙNG XÁM của
+                   luật ghi trước (10-20). Rào cản thật là RESCUE: nếu nhánh
+                   từ khoá dùng chung bộ giải mã với tóm tắt thì khôi phục nó
+                   sẽ phá nhánh tóm tắt. Xem TN-00c.
+
+                   Ý tưởng cross-check (YT-01) có LỖI THIẾT KẾ đã thừa nhận:
+                   ViT5 chấm được cụm của XLM-R, nhưng XLM-R KHÔNG chấm được
+                   bản tóm tắt của ViT5. Đó là bộ lọc một chiều, không phải
+                   học lẫn nhau. Tín hiệu ngược duy nhất khả dĩ (độ phủ từ
+                   khoá) sẽ đẩy ViT5 về phía chép — đúng bẫy HC-005.
+
+                   CHƯA CÀI ĐẶT nhưng không chặn:
+                   - Vòng huấn luyện FKD đầy đủ chưa chạy lần nào (cache/ rỗng)
+                   - --kd logit ĐÃ cài xong 2026-08-21, 7 test đạt
+                   - LOI-005 (resume làm hỏng best/patience) chưa sửa thật
+                   Còn treo, tới Bước 7 mới cần:
+                   - E6 BibTeX chính thức · A2 §6 bộ dữ liệu công khai
+                   - A4 §1 tạp chí đích
+                   - E7: hai công trình so sánh có tính thẻ chuyên mục vào
+                     Key-F1 của họ không? Chưa kiểm được.
 ```
 
 ## Bước 0 — đã xong (2026-08-17)

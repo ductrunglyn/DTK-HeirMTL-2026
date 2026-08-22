@@ -1,0 +1,91 @@
+
+========================================================================
+TRAIN — 81935 cum vang, B2 = 23007 luot (28.1%), 8029 cum DUY NHAT
+========================================================================
+  Ty le lap cua B2: 2.87 luot/cum  (neu ~1.0 thi KHONG phai tap nhan dong)
+
+  Do phu tich luy cua top-N cum B2:
+    top    10:  32.0% khoi luong B2  (0.1% so cum duy nhat)
+    top    50:  42.1% khoi luong B2  (0.6% so cum duy nhat)
+    top   100:  47.3% khoi luong B2  (1.2% so cum duy nhat)
+    top   500:  60.2% khoi luong B2  (6.2% so cum duy nhat)
+    top  1000:  66.6% khoi luong B2  (12.5% so cum duy nhat)
+    top  5000:  86.8% khoi luong B2  (62.3% so cum duy nhat)
+    cum chi xuat hien DUNG 1 LAN: 6371 / 8029 = 79.3% so cum duy nhat, 27.7% khoi luong B2
+
+  30 cum B2 hay gap nhat:
+      4852x  tin nóng
+       772x  ý kiến
+       330x  tin
+       318x  mỹ
+       226x  hồ sơ phá án
+       204x  tp hcm
+       166x  dân sinh
+       165x  trung quốc
+       163x  chiến sự nga – ukraine
+       155x  kinh tế việt nam
+       144x  hà nội
+       111x  novak djokovic
+       100x  việt nam
+        92x  án mạng
+        83x  giá vàng hôm nay
+        79x  liên quan đến việt nam
+        74x  quỹ hy vọng
+        72x  mua bán chứng khoán
+        71x  du học mỹ
+        70x  tư vấn đầu tư tài chính
+        70x  pháp
+        68x  chính trị xã hội thế giới
+        67x  học tiếng anh
+        66x  phương pháp dạy và học
+        64x  carlos alcaraz
+        61x  tài chính cá nhân
+        57x  chân dung
+        53x  jannik sinner
+        53x  từ vựng tiếng anh
+        52x  donald trump
+
+========================================================================
+VAL — 27478 cum vang, B2 = 7745 luot (28.2%), 3354 cum DUY NHAT
+========================================================================
+  Ty le lap cua B2: 2.31 luot/cum  (neu ~1.0 thi KHONG phai tap nhan dong)
+
+  Do phu tich luy cua top-N cum B2:
+    top    10:  32.1% khoi luong B2  (0.3% so cum duy nhat)
+    top    50:  42.8% khoi luong B2  (1.5% so cum duy nhat)
+    top   100:  48.1% khoi luong B2  (3.0% so cum duy nhat)
+    top   500:  62.3% khoi luong B2  (14.9% so cum duy nhat)
+    top  1000:  69.6% khoi luong B2  (29.8% so cum duy nhat)
+    cum chi xuat hien DUNG 1 LAN: 2788 / 3354 = 83.1% so cum duy nhat, 36.0% khoi luong B2
+
+  30 cum B2 hay gap nhat:
+      1638x  tin nóng
+       264x  ý kiến
+       112x  tin
+        94x  mỹ
+        73x  trung quốc
+        72x  hồ sơ phá án
+        62x  kinh tế việt nam
+        61x  dân sinh
+        59x  tp hcm
+        55x  hà nội
+        41x  chiến sự nga – ukraine
+        37x  việt nam
+        36x  novak djokovic
+        36x  liên quan đến việt nam
+        29x  chính trị xã hội thế giới
+        27x  mua bán chứng khoán
+        26x  jannik sinner
+        26x  bối cảnh
+        26x  kinh tế mỹ
+        26x  phương pháp dạy và học
+        26x  tư vấn đầu tư tài chính
+        25x  từ vựng tiếng anh
+        25x  học tiếng anh
+        24x  án mạng
+        24x  du học mỹ
+        23x  giá vàng hôm nay
+        22x  chân dung
+        21x  việt kiều
+        21x  donald trump
+        19x  phỏng vấn

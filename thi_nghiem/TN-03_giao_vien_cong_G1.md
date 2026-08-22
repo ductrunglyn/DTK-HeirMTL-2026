@@ -122,6 +122,34 @@ epoch 3). Bốn cấu hình, bốn lần đáp xuống vùng 0,29–0,32.
 cho nhiệm vụ này trên bộ dữ liệu này. Đó là căn cứ để `QD-015` (XLM-R large) được chạy —
 chạy vì đã loại hết các giải thích khác, không phải chạy vì hết cách.
 
+### v5 — XLM-R large + CRF, và một đính chính
+
+| Lần chạy | ep1 | ep2 | ep3 | ep4 | ep5 | Đỉnh | ở epoch |
+|---|---|---|---|---|---|---|---|
+| v2 PhoBERT argmax | 0,2078 | 0,2883 | 0,2855 | 0,3015 | 0,2996 | 0,3015 | 4 |
+| v3 PhoBERT +trọng số | 0,2950 | 0,2754 | 0,3047 | 0,2906 | 0,2933 | 0,3047 | 3 |
+| v4 PhoBERT +CRF | 0,2705 | 0,2875 | 0,3151 | 0,3109 | 0,3097 | 0,3151 | 3 |
+| **v5 XLM-R large +CRF** | 0,3167 | 0,3313 | 0,3435 | **0,3566** | — | **0,3566** | 4 *(chưa bão hoà)* |
+
+**ĐÍNH CHÍNH.** Trước đó tôi kết luận "số epoch không phải nút thắt", dựa trên ba cấu hình
+PhoBERT đều bão hoà từ epoch 3–4. Với XLM-R large kết luận đó **sai**: chênh lệch từng
+epoch là `+0,0146 → +0,0122 → +0,0131` — tăng đơn điệu, **không giảm tốc**. Nó bị cắt ở
+epoch 4 vì tôi chọn con số đó theo ngân sách thời gian, không phải vì nó hội tụ.
+
+Còn thiếu **+0,0831** tới ngưỡng 0,4397. Theo nhịp hiện tại cần khoảng **6 epoch nữa**.
+
+### Luật dừng cho lần chạy tiếp — ghi TRƯỚC khi chạy
+
+Chạy tiếp từ checkpoint epoch 4, tối đa **8 epoch nữa**, dừng sớm khi Key-F1 trên `val`
+**không cải thiện trong 2 epoch liên tiếp**.
+
+Luật này **không phụ thuộc vào ngưỡng 0,4397**: nó chỉ hỏi mô hình còn học được nữa không.
+Ghi ra để về sau không thể nói rằng tôi kéo dài huấn luyện cho tới khi vừa đủ qua cổng.
+
+*Lưu ý kỹ thuật:* trạng thái AdamW không được lưu nên momentum khởi động lại từ 0 —
+thường tụt một epoch rồi mới hồi. Checkpoint epoch 4 đã sao lưu riêng thành
+`teacher_key_xlmr_ep4.pt` để nếu lần chạy tiếp hỏng thì vẫn còn số 0,3566.
+
 ## Kết luận về giả thuyết
 - [ ] ỦNG HỘ — cả hai giáo viên vượt → đi tiếp TN-03b
 - [ ] BÁC BỎ — cả hai trượt → **DỪNG HƯỚNG** theo `YC-12`
@@ -195,3 +223,62 @@ cấu hình giáo viên thêm lần nào nữa (`LOI-004`), nên việc này ph�
 ## Dẫn tới
 - Nếu qua: TN-03b (trích + cache đặc trưng) → TN-04…TN-08
 - Nếu trượt: `D4` (hướng đã loại) + `D5` + viết lại `B6`
+
+---
+
+# PHÁN XỬ CUỐI — 2026-08-22
+
+## Toàn bộ bằng chứng nhánh từ khoá
+
+| # | Cấu hình giáo viên | Epoch | val Key-F1 |
+|---|---|---|---|
+| 1 | PhoBERT-base + linear | 5 | 0,2926 |
+| 2 | PhoBERT-base + linear + trọng số lớp | 5 | 0,3015 |
+| 3 | PhoBERT-base + cửa sổ trượt | 5 | 0,3047 |
+| 4 | PhoBERT-base + **CRF** | 5 | 0,3151 |
+| 5 | **XLM-R large + CRF** | 4 | **0,3566** ← đỉnh |
+| 5b | XLM-R large + CRF (chạy tiếp) | 5–8 | 0,3413 / 0,3503 / 0,3360 / 0,3414 |
+| — | **Học sinh TransMTL (TN-02)** | 100 | **0,4397** |
+
+**Chênh lệch: −0,0831** (−18,9% tương đối). Dừng sớm kích hoạt ở epoch 8.
+
+## Con số được báo cáo, và vì sao
+
+Script in ra `Đỉnh 0.3503` — đó là đỉnh **của riêng lần chạy tiếp**, không so được, vì
+`LOI-005` khiến `best` bị đặt lại `-1.0` khi resume. Con số đúng là **max trên cả 8 epoch
+= 0,3566** tại epoch 4. Tôi đã cam kết cách báo cáo này **trước** khi biết kết quả.
+
+## Ràng buộc ghi trước đã được tôn trọng
+
+Văn bản trên ghi: *"KHÔNG được tuyên bố NO-GO trước khi thử tách từ, nếu cổng trượt **sát
+ngưỡng**. Chỉ được tuyên bố NO-GO khi giáo viên thua rõ rệt."*
+
+−0,0831 qua **năm cấu hình và hai họ mô hình** (`PhoBERT-base` 135M, `XLM-R large` 560M)
+không phải sát ngưỡng. `HC-007` ước lượng tách từ đáng giá vài điểm phần trăm, không phải
+tám. Điều kiện NO-GO đã thoả.
+
+## Ba trong bốn nhiễu loạn của `HC-009` đã bị loại bằng đo đạc
+
+| Yếu tố | Đã kiểm | Kết quả |
+|---|---|---|
+| Kiến trúc đầu ra (CRF) | cấu hình 4 | +0,0224 — có ích, không đủ |
+| Cơ chế chống sập | trọng số lớp, cấu hình 2 | +0,0089 — R tăng, P sụt |
+| Số epoch | cấu hình 5b, 8 epoch | bão hoà từ epoch 4 |
+| Tiền huấn luyện | **chưa tách được** | XLM-R large > PhoBERT-base +0,04 |
+
+Yếu tố thứ tư còn lại giải thích được nhiều nhất, nhưng đi từ 135M lên 560M tham số chỉ
+mua thêm 0,04 — ngoại suy tới 0,4397 đòi một mô hình lớn hơn nhiều lần, ngoài `A3`.
+
+## Vì sao học sinh thắng — không phải nghịch lý
+
+Học sinh **không** mạnh hơn theo nghĩa năng lực. Nó được huấn luyện 100 epoch với `RESCUE`
+cứu 2–12 lần mỗi lần chạy (`HC-006`) trên **đúng phân bố nhãn này**; giáo viên fine-tune
+5 epoch không có cơ chế tương đương. `LOI-004`: 99,19% token là "O". Đây là bài toán mà
+tinh chỉnh lâu cho đúng nhiệm vụ thắng tiền huấn luyện chung.
+
+## Xử lý
+
+- [x] **LOẠI** — nhánh từ khoá không có giáo viên hợp lệ theo `QD-008`
+
+`✗ TRƯỢT CỔNG G1` cho nhánh từ khoá. Nhánh tóm tắt **ĐẠT** (ViT5 +0,0783).
+`QD-008` chỉ còn **một** giáo viên hợp lệ → `B6` phải được viết lại. Chờ người dùng duyệt.

@@ -84,8 +84,30 @@ huấn luyện nên không có seed. Hai dòng "tham chiếu ngoài" **đo ở `
 |---|---|---|---|
 | TN-01 vs TN-02 | Mô hình đã huấn luyện hơn hẳn lead-3 ở tóm tắt | ROUGE-L chỉ **+2,3%**; ROUGE-2 **thua sàn 21,2%** | **Kết quả âm tính thật.** Nhánh tóm tắt gần như không vượt được việc chép ba câu đầu. Xem `HC-005`. Không phải lỗi cài đặt — seed 42 tái lập đúng số công bố |
 | TN-02, ổn định giữa seed | `RESCUE` hiếm khi kích hoạt | 2 / 12 / 5 lần tuỳ seed | Nhánh CRF của `TransMTL` gốc **không ổn định giữa các seed**. Xem `HC-006` |
-| TN-03 cổng G1, nhánh từ khoá | PhoBERT tiền huấn luyện vượt học sinh 35,83M | 0,3047 so với 0,4397 — **thua 0,1350** qua 3 cấu hình | **Kết quả âm tính, nhưng phạm vi hẹp.** Phép so lẫn 4 yếu tố (tiền huấn luyện · CRF · `RESCUE` · 100 so với 5 epoch). Xem `HC-009`. Chưa được dùng làm căn cứ dừng hướng |
+| TN-03 cổng G1, nhánh từ khoá | Giáo viên tiền huấn luyện vượt học sinh 35,83M | Đỉnh **0,3566** (XLM-R large + CRF, 8 epoch) so với 0,4397 — **thua 0,0831** qua **5 cấu hình, 2 họ mô hình** | **Kết quả âm tính, ĐÃ KẾT LUẬN 2026-08-22.** 3/4 nhiễu loạn của `HC-009` đã bị loại bằng đo đạc; chỉ còn tiền huấn luyện, và 135M→560M chỉ mua thêm 0,04. Điều kiện NO-GO ghi trước đã thoả → nhánh từ khoá **LOẠI** |
 | TN-03, chất lượng giáo viên tóm tắt | Giáo viên vừa đúng ROUGE vừa diễn đạt lại tốt | ROUGE-L +0,0783 nhưng n-gram mới chỉ bằng **37%** học sinh | Giáo viên thắng ROUGE nhờ **chép**. Chưng cất từ nó có thể phá tính diễn đạt lại. Xem `HC-008` |
 
 > Mục này phải được điền. Kết quả âm tính là dữ liệu, không phải thất bại — và nó
 > thường là phần thú vị nhất của một bài báo trung thực.
+
+---
+
+## Trần của bài toán từ khoá (TN-00b / TN-00c / TN-00d, 2026-08-22)
+
+Đo trên train + val (`TN-00c/d` không chạm test). Mọi con số Key-F1 trong dự án phải được
+đọc trong tương quan với bảng này.
+
+| Trần Recall theo kiến trúc | train |
+|---|---|
+| Gán nhãn BIOES (kiến trúc hiện tại) | **57,5%** |
+| Sinh, chỉ dùng copy | 71,9% |
+| Sinh, từ vựng tự do | 100% |
+
+Học sinh đạt `Key-F1 0,4397` = **76,5% của trần 57,5%**, không phải 44% của 100%.
+
+Phần 42,5% ngoài tầm với chia thành: **B1** 14,4% (mọi từ đều có, nằm rời rạc) và
+**B2** 28,1% (thiếu từ không có trong bài). B2 lại là hỗn hợp ba loại, trong đó riêng thẻ
+chuyên mục `tin nóng` chiếm **5,9% toàn bộ từ khoá vàng**.
+
+> ⚠ Bất kỳ cải thiện Key-F1 nào đến từ việc đoán thẻ chuyên mục đều **không phải** cải
+> thiện năng lực trích xuất từ khoá. Xem cảnh báo trong `TN-00c`.
