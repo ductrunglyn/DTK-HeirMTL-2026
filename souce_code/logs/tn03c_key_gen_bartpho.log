@@ -78,3 +78,28 @@ To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_V
     ep3 2000/9757 loss 1.0424
     ep3 2400/9757 loss 1.0426
     ep3 2800/9757 loss 1.0409
+    ep3 3200/9757 loss 1.0434
+    ep3 3600/9757 loss 1.0431
+    ep3 4000/9757 loss 1.0402
+    ep3 4400/9757 loss 1.0372
+    ep3 4800/9757 loss 1.0403
+    ep3 5200/9757 loss 1.0413
+    ep3 5600/9757 loss 1.0402
+    ep3 6000/9757 loss 1.0410
+    ep3 6400/9757 loss 1.0396
+    ep3 6800/9757 loss 1.0388
+    ep3 7200/9757 loss 1.0373
+    ep3 7600/9757 loss 1.0374
+    ep3 8000/9757 loss 1.0379
+    ep3 8400/9757 loss 1.0362
+    ep3 8800/9757 loss 1.0350
+    ep3 9200/9757 loss 1.0340
+    ep3 9600/9757 loss 1.0333
+[ep 3] loss 1.0337 | val Key-F1 0.3519 (P 0.4158 R 0.3049) | BO THE CHUYEN MUC: 0.3437 (P 0.4334 R 0.2848) | 838s
+    -> luu /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/checkpoints/teacher_key_gen.pt (Key-F1 0.3519)
+/home/hoangtrung/miniconda3/envs/MTL/lib/python3.10/site-packages/transformers/tokenization_utils_base.py:4034: UserWarning: `as_target_tokenizer` is deprecated and will be removed in v5 of Transformers. You can tokenize your labels by using the argument `text_target` of the regular `__call__` method (either in the same call as your input texts if you use the same keyword arguments, or in a separate call.
+  warnings.warn(
+/home/hoangtrung/miniconda3/envs/MTL/lib/python3.10/site-packages/transformers/tokenization_utils_base.py:4034: UserWarning: `as_target_tokenizer` is deprecated and will be removed in v5 of Transformers. You can tokenize your labels by using the argument `text_target` of the regular `__call__` method (either in the same call as your input texts if you use the same keyword arguments, or in a separate call.
+  warnings.warn(
+    ep4 400/9757 loss 0.8845
+    ep4 800/9757 loss 0.8841
