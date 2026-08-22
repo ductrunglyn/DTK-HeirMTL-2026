@@ -135,3 +135,109 @@ def evaluate_novel_ngrams(pred_texts, source_texts, ns=(1, 2, 3)):
         vals = [novel_ngram_ratio(p, s, n) for p, s in zip(pred_texts, source_texts)]
         out[f"novel-{n}gram"] = float(_np.mean(vals)) if vals else 0.0
     return out
+
+
+# --------------------------------------------------------------------------- #
+#  Danh gia CONG BANG giua hai nhiem vu — them 2026-08-22                      #
+#                                                                              #
+#  Van de: nhanh tom tat va nhanh tu khoa dang duoc cham bang hai quy uoc khac #
+#  nhau, khien khong the dat canh nhau ma doc:                                 #
+#                                                                              #
+#    ROUGE   : MACRO — trung binh theo tai lieu, moi bai nang bang nhau        #
+#    Key-F1  : MICRO — gop toan bo cum, bai co 12 cum nang gap 6 lan bai co 2  #
+#                                                                              #
+#  Va nghiem trong hon: Key-F1 phu thuoc TRAN cua kien truc sinh ra no         #
+#  (TN-00c: BIOES 57,5% | sinh+copy 71,9% | sinh tu do 100%). So mot bo SINH   #
+#  voi mot bo GAN NHAN bang Key-F1 tho la so hai tran khac nhau, khong phai so #
+#  hai nang luc.                                                               #
+#                                                                              #
+#  Ba ham duoi tra ve du so lieu de doc dung:                                  #
+#    - macro: cung quy uoc voi ROUGE                                           #
+#    - present/absent: doi ung cua "ty le n-gram moi" ben tom tat. Mot mo hinh #
+#      tu khoa chi xuat duoc cum CO SAN trong bai la dang lam dung viec ma     #
+#      lead-3 lam voi tom tat — chep. Tach hai nhom moi thay duoc dieu do.     #
+#    - present-only: phep so DA CAN TRAN, dung khi doi chieu bo sinh voi bo    #
+#      gan nhan BIOES.                                                         #
+# --------------------------------------------------------------------------- #
+def _cum_co_trong_bai(cum: str, tu_nguon: List[str]) -> bool:
+    """Cum co xuat hien duoi dang DAY TU LIEN TIEP trong bai khong.
+
+    Dung dung dinh nghia cua TN-00b/TN-00c de moi con so trong du an nhat quan.
+    """
+    kt = normalize_phrase(cum).split()
+    n = len(kt)
+    if n == 0 or n > len(tu_nguon):
+        return False
+    return any(tu_nguon[i:i + n] == kt for i in range(len(tu_nguon) - n + 1))
+
+
+def _prf(khop: int, so_du_doan: int, so_that: int):
+    p = khop / so_du_doan if so_du_doan else 0.0
+    r = khop / so_that if so_that else 0.0
+    f = (2 * p * r / (p + r)) if (p + r) else 0.0
+    return {"Precision": p, "Recall": r, "F1-score": f}
+
+
+def evaluate_keyphrase_full(predictions: List[List[str]],
+                            groundtruth: List[List[str]],
+                            sources: List[str] = None):
+    """Bo so lieu day du cho nhanh tu khoa.
+
+    sources=None thi bo qua phan tach present/absent (van tra micro + macro).
+    """
+    assert len(predictions) == len(groundtruth)
+    if sources is not None:
+        assert len(sources) == len(predictions)
+
+    m_khop = m_pred = m_that = 0
+    f1_theo_bai = []
+    p_khop = p_pred = p_that = 0      # nhom cum CO SAN trong bai
+    a_khop = a_pred = a_that = 0      # nhom cum VANG MAT
+
+    for i, (pr, gt) in enumerate(zip(predictions, groundtruth)):
+        ps = {normalize_phrase(x) for x in pr if str(x).strip()}
+        gs = {normalize_phrase(x) for x in gt if str(x).strip()}
+        khop = ps & gs
+        m_khop += len(khop); m_pred += len(ps); m_that += len(gs)
+        f1_theo_bai.append(_prf(len(khop), len(ps), len(gs))["F1-score"])
+
+        if sources is not None:
+            tu = normalize_phrase(sources[i]).split()
+            gs_co = {g for g in gs if _cum_co_trong_bai(g, tu)}
+            gs_vang = gs - gs_co
+            ps_co = {p for p in ps if _cum_co_trong_bai(p, tu)}
+            ps_vang = ps - ps_co
+            p_khop += len(ps_co & gs_co); p_pred += len(ps_co); p_that += len(gs_co)
+            a_khop += len(ps_vang & gs_vang); a_pred += len(ps_vang); a_that += len(gs_vang)
+
+    out = {
+        "micro": _prf(m_khop, m_pred, m_that),
+        "macro_F1": float(np.mean(f1_theo_bai)) if f1_theo_bai else 0.0,
+    }
+    if sources is not None:
+        out["present"] = _prf(p_khop, p_pred, p_that)
+        out["absent"] = _prf(a_khop, a_pred, a_that)
+        out["ty_le_cum_vang_du_doan"] = a_pred / max(m_pred, 1)
+        out["tran_present"] = p_that / max(m_that, 1)
+    return out
+
+
+def in_bang_tu_khoa(kq: dict, ten: str = "", tran_kien_truc: float = None) -> str:
+    """In bo so lieu tu khoa kem canh bao ve tran. Dung chung moi noi de khong
+    co cho nao lo bao cao thieu."""
+    d = [f"  {ten}" if ten else "  Tu khoa"]
+    m = kq["micro"]
+    d.append(f"    micro   F1 {m['F1-score']:.4f} (P {m['Precision']:.4f} R {m['Recall']:.4f})")
+    d.append(f"    macro   F1 {kq['macro_F1']:.4f}   <- cung quy uoc voi ROUGE")
+    if "present" in kq:
+        p, a = kq["present"], kq["absent"]
+        d.append(f"    CO SAN  F1 {p['F1-score']:.4f} (P {p['Precision']:.4f} R {p['Recall']:.4f})"
+                 f"  <- phep so DA CAN TRAN")
+        d.append(f"    VANG    F1 {a['F1-score']:.4f} (P {a['Precision']:.4f} R {a['Recall']:.4f})"
+                 f"  <- doi ung cua n-gram moi")
+        d.append(f"    tran cua tap nay: {kq['tran_present']:.4f} cum co san | "
+                 f"mo hinh sinh {kq['ty_le_cum_vang_du_doan']:.4f} cum vang")
+    if tran_kien_truc is not None:
+        d.append(f"    >> micro F1 = {100*m['F1-score']/tran_kien_truc:.1f}% CUA TRAN "
+                 f"{tran_kien_truc:.3f} cua kien truc nay")
+    return "\n".join(d)

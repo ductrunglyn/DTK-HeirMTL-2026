@@ -197,3 +197,28 @@ chồng lấn — nghĩa là giáo viên từ khoá phải là mô hình **sinh*
 Điều đó nối trực tiếp sang câu hỏi có đổi đầu từ khoá của học sinh sang sinh hay không.
 
 **Trạng thái:** GIỮ nhưng phải viết lại. Không được mô tả là cross-check đối xứng.
+
+### `YT-01` — ĐÍNH CHÍNH 2026-08-22 (cùng ngày, sau khi người dùng làm rõ)
+
+Mục ngay trên kết luận hai ràng buộc của người dùng **mâu thuẫn không gỡ được**. Kết luận
+đó **SAI**, và phần bảng "Nguyên nhân gốc" phải đọc kèm đính chính này.
+
+Phân tích cơ chế thì đúng: học chéo đòi hỏi năng lực chồng lấn. Cái sai là tôi giả định
+ràng buộc "mỗi giáo viên một nhiệm vụ" áp dụng **mọi lúc**. Người dùng tách nó theo **thời
+gian**:
+
+| | Stage 1 (học chéo) | Stage 2 (chưng cất) |
+|---|---|---|
+| Mỗi giáo viên làm | **cả hai** nhiệm vụ | **một** nhiệm vụ |
+| Chồng lấn | có → chấm chéo được | không cần |
+
+Ràng buộc "mỗi giáo viên một nhiệm vụ" áp cho lúc chưng cất, không áp cho lúc học chéo.
+Không có mâu thuẫn nào.
+
+**`YT-01` được KHÔI PHỤC hoàn toàn**, không còn là "bộ lọc một chiều". Với hai giáo viên
+đều là seq2seq (ViT5 + BARTpho), phép chấm chéo đối xứng ở **cả hai** nhiệm vụ. Xem
+`B6_PHUONG_PHAP_DE_XUAT_v2_DE_XUAT.md` §3.
+
+**Bài học cho người viết:** khi người dùng nêu hai ràng buộc trông như mâu thuẫn, hỏi xem
+chúng có áp cùng một lúc không **trước khi** kết luận là mâu thuẫn. Ở đây tôi đã ghi hẳn
+một bảng "nguyên nhân gốc" cho một mâu thuẫn không tồn tại.
