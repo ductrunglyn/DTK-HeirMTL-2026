@@ -41,6 +41,21 @@ from transmtl.evaluation import normalize_phrase
 from transmtl.preprocessing import normalize_text, parse_keywords_field
 from train_teacher_multitask import SEP, TIEN_TO, tach_cum
 
+# TN-00d: top-10 chuoi nhom B2, chot TU TRAIN. Day la THE CHUYEN MUC do bien
+# tap gan ("tin nong" mot minh chiem 5,9% toan bo nhan vang), khong phai cum rut
+# tu bai. Dong thuan giua hai giao vien KHONG loc duoc chung vi ca hai deu hoc
+# cung thoi quen do tu du lieu. Them chung lam nhan gia la day mo hinh CHOI CHI
+# SO — dung dieu TN-00c da viet canh bao.
+THE_CHUYEN_MUC = {
+    "tin nóng", "ý kiến", "tin", "mỹ", "hồ sơ phá án",
+    "tp hcm", "dân sinh", "trung quốc", "chiến sự nga – ukraine",
+    "kinh tế việt nam",
+}
+
+
+def _tu_cua(s):
+    return set(normalize_phrase(s).split())
+
 
 def nap(ckpt, dev):
     from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
@@ -127,12 +142,29 @@ def main():
                                      args.max_in, args.max_out, args.beams)]
 
     # Ung vien = cum CA HAI cung sinh ra, va KHONG co trong nhan vang.
+    # Tu dien cum tu khoa THAT tren toan train — dung de bat ao giac. Mot cum
+    # chua tung la nhan vang o BAT KY bai nao nhieu kha nang la sinh hong
+    # ("belander graham bell" thay vi "alexander graham bell"), khong phai nhan
+    # vang bi thieu. Bat duoc trong lan kiem thu 2026-08-22.
+    tu_dien = set()
+    for g in golds:
+        tu_dien.update(g)
+
     ung_vien, chu_so = [], []
+    bo = Counter()
     for i, (a, b, g) in enumerate(zip(raA, raB, golds)):
         gs = set(g)
+        tu_bai = _tu_cua(srcs[i])
         for c in (set(a) & set(b)) - gs:
+            if c in THE_CHUYEN_MUC:
+                bo["the chuyen muc"] += 1; continue
+            # Giu neu: (a) la nhan vang that o dau do, HOAC (b) moi tu deu co
+            # trong bai (nhom B1 — cum nam roi rac, TN-00c do duoc 14,4%).
+            if c not in tu_dien and not _tu_cua(c) <= tu_bai:
+                bo["khong co trong tu dien va khong du tu"] += 1; continue
             ung_vien.append((srcs[i], c)); chu_so.append(i)
-    print(f"[3.2] {len(ung_vien)} ung vien (ca hai cung sinh, khong co trong nhan vang)")
+    print(f"[3.2] {len(ung_vien)} ung vien sau khi loc "
+          f"(bo: {dict(bo)})")
     if not ung_vien:
         print("  khong co ung vien nao — dung.")
         return 0

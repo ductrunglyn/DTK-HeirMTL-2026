@@ -95,3 +95,27 @@ học chéo mới là chỗ quyết định.** Đó là thông tin có giá tr�
 - [ ] QUA CỔNG cả hai nhiệm vụ  - [ ] chỉ tóm tắt  - [ ] trượt cả hai
 
 *(điền sau khi chạy)*
+
+---
+
+## Ghi thêm 2026-08-22 20:05 — chuẩn bị cho `TN-05` (học chéo)
+
+`scripts/cross_check.py` đã viết và kiểm thử đường code. Hai loại rác mà **đồng thuận
+không lọc được** đã lộ ra ngay trong lần thử đầu và đã có bộ lọc riêng:
+
+| rác | ví dụ bắt được | vì sao đồng thuận không chặn |
+|---|---|---|
+| Thẻ chuyên mục | `tin nóng` (3 lần trên 20 bài) | cả hai giáo viên đều học cùng thói quen từ dữ liệu |
+| Ảo giác tên riêng | `belander graham bell` | cả hai hỏng cùng kiểu thì vẫn "đồng thuận" |
+
+Bộ lọc: (1) loại danh sách thẻ chuyên mục của `TN-00d`; (2) cụm phải **là nhãn vàng thật ở
+đâu đó trong train** hoặc **có đủ mọi từ trong bài** (nhóm B1). Kết quả thử: loại 8/29.
+
+**Tham số chưa chốt — phân vị điểm.** Mức 50 giữ 52% ứng viên, quá rộng so với thông lệ
+pseudo-labeling (top 10–20%). `TN-05` phải quét vài mức (ví dụ 50 / 75 / 90) và **chọn trên
+`val`** theo `QD-016`. Đây là siêu tham số nhạy nhất của bước học chéo; không được chọn nó
+sau khi nhìn kết quả.
+
+**Ghi trước cho `TN-05`:** nếu nhãn giả nâng được **nhóm VẮNG** của giáo viên mà **không hạ
+nhóm CÓ SẴN** quá ngưỡng nhiễu, lập luận `E1/METHOD` đứng. Nếu nó nâng chỉ số đầy đủ nhưng
+hạ nhóm CÓ SẴN, thì cái ta mua được là nhiễu chứ không phải tri thức, và phải ghi vào `D4`.
