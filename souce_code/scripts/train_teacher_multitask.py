@@ -50,13 +50,35 @@ NHIEU_ROUGEL, NHIEU_KEYF1 = 0.0059, 0.0085     # QD-012, doc kem QD-017
 DON_NHIEM = {"sum": 0.3839, "key": 0.3662}      # TN-03 / TN-03c
 
 
+def chia_fold(n, n_folds, seed=12345):
+    """Chia n bai thanh n_folds phan, TAT DINH va GIONG NHAU giua moi giao vien.
+
+    HC-012: giao vien nho train rat nhieu (TRAIN 0,5713 vs VAL 0,3750, chenh 23
+    lan nguong nhieu). Nhan gia sinh TRONG MAU se chu yeu la ky uc chu khong
+    phai tri thuc. Cross-fitting bat buoc: fit tren phan bu cua fold k, roi chi
+    sinh nhan gia CHO fold k.
+
+    Phai tat dinh va dung chung cho ca hai giao vien, neu khong thi mot bai co
+    the nam trong mau cua giao vien nay va ngoai mau cua giao vien kia — dong
+    thuan luc do khong con nghia gi.
+    """
+    rng = np.random.RandomState(seed)
+    return rng.randint(0, n_folds, size=n)
+
+
 class MultiDS(Dataset):
     """Moi bai sinh ra HAI vi du — mot cho moi nhiem vu."""
 
-    def __init__(self, csv, limit=0, chi_task=None):
+    def __init__(self, csv, limit=0, chi_task=None, fold=None, n_folds=2,
+                 lay_trong_fold=False):
         df = pd.read_csv(csv)
         if limit:
             df = df.head(limit)
+        if fold is not None:
+            g = chia_fold(len(df), n_folds)
+            df = df[g == fold] if lay_trong_fold else df[g != fold]
+            print(f"  [fold] fold={fold}/{n_folds} "
+                  f"{'TRONG' if lay_trong_fold else 'NGOAI'} -> {len(df)} bai")
         self.mau = []                       # (task, src_co_tien_to, tgt)
         self.theo_task = {"sum": [], "key": []}   # chi so, de danh gia rieng
         self.goc = {"sum": [], "key": []}         # (src_tho, gold)
@@ -147,6 +169,9 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--bf16", action="store_true")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--fold", type=int, default=None,
+                    help="huan luyen tren PHAN BU cua fold nay (cross-fitting, HC-012)")
+    ap.add_argument("--n-folds", type=int, default=2)
     ap.add_argument("--tag", default=None)
     args = ap.parse_args()
 
@@ -154,13 +179,14 @@ def main():
     from transformers import (AutoModelForSeq2SeqLM, AutoTokenizer,
                               get_linear_schedule_with_warmup)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
-    tag = args.tag or args.model.split("/")[-1]
+    tag = args.tag or (args.model.split("/")[-1] +
+                       (f"_fold{args.fold}" if args.fold is not None else ""))
     tok = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForSeq2SeqLM.from_pretrained(args.model).to(dev)
     print(f"[{tag}] {sum(p.numel() for p in model.parameters())/1e6:.1f}M | {dev} | "
           f"DA NHIEM VU, tien to {list(TIEN_TO.values())}", flush=True)
 
-    tr = MultiDS(F.TRAIN_CSV, args.limit)
+    tr = MultiDS(F.TRAIN_CSV, args.limit, fold=args.fold, n_folds=args.n_folds)
     va = MultiDS(F.VAL_CSV, args.limit)
     print(f"[data] train {len(tr)} vi du ({len(tr.theo_task['sum'])} sum + "
           f"{len(tr.theo_task['key'])} key) | val sum {len(va.goc['sum'])} "

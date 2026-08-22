@@ -116,6 +116,10 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--percentile", type=float, default=50.0,
                     help="cum phai nam tren phan vi nay o CA HAI giao vien")
+    ap.add_argument("--fold", type=int, default=None,
+                    help="CHI sinh nhan gia cho fold nay. Hai checkpoint truyen vao "
+                         "PHAI la mo hinh huan luyen tren PHAN BU cua fold nay (HC-012).")
+    ap.add_argument("--n-folds", type=int, default=2)
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -126,6 +130,16 @@ def main():
     df = pd.read_csv(F.TRAIN_CSV)
     if args.limit:
         df = df.head(args.limit)
+    if args.fold is not None:
+        from train_teacher_multitask import chia_fold
+        g = chia_fold(len(df), args.n_folds)
+        df = df[g == args.fold]
+        print(f"[fold] CHI fold {args.fold}/{args.n_folds} -> {len(df)} bai "
+              f"(hai checkpoint phai la mo hinh NGOAI fold nay — HC-012)")
+    else:
+        print("[!] CANH BAO: khong truyen --fold. Nhan gia se sinh TRONG MAU.")
+        print("    HC-012 do duoc chenh lech train-val +0,1963 (23 lan nguong nhieu),")
+        print("    rieng nhom VANG +0,1770. Nhan gia se chu yeu la KY UC.")
     srcs, golds, hang = [], [], []
     for idx, r in df.iterrows():
         t = normalize_text(r.get("content", ""))
