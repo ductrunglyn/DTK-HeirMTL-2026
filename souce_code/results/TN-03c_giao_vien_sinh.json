@@ -1,0 +1,34 @@
+{
+  "best": 0.06250000000000001,
+  "lich_su": [
+    {
+      "epoch": 1,
+      "day_du": {
+        "Precision": 0.11538461538461539,
+        "Recall": 0.04285714285714286,
+        "F1-score": 0.06250000000000001
+      },
+      "bo_the": {
+        "Precision": 0.12,
+        "Recall": 0.04838709677419355,
+        "F1-score": 0.0689655172413793
+      }
+    }
+  ],
+  "args": {
+    "model": "vinai/bartpho-syllable",
+    "epochs": 1,
+    "bs": 2,
+    "accum": 2,
+    "lr": 3e-05,
+    "max_in": 1024,
+    "max_out": 64,
+    "beams": 4,
+    "eval_bs": 16,
+    "eval_limit": 16,
+    "patience": 2,
+    "limit": 40,
+    "bf16": false,
+    "out": null
+  }
+}
