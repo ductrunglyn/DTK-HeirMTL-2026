@@ -68,7 +68,7 @@ def main():
                              args.max_in, args.max_out, args.beams, args.limit)
 
     print("\n" + "=" * 70)
-    print(in_bang_tu_khoa(kq, f"val ({min(args.limit, len(ds))} bai)"))
+    print(in_bang_tu_khoa(kq, f"val ({len(ds) if not args.limit else min(args.limit, len(ds))} bai)"))
     print("=" * 70)
     p = kq["present"]["F1-score"]
     # ===================================================================

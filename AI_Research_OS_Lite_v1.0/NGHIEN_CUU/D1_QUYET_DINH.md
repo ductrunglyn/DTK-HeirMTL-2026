@@ -761,3 +761,27 @@ baseline, cùng kiến trúc student). `QD-017` giới hạn phạm vi áp dụn
 
 **Cần sửa theo.** `B6` v2 §6.5 (đã sửa) · `scripts/bootstrap_compare.py` cần thêm chế độ so
 hai teacher trên `val` · `D5`/`HC-011`.
+
+
+---
+
+## `QD-018` — Mốc baseline là `TransMTL_v2`; `OntoKG-TransMTL` ngoài phạm vi
+
+**Ngày:** 2026-08-22 · **Người quyết:** người dùng
+
+**Mốc:** `TransMTL_v2` — ROUGE-L **0,3108** · Key-F1 **0,4331** (P 0,5932 R 0,3410), 36,0M.
+
+**`OntoKG-TransMTL` (F1 0,5085) KHÔNG dùng để so sánh.** Người dùng: *"đây là bài độc lập,
+không cần so sánh với OntoKG+TransMTL"*. Không mở lại, kể cả khi nó là mốc cao hơn.
+
+**Hệ quả cho các con số đã ghi.** Trước quyết định này Claude dùng bản tái lập `TN-02`
+(Key-F1 0,4378 test / 0,4397 val) làm mốc. Chênh với số công bố là `+0,0047`, **trong dải
+nhiễu 0,0085** — mọi phán xử cổng G1 đã ghi **không đổi**:
+
+| giáo viên | Key-F1 | so với `TransMTL_v2` 0,4331 |
+|---|---|---|
+| XLM-R large + CRF | 0,3566 | −0,0765 |
+| BARTpho sinh (`TN-03c`) | 0,3662 | −0,0669 |
+
+**Câu hỏi đã huỷ.** Claude từng nêu: *"OntoKG có xuất được cụm vắng qua liên kết tri thức
+không?"* — không cần trả lời nữa, xoá khỏi `E7`.

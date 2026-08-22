@@ -158,6 +158,24 @@ Hai công cụ trả lời hai câu khác nhau và không thay thế nhau:
 
 Cài đặt sẵn có: `scripts/bootstrap_compare.py`. Cần bổ sung chế độ so hai teacher trên `val`.
 
+### 6.6 Mốc baseline — chốt 2026-08-22
+
+**Mốc duy nhất là `TransMTL_v2` (số công bố của người dùng):**
+
+| | tham số | ROUGE-L | Key-F1 | P | R |
+|---|---|---|---|---|---|
+| **TransMTL_v2** | 36,0M | **0,3108** | **0,4331** | 0,5932 | 0,3410 |
+
+Bản tái lập `TN-02` 3 seed cho Key-F1 `0,4378` — lệch `+0,0047`, **nằm trong dải nhiễu
+0,0085**, nên hai con số nhất quán. Dùng số công bố làm mốc; số tái lập chỉ để ước lượng
+nhiễu.
+
+**`OntoKG-TransMTL` nằm ngoài phạm vi** (người dùng chốt 2026-08-22): đó là công trình độc
+lập, không dùng để so sánh trong bài này. Không mở lại.
+
+`TransMTL_v1` cũng không dùng làm mốc — student của FKD là kiến trúc v2 (36,0M ≈ 35,83M đo
+được).
+
 ## 7. Nhánh từ khoá của student có phải đổi không?
 
 **Cho tính công bằng: KHÔNG.** Điểm 6.2 giải quyết bằng chỉ số, không cần đổi kiến trúc.
