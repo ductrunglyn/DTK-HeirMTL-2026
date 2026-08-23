@@ -397,3 +397,121 @@ thể biết** do giới hạn kiến trúc. Đó là một lý do chưng cất 
 **Điều này chưa được kiểm chứng.** Nó là giả thuyết cơ chế, không phải kết quả. Phép thử là
 `TN-05`: nếu nhãn giả đồng thuận nâng được nhóm VẮNG của giáo viên mà không hạ nhóm CÓ SẴN,
 lập luận đứng; nếu nó chỉ thêm nhiễu, lập luận đổ và phải ghi vào `D4`.
+
+---
+
+# `METHOD` — Chia dữ liệu ngoài mẫu cho pha tự học của giáo viên
+
+*(Viết 2026-08-23 cho phần Method của bài báo. Bản dùng lại được, có ký hiệu và số liệu.)*
+
+## 1. Vấn đề
+
+Stage 1 gồm hai pha dùng chung một tập dữ liệu:
+
+1. **Pha dựng mô hình** — tinh chỉnh hai giáo viên trên tập huấn luyện.
+2. **Pha tự học** — hai giáo viên sinh từ khoá cho chính các bài đó; cụm nào cả hai cùng
+   sinh ra mà không có trong nhãn vàng được coi là **nhãn vàng bị thiếu** và bổ sung vào.
+
+Nếu hai pha dùng cùng một tập, pha 2 đọc lại chính tín hiệu huấn luyện của pha 1. Mô hình
+đã nhớ bài đó; "đồng thuận" của nó phần lớn là ký ức, không phải tri thức tổng quát. Huấn
+luyện tiếp trên nhãn giả ấy thì giáo viên **tự xác nhận chính mình**, và mọi cải thiện đo
+được sau đó không tách khỏi hiệu ứng này.
+
+## 2. Mức độ nghiêm trọng — đo được, không phải suy đoán
+
+Đo trên ViT5-base đa nhiệm sau 6 epoch, 2 000 bài mỗi tập, giải mã beam 4:
+
+| | TRAIN | VAL | chênh |
+|---|---|---|---|
+| micro F1 | 0,5713 | 0,3750 | **+0,1963** = 23,1 lần ngưỡng nhiễu |
+| nhóm cụm CÓ SẴN trong bài | 0,6885 | 0,4763 | +0,2122 |
+| **nhóm cụm VẮNG** | **0,3956** | **0,2186** | **+0,1770** (+81% tương đối) |
+
+Dòng cuối là dòng quyết định: nhóm VẮNG **chính là nhóm mà nhãn giả nhắm tới**, và mô hình
+làm tốt hơn 81% trên dữ liệu nó đã thấy. Ước lượng thô, `(0,3956−0,2186)/0,3956 ≈ 45%` năng
+lực biểu kiến ở nhóm này là hiện vật của ghi nhớ.
+
+## 3. Cách chia — sinh nhãn ngoài mẫu
+
+Ký hiệu. Tập huấn luyện `D = {(xᵢ, Yᵢ)}`, `i = 1…N`, `N = 19 513`. Hai giáo viên `A`, `B`.
+
+**Bước 1 — phân hoạch tất định.** Hàm `π: {1…N} → {0,1}` sinh bằng bộ sinh số giả ngẫu
+nhiên với hạt cố định. Đặt `D_k = {i : π(i) = k}` và `D_{-k}` là phần bù.
+
+> `π` phải **giống hệt nhau cho cả hai giáo viên**. Nếu mỗi giáo viên phân hoạch riêng, một
+> bài có thể nằm trong mẫu của giáo viên này và ngoài mẫu của giáo viên kia; "đồng thuận"
+> khi đó không còn nghĩa.
+
+**Bước 2 — pha dựng mô hình.** Với mỗi `T ∈ {A, B}` và mỗi `k ∈ {0,1}`, tinh chỉnh `T⁽ᵏ⁾`
+trên `D_{-k}`. Bốn mô hình.
+
+**Bước 3 — pha tự học, chỉ ngoài mẫu.** Với `i ∈ D_k`, sinh `Ŷ_A = A⁽ᵏ⁾(xᵢ)`,
+`Ŷ_B = B⁽ᵏ⁾(xᵢ)`. Cả hai mô hình đều **chưa từng thấy** `(xᵢ, Yᵢ)`.
+
+Ứng viên: `Cᵢ = (Ŷ_A ∩ Ŷ_B) \ Yᵢ`
+
+Lọc hai tầng — đồng thuận **không** bắt được hai loại rác này vì cả hai mô hình học cùng
+thói quen từ dữ liệu:
+
+- **Thẻ chuyên mục** do biên tập gắn (`tin nóng` chiếm 5,9% toàn bộ nhãn vàng). Thêm chúng
+  làm tăng chỉ số mà không cải thiện năng lực trích xuất.
+- **Ảo giác tên riêng** (`belander graham bell` thay vì `alexander graham bell`). Giữ cụm
+  chỉ khi nó **là nhãn vàng thật ở đâu đó trong `D`** hoặc **mọi từ của nó đều có trong `xᵢ`**.
+
+Chấm điểm chéo, chuẩn hoá theo độ dài để không thiên vị cụm ngắn:
+
+`s_T(c) = (1/|c|) · Σ_t log P_T⁽ᵏ⁾(c_t | c_{<t}, xᵢ)`
+
+Nhận `c` khi `s_A(c) ≥ q_α(s_A)` **và** `s_B(c) ≥ q_β(s_B)`, với `q_α` là phân vị thứ `α`.
+
+Nhãn mở rộng: `Y'ᵢ = Yᵢ ∪ {c ∈ Cᵢ : nhận}`
+
+**Bước 4 — giáo viên cuối.** Huấn luyện lại `A`, `B` trên **toàn bộ** `{(xᵢ, Y'ᵢ)}`.
+
+`val` và `test` không tham gia bất kỳ bước nào ở trên.
+
+## 4. Bảo đảm
+
+> Mọi nhãn giả gán cho bài `i` đều đến từ những mô hình chưa từng thấy `(xᵢ, Yᵢ)`.
+
+Đây là chuẩn **out-of-fold** của stacking, tồn tại chính vì lý do ở mục 1.
+
+## 5. Số liệu thực tế
+
+| | |
+|---|---|
+| `N` | 19 513 bài |
+| `\|D_0\|` · `\|D_1\|` | 9 637 · 9 876 |
+| Số mô hình pha dựng | 4 (2 giáo viên × 2 fold) |
+| Epoch mỗi mô hình fold | 8 (từ epoch 8 tới 12 chỉ thêm `+0,0087` ≈ 1 đơn vị nhiễu) |
+| `val` / `test` | 6 504 / 6 504, không đụng tới |
+
+## 6. Chi phí — có thật, và không đối xứng giữa hai nhiệm vụ
+
+Hai mô hình fold trên nửa dữ liệu cộng lại tốn đúng bằng một lần chạy toàn tập, nên tổng
+chi phí là **2×**, không phải 4×.
+
+Nhưng huấn luyện trên nửa dữ liệu **có mất mát**, và mất không đều:
+
+| epoch 1 | nửa dữ liệu | toàn dữ liệu | chênh |
+|---|---|---|---|
+| Tóm tắt (ROUGE-L) | 0,3503 | 0,3523 | −0,0020 (trong nhiễu) |
+| **Từ khoá (Key-F1)** | **0,2587** | **0,2807** | **−0,0220** = 2,6 lần nhiễu |
+
+Nhiệm vụ từ khoá đòi học một kho cụm lớn nên nhạy với số bài đã thấy; tóm tắt là kỹ năng
+tổng quát hơn nên gần như không nhạy. **Hệ quả: mô hình fold gán nhãn kém hơn mô hình toàn
+tập, nên nhãn giả ngoài mẫu vừa ít hơn vừa kém hơn nhãn giả trong mẫu.** Đó chính là cái giá
+của tính đúng đắn, và nó phải được nêu, không giấu.
+
+## 7. Điều gì hỏng nếu bỏ bước này
+
+Nhãn giả sẽ được thu hoạch chủ yếu ở nhóm VẮNG — đúng nơi chênh lệch train/val là **+81%**.
+Giáo viên sẽ được "cải thiện" bằng chính ký ức của nó, chỉ số sẽ tăng, và không có phép đo
+nào trong thiết kế phát hiện được. Đây là dạng rò rỉ **không** lộ ra ở `val` hay `test`, vì
+hai tập đó vẫn sạch — cái hỏng nằm ở **nguồn gốc của nhãn**, không ở tập đánh giá.
+
+## 8. Ghi công
+
+Thiết kế này được thêm vào sau khi thầy hướng dẫn của tác giả hỏi: *"Phần chia dữ liệu 2
+phần (build pre-trained models, self-learning) thế nào?"* — vào thời điểm đó chưa có phần
+chia nào. Câu hỏi đó phát hiện một lỗi làm vô hiệu toàn bộ pha tự học.
