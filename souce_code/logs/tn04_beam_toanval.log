@@ -1,0 +1,59 @@
+2026-08-23 21:32:08.168963: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-23 21:32:08.366270: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-23 21:32:08.366327: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-23 21:32:08.391987: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-23 21:32:08.445150: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-23 21:32:09.061922: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[data] val sum 6504 | key 6504
+
+[vit5-base / sum] epoch 12 | greedy-2000 0.3840
+      0/6504
+      800/6504
+      1600/6504
+      2400/6504
+      3200/6504
+      4000/6504
+      4800/6504
+      5600/6504
+      6400/6504
+  ROUGE-1 0.5931 | ROUGE-2 0.2799 | ROUGE-L 0.3915
+  n-gram moi: novel-1gram 0.0994 | novel-2gram 0.3396 | novel-3gram 0.5107
+  BEAM/TOAN VAL 0.3915 | student v2 0.3108 | +0.0807 ✓ VUOT  (greedy-2000 cho 0.3840, lech +0.0074)
+
+[vit5-base / key] epoch 12 | greedy-2000 0.3784
+      0/6504
+      800/6504
+      1600/6504
+      2400/6504
+      3200/6504
+      4000/6504
+      4800/6504
+      5600/6504
+      6400/6504
+  Tu khoa
+    micro   F1 0.3841 (P 0.4269 R 0.3490)
+    macro   F1 0.3765   <- cung quy uoc voi ROUGE
+    CO SAN  F1 0.4865 (P 0.5132 R 0.4625)  <- phep so DA CAN TRAN
+    VANG    F1 0.2323 (P 0.2806 R 0.1982)  <- doi ung cua n-gram moi
+    tran cua tap nay: 0.5707 cum co san | mo hinh sinh 0.3711 cum vang
+  BEAM/TOAN VAL 0.3841 | student v2 0.4331 | -0.0490 ✗ kem  (greedy-2000 cho 0.3784, lech +0.0057)
+
+[bartpho-syllable / sum] epoch 4 | greedy-2000 0.3914
+      0/6504
+      800/6504
+      1600/6504
+      2400/6504
+      3200/6504
+      4000/6504
+      4800/6504
+      5600/6504
+      6400/6504
+  ROUGE-1 0.5991 | ROUGE-2 0.2900 | ROUGE-L 0.3956
+  n-gram moi: novel-1gram 0.0882 | novel-2gram 0.2938 | novel-3gram 0.4395
+  BEAM/TOAN VAL 0.3956 | student v2 0.3108 | +0.0848 ✓ VUOT  (greedy-2000 cho 0.3914, lech +0.0042)
+
+[bartpho-syllable / key] epoch 8 | greedy-2000 0.3703
+      0/6504
+      800/6504
+      1600/6504
