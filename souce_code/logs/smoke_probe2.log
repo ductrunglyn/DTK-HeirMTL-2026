@@ -1,0 +1,63 @@
+[data] nap train 400 / val 200, toi da 200 tu
+[data] train 400 | val 200
+
+=== ViT5-base (giao vien) ===
+2026-08-23 22:38:43.553784: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-23 22:38:43.572103: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-23 22:38:43.572140: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-23 22:38:43.572927: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-23 22:38:43.576146: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-23 22:38:44.118733: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+    dim 768
+    [ViT5-base (giao vien)] ep1 loss 0.3852 (10s)
+    -> F1 0.2464 (P 0.4101 R 0.1761)
+
+=== BARTpho (giao vien) ===
+    dim 1024
+    [BARTpho (giao vien)] ep1 loss 0.3907 (11s)
+    -> F1 0.2458 (P 0.3414 R 0.1920)
+
+=== TransMTL sau MMoE  <-FKD ===
+    BO QUA: RuntimeError: Error(s) in loading state_dict for MMoE:
+	size mismatch for experts.0.0.weight: copying a param with shape torch.Size([1024, 300]) from checkpoint, the shape in current model is torch.Size([1200, 300]).
+	size mismatch for experts.0.0.bias: copying a param with shape torch.Size([1024]) from checkpoint, the shape in current model is torch.Size([1200]).
+	size mismatch for experts.0.3.weight: copying a param with shape torch.Size([300, 1024]) from checkpoint, the shape in current model is torch.Size([300, 1200]).
+	size mismatch for experts.1.0.weight: copying a param with shape torch.Size([1024, 300]) from checkpoint, the shape in current model is torch.Size([1200, 300]).
+	size mismatch for experts.1.0.bias: copying a param with shape torch.Size([1024]) from checkpoint, the shape in current model is torch.Size([1200]).
+	size mismatch for experts.1.3.weight: copying a param with shape torch.Size([300, 1024]) from checkpoint, the shape in current model is torch.Size([300, 1200]).
+	size mismatch for experts.2.0.weight: copying a param with shape torch.Size([1024, 300]) from checkpoint, the shape in current model is torch.Size([1200, 300]).
+	size mismatch for experts.2.0.bias: copying a param with shape torch.Size([1024]) from checkpoint, the shape in current model is torch.Size([1200]).
+	size mismatch for experts.2.3.weight: copying a param with shape torch.Size([300, 1024]) from checkpoint, the shape in current model is torch.Size([300, 1200]).
+	size mismatch for experts.3.0.weight: copying a param with shape torch.Size([1024, 300]) from checkpoint, the shape in current model is torch.Size([1200, 300]).
+	size mismatch for experts.3.0.bias: copying a param with shape torch.Size([1024]) from checkpoint, the shape in current model is torch.Size([1200]).
+	size mismatch for experts.3.3.weight: copying a param with shape torch.Size([300, 1024]) from checkpoint, the shape in current model is torch.Size([300, 1200]).
+
+=== TransMTL truoc MMoE ===
+    dim 300
+    [TransMTL truoc MMoE] ep1 loss 0.5399 (7s)
+    -> F1 0.0783 (P 0.2455 R 0.0466)
+
+=== ViT5 NGAU NHIEN 768 (san) ===
+    dim 768
+    [ViT5 NGAU NHIEN 768 (san)] ep1 loss 0.6191 (9s)
+    -> F1 0.0135 (P 0.5000 R 0.0068)
+
+=== TransMTL NGAU NHIEN 300 (san) ===
+    dim 300
+    [TransMTL NGAU NHIEN 300 (san)] ep1 loss 0.6113 (7s)
+    -> F1 0.0000 (P 0.0000 R 0.0000)
+
+====================================================================
+PROBE ENCODER — dau BIOES TUYEN TINH tren encoder DONG BANG
+  ViT5-base (giao vien)      F1 0.2464  (P 0.4101 R 0.1761)
+  BARTpho (giao vien)        F1 0.2458  (P 0.3414 R 0.1920)
+  TransMTL truoc MMoE        F1 0.0783  (P 0.2455 R 0.0466)
+  ViT5 NGAU NHIEN 768 (san)  F1 0.0135  (P 0.5000 R 0.0068)
+  TransMTL NGAU NHIEN 300 (san) F1 0.0000  (P 0.0000 R 0.0000)
+
+  Phep thu nay THIEN VE HOC SINH: encoder cua no da huan luyen 100
+  epoch VOI mot dau BIOES+CRF. Giao vien thang -> bang chung rat manh.
+  Giao vien thua -> KHONG ket luan dut khoat duoc.
+====================================================================
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/E4_probe_encoder.json

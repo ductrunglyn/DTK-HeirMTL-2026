@@ -1,0 +1,70 @@
+[data] nap train 400 / val 200, toi da 200 tu
+[data] train 400 | val 200
+
+=== ViT5-base (giao vien) ===
+2026-08-23 22:45:52.368632: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-23 22:45:52.387747: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-23 22:45:52.387797: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-23 22:45:52.388580: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-23 22:45:52.391851: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-23 22:45:52.835740: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+    dim 768
+    [chuan hoa] std theo chieu: min 0.20566 trung vi 1.05362 max 1.18251
+    [ViT5-base (giao vien)] ep1 loss 1.3724 (8s)
+    [ViT5-base (giao vien)] ep2 loss 0.9267 (8s)
+    -> F1 0.2013 (P 0.1876 R 0.2170)
+
+=== BARTpho (giao vien) ===
+    dim 1024
+    [chuan hoa] std theo chieu: min 0.11647 trung vi 0.59340 max 0.83726
+    [BARTpho (giao vien)] ep1 loss 1.3977 (10s)
+    [BARTpho (giao vien)] ep2 loss 0.9461 (10s)
+    -> F1 0.2093 (P 0.1957 R 0.2250)
+
+=== TransMTL sau MMoE  <-FKD ===
+    [mmoe] doc tu ckpt: 4 expert, hidden 1024, gate 75
+    [mmoe] temp 2.0 residual 1.0 use_res True
+    dim 300
+    [chuan hoa] std theo chieu: min 0.01098 trung vi 0.01888 max 0.06388
+    [TransMTL sau MMoE  <-FKD] ep1 loss 1.4106 (7s)
+    [TransMTL sau MMoE  <-FKD] ep2 loss 1.0037 (7s)
+    -> F1 0.1001 (P 0.1551 R 0.0739)
+
+=== TransMTL truoc MMoE ===
+    dim 300
+    [chuan hoa] std theo chieu: min 0.52955 trung vi 0.68975 max 1.02103
+    [TransMTL truoc MMoE] ep1 loss 1.3870 (7s)
+    [TransMTL truoc MMoE] ep2 loss 0.9942 (7s)
+    -> F1 0.0845 (P 0.1029 R 0.0716)
+
+=== ViT5 NGAU NHIEN 768 (san) ===
+    dim 768
+    [chuan hoa] std theo chieu: min 0.42814 trung vi 0.48617 max 0.56280
+    [ViT5 NGAU NHIEN 768 (san)] ep1 loss 1.4623 (9s)
+    [ViT5 NGAU NHIEN 768 (san)] ep2 loss 1.0269 (9s)
+    -> F1 0.0322 (P 0.0635 R 0.0216)
+
+=== TransMTL NGAU NHIEN 300 (san) ===
+    [mmoe] doc tu ckpt: 4 expert, hidden 1024, gate 75
+    [mmoe] temp 2.0 residual 1.0 use_res True
+    dim 300
+    [chuan hoa] std theo chieu: min 0.83728 trung vi 0.93606 max 1.05469
+    [TransMTL NGAU NHIEN 300 (san)] ep1 loss 1.4191 (7s)
+    [TransMTL NGAU NHIEN 300 (san)] ep2 loss 1.0210 (7s)
+    -> F1 0.0420 (P 0.2740 R 0.0227)
+
+====================================================================
+PROBE ENCODER — dau BIOES TUYEN TINH tren encoder DONG BANG
+  BARTpho (giao vien)        F1 0.2093  (P 0.1957 R 0.2250)
+  ViT5-base (giao vien)      F1 0.2013  (P 0.1876 R 0.2170)
+  TransMTL sau MMoE  <-FKD   F1 0.1001  (P 0.1551 R 0.0739)
+  TransMTL truoc MMoE        F1 0.0845  (P 0.1029 R 0.0716)
+  TransMTL NGAU NHIEN 300 (san) F1 0.0420  (P 0.2740 R 0.0227)
+  ViT5 NGAU NHIEN 768 (san)  F1 0.0322  (P 0.0635 R 0.0216)
+
+  Phep thu nay THIEN VE HOC SINH: encoder cua no da huan luyen 100
+  epoch VOI mot dau BIOES+CRF. Giao vien thang -> bang chung rat manh.
+  Giao vien thua -> KHONG ket luan dut khoat duoc.
+====================================================================
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/E4_probe_encoder.json

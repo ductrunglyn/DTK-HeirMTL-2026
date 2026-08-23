@@ -1,0 +1,32 @@
+{
+  "ViT5-base (giao vien)": {
+    "Precision": 0.18762278978389,
+    "Recall": 0.21704545454545454,
+    "F1-score": 0.2012644889357218
+  },
+  "BARTpho (giao vien)": {
+    "Precision": 0.1956521739130435,
+    "Recall": 0.225,
+    "F1-score": 0.20930232558139536
+  },
+  "TransMTL sau MMoE  <-FKD": {
+    "Precision": 0.15513126491646778,
+    "Recall": 0.07386363636363637,
+    "F1-score": 0.10007698229407237
+  },
+  "TransMTL truoc MMoE": {
+    "Precision": 0.10294117647058823,
+    "Recall": 0.0715909090909091,
+    "F1-score": 0.08445040214477212
+  },
+  "ViT5 NGAU NHIEN 768 (san)": {
+    "Precision": 0.06354515050167224,
+    "Recall": 0.02159090909090909,
+    "F1-score": 0.032230703986429174
+  },
+  "TransMTL NGAU NHIEN 300 (san)": {
+    "Precision": 0.273972602739726,
+    "Recall": 0.022727272727272728,
+    "F1-score": 0.04197271773347325
+  }
+}

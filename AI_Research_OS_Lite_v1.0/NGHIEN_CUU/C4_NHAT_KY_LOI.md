@@ -295,3 +295,44 @@ cạnh nhau trong một dòng `print` nếu chưa nói rõ được chúng chia 
 **Ghi chú so lệch tập** — XLM-R đo trên toàn bộ val (6 504 bài), BARTpho ban đầu chỉ 2 000.
 Độ nhạy subset đo được là 0,019 giữa 400 và 2 000 bài, gấp 2,2 lần ngưỡng nhiễu. Đang đo
 lại BARTpho trên toàn val để phép so cuối cùng đồng nhất.
+
+---
+
+## `LOI-007` — Dựng lại kiến trúc bằng cách đoán mặc định; và probe không chuẩn hoá
+
+**Ngày:** 2026-08-23 · **Phát hiện bởi:** người viết, qua đối chứng sàn
+
+**Chuyện gì xảy ra** — `scripts/probe_encoder.py` dựng lại encoder học sinh để probe. Năm
+lỗi chồng lên nhau, hai lỗi đầu tự báo, ba lỗi sau **im lặng**:
+
+| # | lỗi | mặc định dùng | giá trị thật | tự báo? |
+|---|---|---|---|---|
+| 1 | `dff` | `4×300 = 1200` | 1024 | có, sai shape |
+| 2 | `expert_hidden` | `input_dim×4 = 1200` | 1024 | có, `load_state_dict` |
+| 3 | `gate_temperature` / `residual_scale` | 1,0 / **0,1** | 2,0 / **1,0** | **KHÔNG** |
+| 4 | probe sai điểm gắn — lấy trước MMoE, `QD-010` gắn **sau** | — | — | **KHÔNG** |
+| 5 | probe **không chuẩn hoá** đặc trưng | — | — | **KHÔNG** |
+
+**Lỗi 5 là lỗi nặng nhất.** Biên độ biến thiên **giữa các từ** của `branch_key` học sinh là
+`0,0203`; của encoder giáo viên là `~0,64` — chênh **31 lần**. Với cùng learning rate, đầu
+tuyến tính tìm thấy đặc trưng giáo viên dễ dàng còn đặc trưng học sinh thì không. Phép thử
+khi đó đo **"tín hiệu to đến đâu"** chứ không đo **"chứa bao nhiêu thông tin"**, và so sánh
+giữa hai kiến trúc mất hết ý nghĩa. Sau khi chuẩn hoá theo từng chiều, học sinh sau MMoE đi
+từ `0,0000` lên `0,1001`.
+
+**Vì sao nguy hiểm** — Kết quả sai lại **ủng hộ mạnh giả thuyết của người viết** (encoder
+giáo viên gấp 3 lần học sinh → "cổng G1 loại nhầm"). Không có gì báo lỗi; mô hình chạy,
+`load_state_dict` thành công, chỉ kết quả là rác. Nếu lỗi 5 cho ra `0,15` thay vì `0,0000`
+thì đã không ai nghi ngờ.
+
+**Thứ chặn lại — hai đối chứng, không phải sự cẩn thận:**
+1. **Đối chứng sàn**: `TransMTL sau MMoE` = `0,0000` trùng khít `TransMTL ngẫu nhiên`. Một
+   mô hình đã huấn luyện 100 epoch bằng đúng một mô hình chưa huấn luyện là trùng hợp không
+   thể xảy ra. Đây chính là đối chứng `LL-07` đề nghị mà tới nay chưa ai chạy.
+2. **So với mô hình thật**: dựng `TransformerMTL` đầy đủ, nạp checkpoint, so `branch_key`.
+   `4,9598` khớp `4,9598` — chứng minh probe **đúng** nhưng phép **so** sai.
+
+**Dấu hiệu nhận biết lần sau** — (a) Khi dựng lại một phần kiến trúc để phân tích, **đọc mọi
+siêu tham số từ checkpoint hoặc `conf`**, không bao giờ để mặc định của lớp. (b) Mọi phép
+probe so hai kiến trúc **phải chuẩn hoá đặc trưng**, nếu không là đo biên độ. (c) Luôn có
+đối chứng trọng số ngẫu nhiên **cùng số chiều** — nó là thứ duy nhất bắt được lỗi im lặng.

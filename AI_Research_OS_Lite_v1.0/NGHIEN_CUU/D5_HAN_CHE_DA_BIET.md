@@ -591,3 +591,42 @@ khung `A_`/`B_`/`C_` được lập ra để chặn.
 
 **Trạng thái:** `TN-05` **BỊ CHẶN**. `cross_check.py` **không được chạy trên train** dưới
 thiết kế hiện tại. Phải cài cross-fitting trước. Chi phí 2×, khoảng 14 giờ.
+
+---
+
+## `HC-013` — `branch_key` gần như bất biến theo từ, mà `QD-010` gắn chưng cất MỨC TỪ vào đó
+
+**Ngày:** 2026-08-23 · **Nguồn:** đo khi viết `scripts/probe_encoder.py`
+
+Đo trên `base_s42.pt`, một bài 200 từ, xác nhận bằng cách chạy **chính `TransformerMTL`**
+(số khớp tới 4 chữ số thập phân):
+
+| biểu diễn | std tổng | **std GIỮA các từ** |
+|---|---|---|
+| encoder chung (trước MMoE) | 0,9778 | **0,6398** |
+| `branch_key` (sau MMoE) | 4,9598 | **0,0203** |
+
+Sau MMoE, các vector từ gần như **trùng nhau** — biến thiên giữa các từ nhỏ hơn **31 lần**.
+
+Đầu từ khoá vẫn đọc đúng chỗ đó (`key_emissions = final_key_proj(enc_out_key)`) và học sinh
+vẫn đạt Key-F1 `0,4331`, nên thông tin mức từ **có tồn tại** — nó chỉ nằm ở biên độ rất nhỏ
+mà `final_key_proj` + CRF được huấn luyện 100 epoch để khuếch đại.
+
+**Câu hỏi thiết kế chưa ai đặt ra.** `QD-010` chốt điểm gắn chưng cất là **sau MMoE**, và
+hàm mất mát chưng cất so đặc trưng **mức từ** của giáo viên với `branch_key`. Nhưng
+`branch_key` là biểu diễn gần như bất biến theo từ. Ép nó khớp đặc trưng giáo viên (std
+giữa các từ `~0,64`) là ép nó thay đổi bản chất, không phải tinh chỉnh nó.
+
+Hai khả năng, chưa phân biệt được:
+- **Chưng cất sẽ hỏng**: kéo `branch_key` ra khỏi chế độ mà `final_key_proj` + CRF đã học,
+  làm sập nhánh từ khoá (`RESCUE` sẽ phải cứu liên tục — `HC-006` cho thấy nó đã phải cứu
+  2–12 lần mỗi lần chạy ngay cả khi **không** chưng cất).
+- **Chưng cất sẽ giúp**: chính vì `branch_key` nghèo thông tin mức từ nên bơm thêm vào là
+  đúng chỗ.
+
+**Chưa kiểm được, và không thể kiểm bằng lập luận.** Vòng huấn luyện FKD đầy đủ **chưa chạy
+lần nào** (`cache/` còn rỗng). Đây là rủi ro phải nêu trước khi chạy TN-06, không phải sau.
+
+**Việc cần làm:** khi chạy FKD lần đầu, theo dõi std giữa các từ của `branch_key` theo epoch
+và số lần `RESCUE` kích hoạt. Nếu `RESCUE` kích hoạt nhiều hơn hẳn baseline thì khả năng thứ
+nhất đang xảy ra.
