@@ -131,7 +131,12 @@ def main():
     if args.limit:
         df = df.head(args.limit)
     if args.fold is not None:
+        if args.limit:
+            raise ValueError(
+                '--limit cung voi --fold se lam cach chia khac voi luc huan luyen '
+                '(chia_fold lay len(df)). Bo --limit khi chay cross-fitting.')
         from train_teacher_multitask import chia_fold
+        # Xem ghi chu cung ten o train_teacher_multitask.py.
         g = chia_fold(len(df), args.n_folds)
         df = df[g == args.fold]
         print(f"[fold] CHI fold {args.fold}/{args.n_folds} -> {len(df)} bai "

@@ -75,6 +75,14 @@ class MultiDS(Dataset):
         if limit:
             df = df.head(limit)
         if fold is not None:
+            if limit:
+                raise ValueError(
+                    '--limit cung voi --fold se lam cach chia khac voi cross_check.py '
+                    '(chia_fold lay len(df)). Bo --limit khi chay cross-fitting.')
+        # chia_fold lay len(df) lam dau vao. Neu lan huan luyen va lan sinh
+        # nhan gia dung so bai KHAC NHAU (vi --limit) thi cach chia am tham
+        # khac nhau -> cross-fitting mat tac dung ma khong co gi bao.
+        # Chan bang cach bat loi ngay.
             g = chia_fold(len(df), n_folds)
             df = df[g == fold] if lay_trong_fold else df[g != fold]
             print(f"  [fold] fold={fold}/{n_folds} "
