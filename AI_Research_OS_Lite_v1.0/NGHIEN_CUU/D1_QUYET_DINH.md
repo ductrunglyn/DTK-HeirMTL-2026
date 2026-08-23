@@ -785,3 +785,40 @@ nhiễu 0,0085** — mọi phán xử cổng G1 đã ghi **không đổi**:
 
 **Câu hỏi đã huỷ.** Claude từng nêu: *"OntoKG có xuất được cụm vắng qua liên kết tri thức
 không?"* — không cần trả lời nữa, xoá khỏi `E7`.
+
+---
+
+## `QD-019` — Cả hai giáo viên BẮT BUỘC phải vượt học sinh ở nhiệm vụ được gán
+
+**Ngày:** 2026-08-23 · **Người quyết:** người dùng (nêu 2 lần, lần này chốt là bắt buộc)
+
+**Quyết định.** Không phải mục tiêu — **điều kiện cứng**. Cả hai giáo viên phải vượt học sinh
+`TransMTL_v2` ở nhiệm vụ được gán cho mình thì mới sang Stage 2.
+
+| teacher → nhiệm vụ | teacher | student v2 | chênh | |
+|---|---|---|---|---|
+| BARTpho → tóm tắt | 0,3956 | 0,3108 | +0,0848 | **đã thoả** |
+| ViT5 → từ khoá | 0,3841 | 0,4331 | **−0,0490** | **chưa thoả** |
+
+Ngưỡng phải vượt: `0,4331 + 0,0085 = 0,4416`. Khoảng cách `0,0490` = **5,8 lần ngưỡng nhiễu**.
+
+**Người viết đã nêu quan ngại** rằng yêu cầu này khó đạt (8 cấu hình đã thử, cao nhất
+0,3841). Người dùng chốt lại là bắt buộc. Ghi nhận và thực hiện.
+
+**Hai đòn bẩy sẽ dùng, kết hợp:**
+
+| | bằng chứng | chi phí |
+|---|---|---|
+| Học chéo + nhãn giả ngoài mẫu | chưa đo | ~8,7 h (đang chạy) + 11,6 h |
+| Cỡ mô hình — `VietAI/vit5-large` (~866M, gấp 3,8 lần base) | đo được `+0,0415` khi PhoBERT-base → XLM-R-large | ~15 h |
+
+Thứ tự: sinh nhãn giả trước, rồi huấn luyện ViT5-large **trên train + nhãn giả** — ăn cả hai
+đòn bẩy thay vì một. Trước khi cam kết 15 h, chạy **4 epoch thăm dò** để xem quỹ đạo có
+trong tầm không.
+
+**Hệ quả vận hành nếu không đạt.** Điều kiện cứng nghĩa là: không đạt thì **dừng nhánh từ
+khoá và báo cáo kết quả âm tính**, KHÔNG nới ngưỡng cho vừa. Người viết đã nêu rõ điều này
+trước khi chạy để nó không trở thành cuộc thương lượng sau khi thấy số.
+
+**Chưa xác nhận:** người dùng có thể có ý "cố hết sức, không đạt thì vẫn đi tiếp với một
+giáo viên". Đó là ràng buộc khác. Nếu vậy phải sửa mục này.
