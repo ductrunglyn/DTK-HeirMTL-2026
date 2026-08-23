@@ -336,3 +336,43 @@ thì đã không ai nghi ngờ.
 siêu tham số từ checkpoint hoặc `conf`**, không bao giờ để mặc định của lớp. (b) Mọi phép
 probe so hai kiến trúc **phải chuẩn hoá đặc trưng**, nếu không là đo biên độ. (c) Luôn có
 đối chứng trọng số ngẫu nhiên **cùng số chiều** — nó là thứ duy nhất bắt được lỗi im lặng.
+
+---
+
+## `LOI-008` — Sàn ngẫu nhiên KHÔNG cùng số chiều, ngay dưới dòng vừa dặn phải cùng số chiều
+
+**Ngày:** 2026-08-23 · **Phát hiện bởi:** người viết, khi đọc lại log `e4_probe_day_du.log`
+
+**Chuyện gì xảy ra** — Bảng kết quả probe trong `E4` ghi cột **"sàn cùng số chiều"** rồi đặt
+`BARTpho (768)` ở hàng đầu. BARTpho là **1024** chiều (`e4_probe_day_du.log`: `dim 1024`).
+Sàn `0,0535` là sàn **768** của ViT5. Sàn 1024 **chưa bao giờ được đo**.
+
+| | ghi trong bảng | thực tế |
+|---|---|---|
+| số chiều BARTpho | 768 | **1024** |
+| sàn đem trừ | "cùng số chiều" | sàn **768** của ViT5 |
+
+**Hướng của sai lệch xác định được, không phải không rõ.** Sàn tăng theo số chiều: 300 →
+`0,0398`, 768 → `0,0535`. Sàn 1024 nhiều khả năng **cao hơn** `0,0535`, nên `+0,2410` của
+BARTpho là **nói quá**. Đây là kiểu sai lệch tệ nhất: nó đẩy con số về **đúng hướng người
+viết muốn**.
+
+**Lỗi thứ hai, cùng gốc** — bảng bác bỏ tiền đề cổng G1 ghi hàng *"Giáo viên tốt nhất"* với
+Key-F1 `0,3841` (**của ViT5**) đặt cạnh mức tăng probe `+0,2410` (**của BARTpho**). Một hàng,
+hai mô hình khác nhau.
+
+**Kết luận có đổi không — không.** ViT5 là phép so **khớp chiều** (768 với sàn 768):
+`+0,2354` so với `+0,0552` của học sinh = **4,3 lần**. Con số công bố đổi từ `4,4` thành
+`4,3`; hướng và độ lớn giữ nguyên. Điều mất đi là **hàng BARTpho**, cho tới khi đo sàn 1024.
+
+**Vì sao đáng ghi dù kết luận không đổi** — `LOI-007` kết thúc bằng đúng bài học *"(c) Luôn
+có đối chứng trọng số ngẫu nhiên **cùng số chiều**"*. `LOI-008` vi phạm chính câu đó, trong
+chính bảng kết quả của chính phép thử đó. Rút ra bài học không đồng nghĩa với việc đã áp
+dụng nó — chỉ có **đối chiếu lại với log thô** mới xác nhận được.
+
+**Dấu hiệu nhận biết lần sau** — Khi bảng có cột kiểu *"cùng X"*, kiểm `X` cho **từng hàng**
+với log thô, đừng tin nhãn cột. Và mỗi hàng của bảng phải ghi rõ **mô hình nào** ở mọi cột.
+
+**Việc phải làm** — đo sàn ngẫu nhiên **1024** (`BocHF(..., ngau_nhien=True)` trên BARTpho,
+~6 phút GPU). Đã thêm vào danh sách của `scripts/probe_encoder.py`; chạy sau khi cross-fitting
+xong để không tranh GPU (`5,5 GB` trống trên tổng `32,6 GB`).

@@ -128,19 +128,26 @@ những gì được công bố về chưng cất tri thức.
 3 epoch, đầu BIOES tuyến tính trên encoder **đóng băng**, đặc trưng **đã chuẩn hoá** theo
 từng chiều (`LOI-007` — không chuẩn hoá thì đo biên độ chứ không đo thông tin).
 
-| hệ | F1 | sàn cùng số chiều | **mức tăng trên sàn** |
-|---|---|---|---|
-| BARTpho (768) | 0,2945 | 0,0535 | **+0,2410** |
-| ViT5-base (768) | 0,2889 | 0,0535 | **+0,2354** |
-| TransMTL trước MMoE (300) | 0,1147 | 0,0398 | +0,0749 |
-| **TransMTL sau MMoE (300)** ← điểm FKD gắn | 0,0950 | 0,0398 | **+0,0552** |
+| hệ | số chiều | F1 | sàn ngẫu nhiên | khớp chiều? | **mức tăng trên sàn** |
+|---|---|---|---|---|---|
+| ViT5-base | 768 | 0,2889 | 0,0535 (768) | ✓ | **+0,2354** |
+| BARTpho | **1024** | 0,2945 | 0,0535 (768) | **✗** | +0,2410 *(xem cảnh báo)* |
+| TransMTL trước MMoE | 300 | 0,1147 | 0,0398 (300) | ✓ | +0,0749 |
+| **TransMTL sau MMoE** ← điểm FKD gắn | 300 | 0,0950 | 0,0398 (300) | ✓ | **+0,0552** |
+
+> **Cảnh báo — hàng BARTpho chưa khớp chiều (`LOI-008`).** BARTpho là **1024** chiều, nhưng
+> sàn ngẫu nhiên 1024 **chưa được đo**; `0,0535` là sàn 768 của ViT5. Sàn tăng theo số chiều
+> (300 → `0,0398`, 768 → `0,0535`), nên sàn 1024 nhiều khả năng **cao hơn** `0,0535` và
+> `+0,2410` là **nói quá**. Không dùng hàng này để suy luận cho tới khi đo xong sàn 1024.
+> Mọi kết luận dưới đây do đó dựa trên **ViT5-base**, hàng duy nhất khớp chiều với sàn của nó.
 
 So `F1` tuyệt đối giữa 768 và 300 chiều là vô nghĩa; đại lượng so được là **mức tăng trên
 sàn ngẫu nhiên cùng số chiều**, vì nó khử phần "đầu tuyến tính học được gì trên đặc trưng
 bất kỳ". Hai sàn có biên độ khác nhau thật (std theo chiều `~0,53` so với `~0,93`), nên phép
 khử này không phải hình thức.
 
-**Tại đúng điểm FKD gắn vào, đặc trưng giáo viên giàu hơn 4,4 lần.**
+**Tại đúng điểm FKD gắn vào, đặc trưng giáo viên giàu hơn 4,3 lần**
+(`+0,2354` so với `+0,0552`, dùng ViT5 vì đó là phép so khớp chiều).
 
 ### Điều này bác bỏ tiền đề của cổng G1
 
@@ -149,10 +156,13 @@ khử này không phải hình thức.
 
 | | đầu ra (Key-F1 trên val) | biểu diễn (mức tăng trên sàn) |
 |---|---|---|
-| Giáo viên tốt nhất | 0,3841 | **+0,2410** |
+| ViT5-base (giáo viên từ khoá được chọn) | 0,3841 | **+0,2354** |
 | Học sinh | **0,4331** | +0,0552 |
 
-Giáo viên cho đầu ra **kém hơn** nhưng biểu diễn **giàu hơn 4,4 lần**. Cổng G1 **đang loại
+Cả hai cột đều là **cùng một mô hình** ViT5 — bảng cũ trộn Key-F1 của ViT5 với mức tăng
+probe của BARTpho, đã sửa (`LOI-008`).
+
+Giáo viên cho đầu ra **kém hơn** nhưng biểu diễn **giàu hơn 4,3 lần**. Cổng G1 **đang loại
 nhầm** — nó loại một giáo viên vẫn còn thứ để cho.
 
 Phép đo này liên quan trực tiếp chứ không phải một đại lượng chọn cho tiện: lớp chiếu của
@@ -165,7 +175,7 @@ FKD là `nn.Linear(d_model, teacher_dim_key)` (`fkd/trainer.py:131`), nên **kh�
 Giáo viên thắng dù bị thiệt → bằng chứng mạnh hơn con số thể hiện.
 
 **Thiên CHỐNG học sinh:** nó đạt Key-F1 `0,4331` từ **chính** `branch_key` này bằng đầu
-riêng, trong khi probe tuyến tính mới chỉ moi ra `0,0950` — gấp **4,5 lần**. Probe hạ thấp
+riêng, trong khi probe tuyến tính mới chỉ moi ra `0,0950` — gấp **4,6 lần**. Probe hạ thấp
 học sinh rất nhiều, vì thông tin trong `branch_key` được mã hoá theo hướng mà chỉ đầu đã
 huấn luyện cùng nó mới đọc được.
 
@@ -184,7 +194,7 @@ phải đổi bản chất, không phải tinh chỉnh nó.
 
 Hai kết quả cộng lại cho một tình huống **thật sự chưa xác định**:
 
-- Giáo viên **có** thứ để cho (probe: giàu hơn 4,4 lần).
+- Giáo viên **có** thứ để cho (probe: giàu hơn 4,3 lần).
 - Cho nó **có thể phá** thứ đang chạy (`HC-013` + `HC-006`: `RESCUE` đã phải cứu 2–12 lần
   mỗi lần chạy ngay cả khi **không** chưng cất).
 

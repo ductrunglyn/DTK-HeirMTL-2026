@@ -310,6 +310,8 @@ def main():
         ("TransMTL sau MMoE  <-FKD", lambda: BocHocSinh(sck, False, dev, truoc_mmoe=False)),
         ("TransMTL truoc MMoE",      lambda: BocHocSinh(sck, False, dev, truoc_mmoe=True)),
         ("ViT5 NGAU NHIEN 768 (san)", lambda: BocHF(Path(F.CKPT_DIR)/"teacher_mt_vit5-base_key.pt", True, dev)),
+        # LOI-008: BARTpho la 1024 chieu, truoc day dem tru sai vao san 768 cua ViT5.
+        ("BARTpho NGAU NHIEN 1024 (san)", lambda: BocHF(Path(F.CKPT_DIR)/"teacher_mt_bartpho-syllable_key.pt", True, dev)),
         ("TransMTL NGAU NHIEN 300 (san)", lambda: BocHocSinh(sck, True, dev, truoc_mmoe=False)),
     ]
     kq = {}
