@@ -1,0 +1,22 @@
+########## paired bootstrap: key ##########
+[toan tap] vit5-base 0.3841 | bartpho-syllable 0.3779 | hieu +0.0062
+[bootstrap] 10000 lan, GHEP CAP theo bai, n=6504
+
+==================================================================
+  vit5-base - bartpho-syllable  (key)
+    hieu quan sat : +0.0062
+    KTC 95%       : [+0.0010, +0.0115]
+    p (hai phia)  : 0.0214
+    -> KHAC BIET THAT SU (KTC khong chua 0)
+==================================================================
+########## paired bootstrap: sum ##########
+[toan tap] vit5-base 0.3915 | bartpho-syllable 0.3956 | hieu -0.0041
+[bootstrap] 10000 lan, GHEP CAP theo bai, n=6504
+
+==================================================================
+  vit5-base - bartpho-syllable  (sum)
+    hieu quan sat : -0.0041
+    KTC 95%       : [-0.0065, -0.0017]
+    p (hai phia)  : 0.0004
+    -> KHAC BIET THAT SU (KTC khong chua 0)
+==================================================================

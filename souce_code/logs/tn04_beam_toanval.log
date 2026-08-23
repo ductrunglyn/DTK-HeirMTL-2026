@@ -57,3 +57,30 @@ To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_V
       0/6504
       800/6504
       1600/6504
+      2400/6504
+      3200/6504
+      4000/6504
+      4800/6504
+      5600/6504
+      6400/6504
+  Tu khoa
+    micro   F1 0.3779 (P 0.4043 R 0.3547)
+    macro   F1 0.3721   <- cung quy uoc voi ROUGE
+    CO SAN  F1 0.4815 (P 0.5054 R 0.4598)  <- phep so DA CAN TRAN
+    VANG    F1 0.2344 (P 0.2577 R 0.2149)  <- doi ung cua n-gram moi
+    tran cua tap nay: 0.5707 cum co san | mo hinh sinh 0.4081 cum vang
+  BEAM/TOAN VAL 0.3779 | student v2 0.4331 | -0.0552 ✗ kem  (greedy-2000 cho 0.3703, lech +0.0076)
+
+========================================================================
+TN-04 — STAGE 1 KICH BAN A (beam 4, toan bo val)
+                       tom tat     vs v2      tu khoa     vs v2
+  vit5-base             0.3915   +0.0807       0.3841   -0.0490
+  bartpho-syllable      0.3956   +0.0848       0.3779   -0.0552
+  student v2            0.3108                 0.4331
+
+  CONG G1 (B6 v2 §5 — moi nhiem vu can IT NHAT MOT giao vien vuot):
+    tom tat: max 0.3956 vs 0.3167 -> ✓ QUA
+    tu khoa: max 0.3841 vs 0.4416 -> ✗ TRUOT
+========================================================================
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/TN-04_stage1_beam_toanval.json
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/TN-04_du_doan_tung_bai.pkl
