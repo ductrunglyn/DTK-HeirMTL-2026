@@ -30,3 +30,47 @@ To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_V
     dim 300
     [chuan hoa] std theo chieu: min 0.00659 trung vi 0.01502 max 0.05834
     [TransMTL sau MMoE  <-FKD] ep1 loss 0.6589 (87s)
+    [TransMTL sau MMoE  <-FKD] ep2 loss 0.4605 (36s)
+    [TransMTL sau MMoE  <-FKD] ep3 loss 0.4564 (86s)
+    -> F1 0.0950 (P 0.3083 R 0.0562)
+
+=== TransMTL truoc MMoE ===
+    dim 300
+    [chuan hoa] std theo chieu: min 0.51004 trung vi 0.67416 max 1.00324
+    [TransMTL truoc MMoE] ep1 loss 0.6074 (56s)
+    [TransMTL truoc MMoE] ep2 loss 0.4056 (55s)
+    [TransMTL truoc MMoE] ep3 loss 0.4016 (35s)
+    -> F1 0.1147 (P 0.3709 R 0.0678)
+
+=== ViT5 NGAU NHIEN 768 (san) ===
+    dim 768
+    [chuan hoa] std theo chieu: min 0.47088 trung vi 0.53175 max 0.60330
+    [ViT5 NGAU NHIEN 768 (san)] ep1 loss 0.6555 (111s)
+    [ViT5 NGAU NHIEN 768 (san)] ep2 loss 0.4705 (144s)
+    [ViT5 NGAU NHIEN 768 (san)] ep3 loss 0.4663 (127s)
+    -> F1 0.0535 (P 0.3605 R 0.0289)
+
+=== TransMTL NGAU NHIEN 300 (san) ===
+    [mmoe] doc tu ckpt: 4 expert, hidden 1024, gate 75
+    [mmoe] temp 2.0 residual 1.0 use_res True
+    dim 300
+    [chuan hoa] std theo chieu: min 0.84116 trung vi 0.92919 max 1.02472
+    [TransMTL NGAU NHIEN 300 (san)] ep1 loss 0.6520 (85s)
+    [TransMTL NGAU NHIEN 300 (san)] ep2 loss 0.4893 (28s)
+    [TransMTL NGAU NHIEN 300 (san)] ep3 loss 0.4883 (86s)
+    -> F1 0.0398 (P 0.4009 R 0.0209)
+
+====================================================================
+PROBE ENCODER — dau BIOES TUYEN TINH tren encoder DONG BANG
+  BARTpho (giao vien)        F1 0.2945  (P 0.3916 R 0.2360)
+  ViT5-base (giao vien)      F1 0.2889  (P 0.4187 R 0.2205)
+  TransMTL truoc MMoE        F1 0.1147  (P 0.3709 R 0.0678)
+  TransMTL sau MMoE  <-FKD   F1 0.0950  (P 0.3083 R 0.0562)
+  ViT5 NGAU NHIEN 768 (san)  F1 0.0535  (P 0.3605 R 0.0289)
+  TransMTL NGAU NHIEN 300 (san) F1 0.0398  (P 0.4009 R 0.0209)
+
+  Phep thu nay THIEN VE HOC SINH: encoder cua no da huan luyen 100
+  epoch VOI mot dau BIOES+CRF. Giao vien thang -> bang chung rat manh.
+  Giao vien thua -> KHONG ket luan dut khoat duoc.
+====================================================================
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/E4_probe_encoder.json
