@@ -140,6 +140,7 @@ def main() -> int:
               "ghi ly do vao bang cuoi C2.")
     out_txt = Path(F.RESULT_DIR) / f"{args.tag}_{args.split}.txt"
     run_test(
+        key_head=args.key_head,
         path_weight=ckpt, data_path=eval_csv,
         len_in=cfg.LEN_IN, len_out=cfg.LEN_OUT, num_workers=cfg.NUM_WORKERS,
         batch_size=args.batch_size, d_model=cfg.D_MODEL, pad_idx=cfg.PAD_IDX,

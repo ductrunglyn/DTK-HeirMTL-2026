@@ -124,8 +124,8 @@ def _compute_key_loss_gen(out, tar_key, pad_idx, ignore_index, label_smoothing, 
 # ============================================================
 def _unpack_batch(batch):
     # 9-tuple (QD-020): them tar_key — day token dich cua nhanh tu khoa sinh chuoi.
-    if len(batch) == 9:
-        (src, tgt_sum, attn, labels, tar_key,
+    if len(batch) == 10:
+        (src, tgt_sum, attn, labels, tar_key, _kw_texts,
          raw_texts, token_maps, word_texts, article_ids) = batch
         return (src, tgt_sum, attn, labels, tar_key,
                 raw_texts, token_maps, word_texts, article_ids)

@@ -77,6 +77,16 @@ def _compute_summary_loss(out, tgt_sum, pad_idx, ignore_index, label_smoothing, 
 # ============================================================
 #  run_test
 # ============================================================
+def tach_cum(s: str):
+    """Tach chuoi sinh ra thanh danh sach cum, khu trung, giu thu tu."""
+    ra, thay = [], set()
+    for c in (s or "").split(";"):
+        c = c.strip()
+        if c and c.lower() not in thay:
+            thay.add(c.lower()); ra.append(c)
+    return ra
+
+
 def run_test(path_weight, data_path, len_in, len_out, num_workers, batch_size, d_model, pad_idx,
              pretrained_vec_path, num_layers, num_heads, dff, dropout, freeze_embeddings, mmoe_num_experts,
              mmoe_expert_hidden, mmoe_gate_hidden, mmoe_dropout, mmoe_use_residual, mmoe_gate_temperature,
@@ -87,7 +97,9 @@ def run_test(path_weight, data_path, len_in, len_out, num_workers, batch_size, d
              # ── Dump dự đoán từng mẫu cho kiểm định bootstrap ──
              dump_preds_path=None,
              # ── QD-014: chấm trên val thì KHÔNG được đè file kết quả test ──
-             result_suffix="test"):
+             result_suffix="test",
+             # ── QD-020: "gen" = nhánh từ khoá sinh chuỗi; "bioes" = mốc đối chứng ──
+             key_head="gen"):
 
     # FIX 2: lấy tokenizer từ dataset object (ds ở vị trí cuối)
     if tokenizer_csv is not None:
@@ -122,6 +134,7 @@ def run_test(path_weight, data_path, len_in, len_out, num_workers, batch_size, d
         num_layers=num_layers, d_model=d_model, num_heads=num_heads, dff=dff,
         max_len_in=len_in, max_len_out=len_out, dropout=dropout,
         emb_matrix=emb_matrix, word2idx=word2idx, idx2word=idx2word, num_key_labels=5,
+        key_head=key_head,
         freeze_embeddings=freeze_embeddings,
         mmoe_num_experts=mmoe_num_experts,
         mmoe_expert_hidden=mmoe_expert_hidden,
@@ -160,7 +173,12 @@ def run_test(path_weight, data_path, len_in, len_out, num_workers, batch_size, d
     with torch.no_grad():
         for batch in test_loader:
             article_ids = None
-            if len(batch) == 8:
+            tar_key = None
+            kw_texts = None
+            if len(batch) == 10:
+                (src, tgt_sum, attn, labels, tar_key, kw_texts,
+                 raw_texts, token_maps, word_texts, article_ids) = batch
+            elif len(batch) == 8:
                 src, tgt_sum, attn, labels, raw_texts, token_maps, word_texts, article_ids = batch
             elif len(batch) == 7:
                 src, tgt_sum, attn, labels, raw_texts, token_maps, word_texts = batch
@@ -173,7 +191,9 @@ def run_test(path_weight, data_path, len_in, len_out, num_workers, batch_size, d
 
             # Đảm bảo target có SOS để tính loss chuẩn như lúc train
             tgt_sum_sos = ensure_decoder_sos(tgt_sum, model, device)
-            out = model(inp=src, tar=tgt_sum_sos, labels=labels, task="both",
+            sinh_key = getattr(model, "key_head", "gen") == "gen"
+            tk = (tar_key.to(device) if (sinh_key and tar_key is not None) else labels)
+            out = model(inp=src, tar=tgt_sum_sos, tar_key=tk, task="both",
                         training=False)
             key_nll = out.get("key_nll", 0.0)
 
@@ -193,6 +213,22 @@ def run_test(path_weight, data_path, len_in, len_out, num_workers, batch_size, d
                 except Exception as e2:
                     logger.debug(f"Greedy decode also failed: {e2}")
                     gen_ids_list = [[] for _ in range(B_cur)]
+
+            # QD-020: che do sinh chuoi -> giai ma tu dong hoi quy roi tach theo " ; "
+            key_gen_pred = key_gen_gold = None
+            if sinh_key:
+                try:
+                    kids = model.greedy_decode_batch(src, max_len=model.max_len_out_key,
+                                                     task="key")
+                except Exception as e:
+                    logger.debug(f"greedy key decode that bai: {e}")
+                    kids = [[] for _ in range(B_cur)]
+                key_gen_pred = [tach_cum(_decode_ids_to_text(
+                    q, tokenizer, idx2word, pad_idx, model.cls_idx, model.sep_idx))
+                    for q in kids]
+                # Vang lay tu CHUOI GOC (khong phai tar_key da cat 64 token)
+                key_gen_gold = [list(t) for t in kw_texts] if kw_texts is not None else \
+                               [[] for _ in range(B_cur)]
 
             key_decoded = out.get("key_decoded")
             if key_decoded is not None and isinstance(key_decoded, torch.Tensor):
@@ -272,8 +308,12 @@ def run_test(path_weight, data_path, len_in, len_out, num_workers, batch_size, d
                     word_pred_labels = sub_pred[:num_words] if sub_pred else []
                     word_gold_labels = sub_gold[:num_words]
 
-                _pk = convert_tags_to_keyphrases(word_pred_labels, token_words) if word_pred_labels else []
-                _gk = convert_tags_to_keyphrases(word_gold_labels, token_words) if word_gold_labels else []
+                if sinh_key:
+                    _pk = key_gen_pred[i]
+                    _gk = key_gen_gold[i]
+                else:
+                    _pk = convert_tags_to_keyphrases(word_pred_labels, token_words) if word_pred_labels else []
+                    _gk = convert_tags_to_keyphrases(word_gold_labels, token_words) if word_gold_labels else []
                 all_pred_kws.append(_pk)
                 all_gold_kws.append(_gk)
                 _src_text = " ".join(token_words) if token_words else ""

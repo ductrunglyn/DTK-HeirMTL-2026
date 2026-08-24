@@ -180,6 +180,10 @@ class MultiTaskDataset(Dataset):
         # khong con la nhan BIOES. Nhan BIOES van duoc giu (self.labels) de chay
         # duoc moc doi chung v3-BIOES tren cung mot pipeline du lieu.
         self.keywords_ids: List[List[int]] = []
+        # Cum vang DANG CHUOI GOC — nguon su that de DANH GIA. Khong dung
+        # keywords_ids de cham diem: no da bi cat o 64 token nen se lam mat cum
+        # o cuoi danh sach va thoi phong ket qua.
+        self.keywords_text: List[List[str]] = []
         self.keyword_maps: List[List[str]] = []
         for i, t_tokens in enumerate(texts_tokens):
             ids = [ self.word2idx.get(t, self.unk_idx) for t in t_tokens ]
@@ -237,6 +241,7 @@ class MultiTaskDataset(Dataset):
             self.labels.append(labels_tok)
             self.summaries_ids.append(s_ids)
             self.keywords_ids.append(k_ids)
+            self.keywords_text.append([k.strip() for k in kw_list if k and k.strip()])
             self.keyword_maps.append(kw_spans)
     def _keywords_to_bioes_subword(self, tokens: List[str], token_offsets: List[Tuple[int, int]], raw_text: str,
                                    keywords: List[List[str]], labels2idx: Dict[str,int], allow_overlapping: bool = False):
@@ -299,6 +304,7 @@ class MultiTaskDataset(Dataset):
             torch.tensor(self.attention_masks[idx], dtype=torch.long),
             torch.tensor(self.labels[idx], dtype=torch.long),
             torch.tensor(self.keywords_ids[idx], dtype=torch.long),
+            self.keywords_text[idx],
             self.raw_texts[idx],
             self.token_to_word_maps[idx],
             self.word_texts_list[idx],
@@ -312,7 +318,7 @@ class CollateCPU:
         self.ignore_idx = ignore_idx
     def __call__(self, batch):
         # each item: src, s_ids, attn, labels, raw_text, token_to_word_map, word_texts, article_id
-        (src_batch, s_batch, attn_batch, lbl_batch, k_batch,
+        (src_batch, s_batch, attn_batch, lbl_batch, k_batch, kw_texts,
          raw_texts, token_maps, word_texts, article_ids) = zip(*batch)
         src = pad_sequence(src_batch, batch_first=True, padding_value=self.pad_idx)
         s_ids = pad_sequence(s_batch, batch_first=True, padding_value=self.pad_idx)
@@ -328,7 +334,7 @@ class CollateCPU:
         except Exception:
             pass
         # token_maps and word_texts are lists of lists; raw_texts/article_ids là list strings
-        return (src, s_ids, attn, labels, k_ids,
+        return (src, s_ids, attn, labels, k_ids, list(kw_texts),
                 list(raw_texts), list(token_maps), list(word_texts), list(article_ids))
 # -------------------------
 # get_loaders: đảm bảo tokenizer được tạo từ CSV trước khi tạo dataset
