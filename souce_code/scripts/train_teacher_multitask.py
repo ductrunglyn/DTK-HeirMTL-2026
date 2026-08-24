@@ -195,6 +195,9 @@ def main():
                          "mo hinh fold dung MOT lan de sinh nhan gia roi bo, khong bao gio "
                          "resume, va cross_check.py chi doc ck['model'] (LOI-009).")
     ap.add_argument("--tag", default=None)
+    ap.add_argument("--train-csv", default=None,
+                    help="BUOC 3: tro toi data_pseudo/train_pseudo.csv de huan luyen "
+                         "giao vien cuoi tren nhan vang + nhan gia ngoai mau.")
     args = ap.parse_args()
 
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
@@ -212,7 +215,12 @@ def main():
     print(f"[{tag}] {sum(p.numel() for p in model.parameters())/1e6:.1f}M | {dev} | "
           f"DA NHIEM VU, tien to {list(TIEN_TO.values())}", flush=True)
 
-    tr = MultiDS(F.TRAIN_CSV, args.limit, fold=args.fold, n_folds=args.n_folds)
+    TRAIN = args.train_csv or F.TRAIN_CSV
+    if args.train_csv:
+        print(f"[data] BUOC 3 — huan luyen tren {TRAIN}", flush=True)
+        if args.fold is not None:
+            raise ValueError("--train-csv (buoc 3) khong di cung --fold (buoc 1).")
+    tr = MultiDS(TRAIN, args.limit, fold=args.fold, n_folds=args.n_folds)
     va = MultiDS(F.VAL_CSV, args.limit)
     print(f"[data] train {len(tr)} vi du ({len(tr.theo_task['sum'])} sum + "
           f"{len(tr.theo_task['key'])} key) | val sum {len(va.goc['sum'])} "

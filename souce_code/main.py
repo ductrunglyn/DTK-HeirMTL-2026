@@ -58,6 +58,12 @@ def build_argparser() -> argparse.ArgumentParser:
                    help="do tren tap nao (QD-014: chon cau hinh tren val)")
     p.add_argument("--beam-size", type=int, default=3)
     p.add_argument("--len-penalty", type=float, default=0.6)
+    p.add_argument("--train-csv", default=None,
+                   help="Nguon nhan giam sat. Mac dinh F.TRAIN_CSV (nhan vang goc). "
+                        "Tro toi data_pseudo/train_pseudo.csv de them 3408 nhan gia. "
+                        "De la CO chu khong hard-code: ca ba nhanh thi nghiem deu can "
+                        "chay duoc — v3 baseline (vang), v3+nhan gia (doi chung), "
+                        "va TransMTL-FKD — neu hard-code thi khong tach duoc cong lao.")
     p.add_argument("--dump-preds", default=None,
                    help="luu du doan tung mau de chay paired bootstrap")
     return p
@@ -115,9 +121,11 @@ def main() -> int:
             batch_size=args.batch_size, use_mmoe=cfg.USE_MMOE,
             device=args.device, size_vocab=cfg.SIZE_VOCAB,
             fkd_trainer=make_fkd(args),
-            train_csv=F.TRAIN_CSV, val_csv=F.VAL_CSV, tokenizer_csv=F.TOKEN_CSV,
+            train_csv=(args.train_csv or F.TRAIN_CSV),
+            val_csv=F.VAL_CSV, tokenizer_csv=F.TOKEN_CSV,
         )
         print(f"\n[XONG] best val_score = {best:.4f} | checkpoint: {ckpt}")
+        print(f"[nguon nhan] {args.train_csv or F.TRAIN_CSV}")
         return 0
 
     # --- test ---
