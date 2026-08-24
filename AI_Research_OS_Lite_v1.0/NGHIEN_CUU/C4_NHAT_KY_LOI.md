@@ -430,3 +430,45 @@ dùng khác cùng ghi). (b) Hỏi *"ai sẽ đọc khoá này?"* trước khi th
 `optimizer` ở đây không có ai đọc. (c) Sau một lượt chạy bị ngắt, **thử nạp** checkpoint chứ
 đừng tin vào việc file có tồn tại; `run_crossfit.sh` xét sự tồn tại nên file cụt sẽ khiến nó
 bỏ qua và bước 2 mới chết.
+
+---
+
+## `LOI-010` — Sửa file script TRONG LÚC bash đang chạy chính file đó
+
+**Ngày:** 2026-08-24 · **Phát hiện bởi:** người viết, qua thông báo lỗi lúc mô hình fold xong
+
+**Chuyện gì xảy ra** — Lúc `08:52` cho `run_crossfit.sh` chạy lại. Lúc `~08:56`, khi nó đang
+huấn luyện `bartpho-syllable_fold1`, tôi sửa **chính file đó** để làm chặt phép xét
+checkpoint (bài học `LOI-009` (c)). `bash -n` báo cú pháp đúng, file trên đĩa đúng thật.
+
+Đến `11:26`, mô hình fold huấn luyện xong (`sum 0,3864` / `key 0,3437`, đủ cả 4/4) và bash
+đọc tiếp phần script còn lại:
+
+```
+run_crossfit.sh: line 45: ntinue: command not found
+run_crossfit.sh: line 46: syntax error near unexpected token `elif'
+```
+
+`ntinue` — bốn ký tự cuối của `continue`.
+
+**Cơ chế** — `bash` **không** nạp cả script vào bộ nhớ. Nó đọc dần theo **vị trí byte** trong
+file. Bản sửa của tôi chèn thêm byte ở phần trên, nên vị trí bash đang giữ trỏ vào **giữa
+một từ** ở bản mới. Script trên đĩa hoàn toàn hợp lệ; thứ hỏng là **tiến trình đang chạy**.
+`bash -n` không thể bắt được điều này vì nó kiểm file, không kiểm tiến trình.
+
+**Thiệt hại — nhỏ, và chỉ vì may.** Bốn mô hình fold đã lưu xong trước khi bash đọc tới chỗ
+hỏng, nên mất **0 giờ GPU**; chỉ mất bước 2 không tự nối tiếp. Nếu vị trí byte rơi vào giữa
+vòng lặp bước 1 thì nó đã có thể bỏ qua hoặc chạy lại mô hình fold **một cách âm thầm** —
+và bảng kết quả sẽ sai mà không có gì báo.
+
+**Sai lầm nối theo** — Chữa bằng cách chép script sang thư mục nháp rồi chạy bản sao. Hỏng
+ngay: dòng đầu script là `cd "$(dirname "$0")/.."`, nên bản sao `cd` sang thư mục khác, không
+thấy `checkpoints/` và **bắt đầu huấn luyện lại `vit5-base_fold0`** — 2,5 giờ GPU lẽ ra mất
+trắng. Chỉ thoát vì đường dẫn `python` cũng sai nên nó chết ngay lập tức. **Một lần sửa vội
+suýt đắt hơn lỗi gốc mười lần.**
+
+**Dấu hiệu nhận biết lần sau** — (a) **Không bao giờ sửa file script trong lúc nó đang chạy.**
+Muốn sửa thì đợi, hoặc `cp` sang tên khác **rồi sửa bản sao** — không sửa bản đang chạy.
+(b) `bash -n` xanh **không** nói gì về tiến trình đang chạy. (c) Script dùng `$0` để định vị
+thư mục thì **không chạy được ở nơi khác**; kiểm điều đó trước khi chép đi chỗ khác, nhất là
+khi cơ chế "bỏ qua việc đã làm" dựa vào đường dẫn tương đối.
