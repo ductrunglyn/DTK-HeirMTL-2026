@@ -58,6 +58,12 @@ class MultiTaskDataset(Dataset):
         texts_tokens: List[List[str]] = []
         summaries_tokens: List[List[str]] = []
         keywords_tokenized: List[List[List[str]]] = []
+        # LOI-012: cum tu khoa GOC — dung de do vi tri trong bai.
+        # Truoc day code truyen keywords_tokenized (da BPE hoa) vao ham tao nhan,
+        # roi " ".join(...) va tim chuoi con trong bai goc. ByteLevel BPE ma hoa
+        # theo byte nen tieng Viet co dau thanh 'Ã´n Ġthi Ġtá»ĳt' — khong bao gio
+        # tim thay. Do duoc: chi 9,4% cum khop, thay vi 64,9% khi dung cum goc.
+        keywords_raw: List[List[str]] = []
         # maps per sample for evaluation
         self.raw_texts: List[str] = []
         self.token_to_word_maps: List[List[int]] = []
@@ -125,6 +131,7 @@ class MultiTaskDataset(Dataset):
                 if kw_tokens:
                     kw_list.append(kw_tokens)
             keywords_tokenized.append(kw_list)
+            keywords_raw.append(list(kw_items))
         # vocab map token->id
         try:
             vocab_map = tokenizer.get_vocab()
@@ -175,7 +182,7 @@ class MultiTaskDataset(Dataset):
                 t_tokens = t_tokens[:max_len_in]
             attn = [1] * len(ids)
             # Use char-span based matching to create subword-level BIOES labels
-            kw_list = keywords_tokenized[i]
+            kw_list = keywords_raw[i]          # LOI-012: cum GOC, khong phai ban da BPE hoa
             token_offsets = self.token_offsets_list[i]
             raw_txt = self.raw_texts[i]
             labels_tok, kw_spans = self._keywords_to_bioes_subword(t_tokens, token_offsets, raw_txt, kw_list, LABELS, allow_overlapping=self.allow_overlapping)

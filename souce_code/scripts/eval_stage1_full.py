@@ -11,7 +11,7 @@ cong cu nay cho phep so teacher-vs-teacher, khong dung nguong seed cua student).
 
     python scripts/eval_stage1_full.py
 """
-import json, pickle, sys
+import argparse, json, pickle, sys
 from pathlib import Path
 
 import torch
@@ -43,9 +43,17 @@ def sinh(model, tok, src, task, dev, bs, max_in, max_out, beams):
 
 def main():
     from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--split", choices=["val", "test"], default="val",
+                    help="test = CHAM TAP TEST, phai ghi vao C2 (A1 §8)")
+    args = ap.parse_args()
+    CSV = F.VAL_CSV if args.split == "val" else F.TEST_CSV
+    HOA = args.split.upper()
     dev = "cuda" if torch.cuda.is_available() else "cpu"
-    ds = {t: MultiDS(F.VAL_CSV, chi_task=t) for t in ("sum", "key")}
-    print(f"[data] val sum {len(ds['sum'].goc['sum'])} | key {len(ds['key'].goc['key'])}")
+    ds = {t: MultiDS(CSV, chi_task=t) for t in ("sum", "key")}
+    print(f"[data] {HOA} sum {len(ds['sum'].goc['sum'])} | key {len(ds['key'].goc['key'])}")
+    if args.split == "test":
+        print("[!] DANG CHAM TAP TEST — ghi vao C2 theo A1 §8.")
 
     ket_qua, du_doan = {}, {}
     for ten, task in CK:
@@ -79,14 +87,14 @@ def main():
 
         dd = chinh - moc
         trang = "HOA" if abs(dd) < nh else ("✓ VUOT" if dd > 0 else "✗ kem")
-        print(f"  BEAM/TOAN VAL {chinh:.4f} | student v2 {moc:.4f} | {dd:+.4f} {trang}"
+        print(f"  BEAM/TOAN {HOA} {chinh:.4f} | student v2 {moc:.4f} | {dd:+.4f} {trang}"
               f"  (greedy-2000 cho {ck['best']:.4f}, lech {chinh-ck['best']:+.4f})", flush=True)
         ket_qua[f"{ten}_{task}"] = {"chinh": chinh, "kq": kq, "epoch": ck["epoch"],
                                     "greedy_2000": ck["best"]}
         del m; torch.cuda.empty_cache()
 
     print("\n" + "=" * 72)
-    print("TN-04 — STAGE 1 KICH BAN A (beam 4, toan bo val)")
+    print(f"TN-04 — STAGE 1 (beam 4, toan bo {HOA})")
     print(f"  {'':<18}{'tom tat':>10}{'vs v2':>10}   {'tu khoa':>10}{'vs v2':>10}")
     for ten in ("vit5-base", "bartpho-syllable"):
         s = ket_qua[f"{ten}_sum"]["chinh"]; k = ket_qua[f"{ten}_key"]["chinh"]
@@ -101,11 +109,11 @@ def main():
           f"{'✓ QUA' if mk > HS_KEYF1+NHIEU_KEYF1 else '✗ TRUOT'}")
     print("=" * 72)
 
-    o = Path(F.RESULT_DIR) / "TN-04_stage1_beam_toanval.json"
+    o = Path(F.RESULT_DIR) / f"TN-04_stage1_beam_toan{args.split}.json"
     o.write_text(json.dumps(ket_qua, ensure_ascii=False, indent=2, default=float),
                  encoding="utf-8")
     # Du doan tung bai -> paired bootstrap teacher-vs-teacher (QD-017)
-    pk = Path(F.RESULT_DIR) / "TN-04_du_doan_tung_bai.pkl"
+    pk = Path(F.RESULT_DIR) / f"TN-04_du_doan_tung_bai_{args.split}.pkl"
     with pk.open("wb") as f:
         pickle.dump({"du_doan": {f"{a}_{b}": v for (a, b), v in du_doan.items()},
                      "gold_sum": [c[1] for c in ds["sum"].goc["sum"]],

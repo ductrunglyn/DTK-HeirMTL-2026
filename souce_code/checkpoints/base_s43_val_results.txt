@@ -1,4 +1,5 @@
-=== FINAL TEST RESULTS (MMoE | Copy: ON) ===
+=== KET QUA VAL (MMoE | Copy: ON) ===
+# tap danh gia: /home/hoangtrung/hdtrungoi/TransMTL_OntoKG/data_split/val.csv
 Avg Summary Loss: 3.8528
 Avg Key Loss:     0.0119
 ROUGE-1: 0.5009

@@ -519,3 +519,68 @@ cuối cùng.
 **Dấu hiệu nhận biết lần sau** — Mọi hằng số mốc phải ghi **cả ba**: giá trị, nguồn, **và tập
 dữ liệu**. Thiếu tên tập thì phép so có thể vắt tập mà không có gì báo. Và số công bố của một
 mô hình gần như luôn là trên `test` — không dùng trực tiếp để chấm điểm trên `val`.
+
+---
+
+## `LOI-012` — Cụm từ khoá bị BPE-hoá rồi đem dò chuỗi con trong bài gốc
+
+**Ngày:** 2026-08-24 · **Phát hiện bởi:** người viết, khi người dùng yêu cầu truy nguồn từng
+con số · **Mức độ:** nghiêm trọng nhất trong dự án — ảnh hưởng cả **huấn luyện** lẫn **đánh giá**
+
+**Chuyện gì xảy ra** — `data.py:127` lưu cụm từ khoá **đã BPE-hoá**, kèm chú thích:
+
+```python
+# keywords tokenized to subword tokens (for convenience - not used for matching)
+```
+
+Nhưng `data.py:178` truyền **đúng danh sách đó** vào `_keywords_to_bioes_subword`, và hàm này:
+
+```python
+if isinstance(kw, list):
+    raw_kws.append(" ".join(kw))        # ghep TOKEN bang dau cach
+...
+idx = text_proc.find(kw_proc)           # roi do CHUOI CON trong bai goc
+```
+
+Tokenizer là **ByteLevel BPE** — mã hoá theo byte, nên tiếng Việt có dấu biến dạng:
+
+| cụm vàng | chuỗi thực sự đem đi dò | thấy trong bài? |
+|---|---|---|
+| `ôn thi tốt nghiệp` | `Ã´n Ġthi Ġtá»ĳt Ġnghiá»ĩp` | ✗ |
+| `đạt điểm cao` | `Äĳáº¡t ĠÄĳiá»ĥm Ġcao` | ✗ |
+
+Chuỗi đó **không bao giờ** có trong bài. Chỉ cụm thuần ASCII (số, `ilo`, `trump`) mới lọt.
+
+**Đo trên toàn tập `test`, 27 274 cụm:**
+
+| cách dò | khớp | tỷ lệ |
+|---|---|---|
+| dùng **cụm gốc** (đúng phải thế) | 17 713 | **64,9%** |
+| dùng **chuỗi ghép** (code đang làm) | 2 576 | **9,4%** |
+
+Khớp với `2 463` nhãn thực sự sống sót (`9,1%`); chênh nhỏ do cắt 512 sub-word và cụm chồng nhau.
+
+**Hệ quả — hai tầng:**
+
+1. **Đánh giá.** `tester.py:317` chấm trên chính danh sách đã mất mát. `Keyphrase F1 = 0,4297`
+   là chấm trên **2 463** cụm; chấm trên **27 174** cụm thật thì còn **`0,0572`**. Mọi phép so
+   giáo viên–học sinh ở nhánh từ khoá đều dựa trên con số này → **đảo dấu kết luận**.
+2. **Huấn luyện.** Học sinh **học** từ chính bộ nhãn BIOES đó, nên nó chỉ từng được dạy
+   `~9%` số nhãn vàng. Đây nhiều khả năng là giới hạn lớn nhất của nhánh từ khoá — và nó nằm
+   ở khâu **chuẩn bị dữ liệu**, không nằm ở kiến trúc, không nằm ở chưng cất.
+
+**Đã sửa** — thêm `keywords_raw` (cụm gốc từ `parse_keywords_field`), `data.py:185` dùng nó
+thay cho bản đã BPE-hoá. Kiểm trên 400 bài `test`: giải mã ngược được **58,9%** nhãn vàng,
+so với `9,1%` trước khi sửa — đúng bằng trần lý thuyết `57,6%` của tỷ lệ cụm CÓ SẴN.
+
+**Vì sao lỗi này vô hình suốt thời gian dài:**
+- **Chú thích ghi đúng ý định** (*"not used for matching"*) nên ai đọc code cũng tin và không
+  kiểm chỗ dùng. Chú thích mô tả **ý định**, không mô tả **thực tế**.
+- Chỉ số vẫn ra số **trông hợp lý** (`0,43`) vì mẫu số cũng teo lại theo. Precision còn **cao
+  hơn** bình thường (`0,61`) — mô hình chỉ dám phát ra cụm dễ.
+- Không có phép kiểm nào đối chiếu **số nhãn vàng đem chấm** với **số nhãn vàng trong CSV**.
+
+**Dấu hiệu nhận biết lần sau** — (a) Mọi pipeline biến đổi nhãn qua nhiều bước phải có **phép
+kiểm bảo toàn**: đếm nhãn vào so với nhãn ra, báo động nếu hụt quá ngưỡng. Ở đây một dòng
+`assert` so `2 463` với `27 174` đã bắt được ngay từ đầu. (b) Không tin chú thích nói một
+thành phần "không được dùng" — **grep chỗ dùng**. (c) Chỉ số đẹp không chứng minh mẫu số đúng.
