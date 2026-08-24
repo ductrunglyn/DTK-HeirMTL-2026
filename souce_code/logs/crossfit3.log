@@ -1,0 +1,99 @@
+########## BUOC 1: bon mo hinh fold ##########
+[bo qua] vit5-base_fold0 da co (ckpt doc duoc)
+[bo qua] vit5-base_fold1 da co (ckpt doc duoc)
+[bo qua] bartpho-syllable_fold0 da co (ckpt doc duoc)
+[bo qua] bartpho-syllable_fold1 da co (ckpt doc duoc)
+########## BUOC 2: sinh nhan gia NGOAI MAU ##########
+===== fold 0  11:27 =====
+[dia] con 47 GB trong
+2026-08-24 11:28:04.771820: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-24 11:28:04.790277: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-24 11:28:04.790311: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-24 11:28:04.791115: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-24 11:28:04.801592: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-24 11:28:05.365124: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[nap] checkpoints/teacher_mt_vit5-base_fold0_key.pt | VietAI/vit5-base | epoch 8 | best 0.3408
+[nap] checkpoints/teacher_mt_bartpho-syllable_fold0_key.pt | vinai/bartpho-syllable | epoch 8 | best 0.3342
+[fold] CHI fold 0/2 -> 9637 bai (hai checkpoint phai la mo hinh NGOAI fold nay — HC-012)
+[data] 9637 bai tren TRAIN
+[3.1] sinh tu ca hai giao vien...
+[3.2] 4331 ung vien sau khi loc (bo: {'the chuyen muc': 2518, 'khong co trong tu dien va khong du tu': 110})
+[3.2] cham cheo tung cum...
+  nguong phan vi 50.0: A -2.4847 | B -2.0433
+  giu 1713 / 4331 (39.6%)
+  tuong quan diem hai giao vien: 0.7788
+
+[3.3] them 1713 nhan gia vao 1595 bai -> data_pseudo/train_pseudo_fold0.csv
+  trung binh 1.07 nhan gia moi bai co them
+  20 cum nhan gia hay gap nhat:
+       22x  học công nghệ thông tin
+       20x  hà nội
+       20x  donald trump
+       14x  nhật bản
+       12x  học lập trình trực tuyến
+       11x  novak djokovic
+       11x  du học mỹ
+       11x  lái xe an toàn
+       11x  ielts
+       11x  từ vựng tiếng anh
+       10x  đường sắt tốc độ cao bắc nam
+       10x  tây ban nha
+       10x  thủ tướng phạm minh chính
+        9x  mặt trời hy vọng
+        8x  hàn quốc
+        7x  paris saint-germain
+        7x  bệnh nhi ung thư
+        7x  đà nẵng
+        7x  tuyển sinh đại học 2025
+        6x  metro bến thành - suối tiên
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/TN-05_nhan_gia_dong_thuan.json
+===== fold 1  11:58 =====
+[dia] con 47 GB trong
+2026-08-24 11:58:51.478029: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-24 11:58:51.496676: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-24 11:58:51.496709: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-24 11:58:51.497507: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-24 11:58:51.500966: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-24 11:58:51.890470: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[nap] checkpoints/teacher_mt_vit5-base_fold1_key.pt | VietAI/vit5-base | epoch 6 | best 0.3428
+[nap] checkpoints/teacher_mt_bartpho-syllable_fold1_key.pt | vinai/bartpho-syllable | epoch 8 | best 0.3437
+[fold] CHI fold 1/2 -> 9876 bai (hai checkpoint phai la mo hinh NGOAI fold nay — HC-012)
+[data] 9876 bai tren TRAIN
+[3.1] sinh tu ca hai giao vien...
+[3.2] 4239 ung vien sau khi loc (bo: {'the chuyen muc': 2407, 'khong co trong tu dien va khong du tu': 86})
+[3.2] cham cheo tung cum...
+  nguong phan vi 50.0: A -2.2602 | B -2.1113
+  giu 1695 / 4239 (40.0%)
+  tuong quan diem hai giao vien: 0.7992
+
+[3.3] them 1695 nhan gia vao 1597 bai -> data_pseudo/train_pseudo_fold1.csv
+  trung binh 1.06 nhan gia moi bai co them
+  20 cum nhan gia hay gap nhat:
+       61x  donald trump
+       15x  olympic paris 2024
+       15x  hà nội
+       12x  nhật bản
+       12x  ẩm thực việt nam
+       11x  novak djokovic
+       10x  du học mỹ
+       10x  du lịch việt nam
+       10x  việt nam
+       10x  học công nghệ thông tin
+       10x  thủ tướng phạm minh chính
+        8x  đội tuyển bóng đá việt nam
+        8x  từ vựng tiếng anh
+        8x  hàn quốc
+        8x  luật bảo hiểm xã hội sửa đổi
+        7x  tăng trưởng kinh tế
+        7x  tài chính cá nhân
+        7x  du học australia
+        6x  ấn độ
+        6x  tàu vũ trụ
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/TN-05_nhan_gia_dong_thuan.json
+########## GOP hai fold ##########
+gop 2 fold -> 19513 bai -> data_pseudo/train_pseudo.csv
+########## XONG BUOC 1-2 12:29 ##########
+DUNG O DAY. Buoc 3 (huan luyen teacher cuoi, ~11,6 gio) can nguoi dung xem
+so luong va chat luong nhan gia truoc khi quyet.

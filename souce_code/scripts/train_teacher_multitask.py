@@ -45,7 +45,17 @@ TIEN_TO = {"sum": "tom tat: ", "key": "tu khoa: "}
 
 # Moc: TransMTL_v2 CONG BO cua nguoi dung (khong phai so tai lap cua Claude).
 # Ban tai lap TN-02 3 seed cho 0,4378 — lech +0,0047, trong dai nhieu 0,0085.
-HS_ROUGEL, HS_KEYF1 = 0.3108, 0.4331
+# LOI-011: truoc day dung 0,3108/0,4331 — do la so CONG BO cua TransMTL_v2 tren
+# tap TEST — de cham diem giao vien tren tap VAL. So sanh cheo tap.
+# Chon mo hinh o Stage 1 danh gia tren VAL, nen moc phai la hoc sinh tren VAL.
+# Hoc sinh, 3 seed (42/43/44), cung val.csv 6504 bai, cung ham do:
+#   VAL   R-L  0,3124 / 0,3032 / 0,3022  -> TB 0,3059 (std 0,0057)
+#   VAL   Key  0,4403 / 0,4357 / 0,4432  -> TB 0,4397 (std 0,0038)
+#   TEST  R-L  0,3124 / 0,3016 / 0,3028  -> TB 0,3056 (std 0,0059)  <- QD-012
+#   TEST  Key  0,4297 / 0,4370 / 0,4467  -> TB 0,4378 (std 0,0085)  <- QD-012
+HS_ROUGEL, HS_KEYF1 = 0.3059, 0.4397          # hoc sinh tren VAL (TB 3 seed)
+HS_VAL_MAX = (0.3124, 0.4432)                 # seed tot nhat, de khong bi cho la chon so de
+HS_TEST_CONGBO = (0.3108, 0.4331)             # TransMTL_v2 cong bo — CHI dung cho bao cao TEST cuoi
 NHIEU_ROUGEL, NHIEU_KEYF1 = 0.0059, 0.0085     # QD-012, doc kem QD-017
 DON_NHIEM = {"sum": 0.3839, "key": 0.3662}      # TN-03 / TN-03c
 

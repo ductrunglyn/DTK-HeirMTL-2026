@@ -1,65 +1,223 @@
 {
-  "n_ung_vien": 21,
-  "n_giu": 11,
-  "n_them": 11,
-  "n_bai": 10,
-  "tuong_quan": 1.0,
+  "n_ung_vien": 1588,
+  "n_giu": 629,
+  "n_them": 629,
+  "n_bai": 608,
+  "tuong_quan": 0.7946462651673919,
   "hay_gap": [
     [
-      "phát minh vĩ đại",
-      1
-    ],
-    [
-      "bình dương",
-      1
-    ],
-    [
-      "mừng cưới",
-      1
-    ],
-    [
-      "người mẫu",
-      1
-    ],
-    [
-      "vì nghĩa vì tình",
-      1
-    ],
-    [
-      "yermolenko",
-      1
-    ],
-    [
-      "giày mới mua",
-      1
-    ],
-    [
-      "học tiếng anh",
-      1
-    ],
-    [
-      "giáo dục đại học",
-      1
-    ],
-    [
-      "đại học thành đô",
-      1
+      "donald trump",
+      26
     ],
     [
       "học công nghệ thông tin",
-      1
+      21
+    ],
+    [
+      "đầu tư chứng khoán",
+      6
+    ],
+    [
+      "chuyên gia tư vấn",
+      6
+    ],
+    [
+      "tây ban nha",
+      6
+    ],
+    [
+      "mặt trời hy vọng",
+      6
+    ],
+    [
+      "học lập trình trực tuyến",
+      5
+    ],
+    [
+      "học bổng du học mỹ",
+      5
+    ],
+    [
+      "novak djokovic",
+      5
+    ],
+    [
+      "elon musk",
+      4
+    ],
+    [
+      "hàn quốc",
+      4
+    ],
+    [
+      "manchester united",
+      4
+    ],
+    [
+      "từ vựng tiếng anh",
+      4
+    ],
+    [
+      "thủ tướng phạm minh chính",
+      4
+    ],
+    [
+      "nhật bản",
+      4
+    ],
+    [
+      "du lịch tp hcm",
+      4
+    ],
+    [
+      "ẩm thực việt nam",
+      4
+    ],
+    [
+      "quỹ hy vọng",
+      3
+    ],
+    [
+      "việt nam",
+      3
+    ],
+    [
+      "kinh tế mỹ",
+      3
+    ],
+    [
+      "lái xe an toàn",
+      3
+    ],
+    [
+      "metro bến thành - suối tiên",
+      3
+    ],
+    [
+      "paris saint-germain",
+      3
+    ],
+    [
+      "tổng bí thư tô lâm",
+      3
+    ],
+    [
+      "hà nội",
+      3
+    ],
+    [
+      "du khách",
+      3
+    ],
+    [
+      "học bổng du học",
+      3
+    ],
+    [
+      "đại học quốc gia hà nội",
+      3
+    ],
+    [
+      "du lịch việt nam",
+      3
+    ],
+    [
+      "chương trình giáo dục phổ thông mới",
+      2
+    ],
+    [
+      "du lịch mỹ",
+      2
+    ],
+    [
+      "tuyển sinh đại học 2025",
+      2
+    ],
+    [
+      "học ielts",
+      2
+    ],
+    [
+      "chủ tịch nước lương cường",
+      2
+    ],
+    [
+      "ielts",
+      2
+    ],
+    [
+      "thi lý thuyết lái xe",
+      2
+    ],
+    [
+      "học bổng chính phủ",
+      2
+    ],
+    [
+      "đội tuyển bóng đá indonesia",
+      2
+    ],
+    [
+      "bệnh nhi ung thư",
+      2
+    ],
+    [
+      "luật bảo hiểm xã hội sửa đổi",
+      2
+    ],
+    [
+      "đường sắt tốc độ cao bắc nam",
+      2
+    ],
+    [
+      "du lịch châu âu",
+      2
+    ],
+    [
+      "khoa học công nghệ",
+      2
+    ],
+    [
+      "du khách việt",
+      2
+    ],
+    [
+      "bộ khoa học và công nghệ",
+      2
+    ],
+    [
+      "carlos alcaraz",
+      2
+    ],
+    [
+      "tết ất tỵ",
+      2
+    ],
+    [
+      "valentine",
+      2
+    ],
+    [
+      "du học mỹ",
+      2
+    ],
+    [
+      "đồng bằng sông cửu long",
+      2
     ]
   ],
   "args": {
-    "ckpt_a": "checkpoints/teacher_mt_vit5-base_key.pt",
-    "ckpt_b": "checkpoints/teacher_mt_vit5-base_key.pt",
+    "ckpt_a": "checkpoints/teacher_mt_vit5-base_fold0_key.pt",
+    "ckpt_b": "checkpoints/teacher_mt_bartpho-syllable_fold0_key.pt",
     "split": "train",
-    "max_in": 256,
-    "max_out": 32,
-    "beams": 2,
-    "bs": 4,
-    "limit": 20,
+    "max_in": 1024,
+    "max_out": 64,
+    "beams": 4,
+    "bs": 16,
+    "limit": 0,
     "percentile": 50.0,
-    "out": "/tmp/claude-1001/-home-hoangtrung-hdtrungoi/33f95ee8-ae72-4a65-bd6b-e9b279226155/scratchpad/smoke_pseudo.csv"
+    "fold": 1,
+    "n_folds": 2,
+    "out": "doi_chung/TRONG_MAU_fold1_bang_mohinh_fold0.csv"
   }
 }

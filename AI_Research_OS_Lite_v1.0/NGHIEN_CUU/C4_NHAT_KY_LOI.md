@@ -472,3 +472,50 @@ Muốn sửa thì đợi, hoặc `cp` sang tên khác **rồi sửa bản sao** 
 (b) `bash -n` xanh **không** nói gì về tiến trình đang chạy. (c) Script dùng `$0` để định vị
 thư mục thì **không chạy được ở nơi khác**; kiểm điều đó trước khi chép đi chỗ khác, nhất là
 khi cơ chế "bỏ qua việc đã làm" dựa vào đường dẫn tương đối.
+
+---
+
+## `LOI-011` — So giáo viên trên VAL với học sinh trên TEST
+
+**Ngày:** 2026-08-24 · **Phát hiện bởi:** **người dùng** — *"là bạn đang đánh giá trên tập
+test à, bạn phải đánh giá trên việc chia dữ liệu thành 2 phần... chứ"*
+
+**Chuyện gì xảy ra** — Cổng `QD-019` được chấm bằng hai số ở **hai tập khác nhau**:
+
+| | số dùng | tập thật |
+|---|---|---|
+| giáo viên | BARTpho `0,3956` · ViT5 `0,3841` | **VAL** (`BEAM/TOAN VAL`, 6 504 bài) |
+| học sinh | `0,3108` · `0,4331` | **TEST** (số công bố của TransMTL_v2) |
+
+Số của giáo viên **không** lấy từ `test` — điều đó đúng. Nhưng mốc học sinh đem so lại là số
+công bố, và số công bố là trên `test`. Phép so **vắt qua hai tập**.
+
+**Sửa lại — cùng tập `val`, cùng file (`val.csv`, 6 504 bài, cùng `md5`), cùng hàm đo:**
+
+| nhiệm vụ | giáo viên (val) | học sinh val 3 seed | TB | chênh cũ | **chênh đúng** |
+|---|---|---|---|---|---|
+| Tóm tắt R-L | 0,3956 | 0,3124 / 0,3032 / 0,3022 | 0,3059 | +0,0848 | **+0,0897** ✓ |
+| Từ khoá F1 | 0,3841 | 0,4403 / 0,4357 / 0,4432 | 0,4397 | −0,0490 | **−0,0556** ✗ |
+
+Kết luận **không đổi chiều** (tóm tắt vượt, từ khoá thiếu) nhưng **khoảng cách từ khoá rộng
+thêm `0,0066`** ≈ 0,8× ngưỡng nhiễu. Con số tôi báo là **lạc quan hơn thực tế**, vì số công
+bố `0,4331` thấp hơn cả trung bình val (`0,4397`) lẫn trung bình test (`0,4378`) của bản tôi
+chạy lại — dùng nó làm mốc khiến giáo viên trông gần hơn.
+
+**Phép đo KHÔNG sai** — đã kiểm: `evaluate_keyphrase_lists` (học sinh) và phần micro của
+`evaluate_keyphrase_full` (giáo viên) tính **giống nhau** (tập cụm đã `normalize_phrase`,
+micro-sum khớp/dự đoán/thật, rồi P-R-F1). Khác duy nhất: bản của giáo viên bỏ chuỗi rỗng,
+bản của học sinh không — sai lệch này **bất lợi cho học sinh**, không có lợi.
+
+**Vì sao lọt** — `train_teacher_multitask.py` ghi cứng `HS_ROUGEL, HS_KEYF1 = 0.3108, 0.4331`
+kèm chú thích *"TransMTL_v2 PUBLISHED"*. Chú thích ghi đúng **nguồn** nhưng không ghi **tập**,
+nên mỗi epoch nó in ra một phép so vắt tập mà trông hoàn toàn hợp lệ, 12 epoch × 4 mô hình.
+Một hằng số ghi cứng đúng nguồn vẫn có thể sai chỗ dùng.
+
+**Đã sửa** — hằng số nay là học sinh **trên val** (TB 3 seed), kèm `HS_VAL_MAX` (seed tốt nhất,
+để không bị cho là chọn số dễ) và `HS_TEST_CONGBO` tách riêng, **chỉ** dùng cho báo cáo `test`
+cuối cùng.
+
+**Dấu hiệu nhận biết lần sau** — Mọi hằng số mốc phải ghi **cả ba**: giá trị, nguồn, **và tập
+dữ liệu**. Thiếu tên tập thì phép so có thể vắt tập mà không có gì báo. Và số công bố của một
+mô hình gần như luôn là trên `test` — không dùng trực tiếp để chấm điểm trên `val`.

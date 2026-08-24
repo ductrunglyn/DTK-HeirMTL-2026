@@ -1,0 +1,42 @@
+2026-08-24 12:30:30.407955: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-08-24 12:30:30.427011: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-08-24 12:30:30.427051: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-08-24 12:30:30.427846: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-08-24 12:30:30.431310: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-08-24 12:30:30.827434: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+[nap] checkpoints/teacher_mt_vit5-base_fold0_key.pt | VietAI/vit5-base | epoch 8 | best 0.3408
+[nap] checkpoints/teacher_mt_bartpho-syllable_fold0_key.pt | vinai/bartpho-syllable | epoch 8 | best 0.3342
+[fold] CHI fold 1/2 -> 9876 bai (hai checkpoint phai la mo hinh NGOAI fold nay — HC-012)
+[data] 9876 bai tren TRAIN
+[3.1] sinh tu ca hai giao vien...
+[3.2] 1588 ung vien sau khi loc (bo: {'the chuyen muc': 2317, 'khong co trong tu dien va khong du tu': 37})
+[3.2] cham cheo tung cum...
+  nguong phan vi 50.0: A -2.5721 | B -2.1294
+  giu 629 / 1588 (39.6%)
+  tuong quan diem hai giao vien: 0.7946
+
+[3.3] them 629 nhan gia vao 608 bai -> doi_chung/TRONG_MAU_fold1_bang_mohinh_fold0.csv
+  trung binh 1.03 nhan gia moi bai co them
+  20 cum nhan gia hay gap nhat:
+       26x  donald trump
+       21x  học công nghệ thông tin
+        6x  đầu tư chứng khoán
+        6x  chuyên gia tư vấn
+        6x  tây ban nha
+        6x  mặt trời hy vọng
+        5x  học lập trình trực tuyến
+        5x  học bổng du học mỹ
+        5x  novak djokovic
+        4x  elon musk
+        4x  hàn quốc
+        4x  manchester united
+        4x  từ vựng tiếng anh
+        4x  thủ tướng phạm minh chính
+        4x  nhật bản
+        4x  du lịch tp hcm
+        4x  ẩm thực việt nam
+        3x  quỹ hy vọng
+        3x  việt nam
+        3x  kinh tế mỹ
+  -> /home/hoangtrung/hdtrungoi/TransMTL_FKD/souce_code/results/TN-05_nhan_gia_dong_thuan.json
