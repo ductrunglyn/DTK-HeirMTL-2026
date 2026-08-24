@@ -58,6 +58,10 @@ def build_argparser() -> argparse.ArgumentParser:
                    help="do tren tap nao (QD-014: chon cau hinh tren val)")
     p.add_argument("--beam-size", type=int, default=3)
     p.add_argument("--len-penalty", type=float, default=0.6)
+    p.add_argument("--key-head", choices=["gen", "bioes"], default="gen",
+                   help="QD-020. gen = nhanh tu khoa SINH CHUOI (mac dinh, 38,5M). "
+                        "bioes = gan the BIOES + CRF (35,8M) — chi de chay moc doi "
+                        "chung v3-BIOES, tach rieng cong cua phep sua LOI-012.")
     p.add_argument("--train-csv", default=None,
                    help="Nguon nhan giam sat. Mac dinh F.TRAIN_CSV (nhan vang goc). "
                         "Tro toi data_pseudo/train_pseudo.csv de them 3408 nhan gia. "
@@ -120,12 +124,12 @@ def main() -> int:
             ignore_index=cfg.IGNORE_INDEX, num_workers=cfg.NUM_WORKERS,
             batch_size=args.batch_size, use_mmoe=cfg.USE_MMOE,
             device=args.device, size_vocab=cfg.SIZE_VOCAB,
-            fkd_trainer=make_fkd(args),
+            fkd_trainer=make_fkd(args), key_head=args.key_head,
             train_csv=(args.train_csv or F.TRAIN_CSV),
             val_csv=F.VAL_CSV, tokenizer_csv=F.TOKEN_CSV,
         )
         print(f"\n[XONG] best val_score = {best:.4f} | checkpoint: {ckpt}")
-        print(f"[nguon nhan] {args.train_csv or F.TRAIN_CSV}")
+        print(f"[nguon nhan] {args.train_csv or F.TRAIN_CSV} | nhanh tu khoa: {args.key_head}")
         return 0
 
     # --- test ---

@@ -99,10 +99,36 @@ def _compute_summary_loss(out, tgt_sum, pad_idx, ignore_index, label_smoothing, 
         gold    = tgt_sum[:, 1: 1 + pred_lg.size(1)].to(pred_lg.device)
         return compute_summary_loss_from_logits(pred_lg, gold, pad_idx, ignore_index, label_smoothing)
     return torch.tensor(0.0, device=device)
+def _compute_key_loss_gen(out, tar_key, pad_idx, ignore_index, label_smoothing, device):
+    """QD-020: nhanh tu khoa sinh chuoi -> CUNG dang mat mat voi nhanh tom tat.
+
+    Dung lai chinh hai ham cua nhanh tom tat: dich la day token, co copy thi
+    dung log-prob da tron copy, khong thi dung logit tho. Khong viet ham moi de
+    hai nhanh khong the lech nhau ve quy uoc dich-mot-buoc.
+    """
+    log_probs = out.get("key_log_probs")
+    logits    = out.get("key_logits")
+    if log_probs is not None:
+        pred_lp = (log_probs[:, :-1, :] if log_probs.size(1) >= 2 else log_probs).contiguous()
+        gold    = tar_key[:, 1: 1 + pred_lp.size(1)].to(pred_lp.device)
+        return compute_summary_loss_from_logprobs(pred_lp, gold, pad_idx, ignore_index)
+    if logits is not None:
+        pred_lg = (logits[:, :-1, :] if logits.size(1) >= 2 else logits).contiguous()
+        gold    = tar_key[:, 1: 1 + pred_lg.size(1)].to(pred_lg.device)
+        return compute_summary_loss_from_logits(pred_lg, gold, pad_idx, ignore_index, label_smoothing)
+    return torch.tensor(0.0, device=device)
+
+
 # ============================================================
-#  Unpack batch (hỗ trợ 8-tuple có article_ids)
+#  Unpack batch (hỗ trợ 8/9-tuple)
 # ============================================================
 def _unpack_batch(batch):
+    # 9-tuple (QD-020): them tar_key — day token dich cua nhanh tu khoa sinh chuoi.
+    if len(batch) == 9:
+        (src, tgt_sum, attn, labels, tar_key,
+         raw_texts, token_maps, word_texts, article_ids) = batch
+        return (src, tgt_sum, attn, labels, tar_key,
+                raw_texts, token_maps, word_texts, article_ids)
     if len(batch) == 8:
         src, tgt_sum, attn, labels, raw_texts, token_maps, word_texts, article_ids = batch
     elif len(batch) == 7:
@@ -111,7 +137,8 @@ def _unpack_batch(batch):
     else:
         src, tgt_sum, attn, labels = batch[:4]
         raw_texts = token_maps = word_texts = article_ids = None
-    return src, tgt_sum, attn, labels, raw_texts, token_maps, word_texts, article_ids
+    return (src, tgt_sum, attn, labels, None,
+            raw_texts, token_maps, word_texts, article_ids)
 # ============================================================
 #  train_one_epoch
 # ============================================================
@@ -134,18 +161,35 @@ def train_one_epoch(
     params = [p for p in model.parameters() if p.requires_grad and p is not model.weight_logits]
     eps    = 1e-8
     for batch in train_loader:
-        src, tgt_sum, attn, labels, raw_texts, token_maps, word_texts, article_ids = _unpack_batch(batch)
+        (src, tgt_sum, attn, labels, tar_key,
+         raw_texts, token_maps, word_texts, article_ids) = _unpack_batch(batch)
         src     = src.to(device)
         tgt_sum = tgt_sum.to(device)
         labels  = labels.to(device)
         tgt_sum = ensure_decoder_sos(tgt_sum, model, device)
 
+        # QD-020: o che do "gen", dich cua nhanh tu khoa la day token; o che do
+        # "bioes" van la nhan BIOES. Truyen dung thu cho tung che do.
+        sinh_key = getattr(model, "key_head", "gen") == "gen"
+        if sinh_key:
+            if tar_key is None:
+                raise ValueError(
+                    "key_head='gen' can tar_key tu DataLoader (batch 9 phan tu). "
+                    "DataLoader dang tra ve batch cu — dung lai MultiTaskDataset moi.")
+            tar_key = ensure_decoder_sos(tar_key.to(device), model, device)
+        else:
+            tar_key = labels
+
         _use_fkd = fkd is not None and article_ids is not None
-        out     = model(inp=src, tar=tgt_sum, labels=labels, task="both", training=True,
+        out     = model(inp=src, tar=tgt_sum, tar_key=tar_key, task="both", training=True,
                         return_branch_states=_use_fkd)
         # tự động chọn CE hoặc NLL tuỳ copy mechanism
         L_sum       = _compute_summary_loss(out, tgt_sum, pad_idx, ignore_index, label_smoothing, device)
-        L_key       = compute_key_loss_from_raw(out.get("key_nll", None), device)
+        if sinh_key:
+            L_key = _compute_key_loss_gen(out, tar_key, pad_idx, ignore_index,
+                                          label_smoothing, device)
+        else:
+            L_key = compute_key_loss_from_raw(out.get("key_nll", None), device)
         ent_contrib = compute_entropy_regularizer(out.get("mmoe_gate_probs"), entropy_lambda)
 
         # ---- FKD (QD-008/QD-009/QD-010) --------------------------------
@@ -369,6 +413,8 @@ def train_model(
     num_workers, batch_size, use_mmoe, device, size_vocab,
     # ── FKD params (None/False = chay baseline thuan) ──
     fkd_trainer=None,
+    # ── QD-020: "gen" = nhanh tu khoa sinh chuoi; "bioes" = moc doi chung ──
+    key_head="gen",
     # ── Pre-split (chia dữ liệu MỘT LẦN): nếu truyền train_csv thì dùng
     #    train.csv/val.csv riêng + vocab cố định trên tokenizer_csv, KHÔNG re-split.
     train_csv=None, val_csv=None, tokenizer_csv=None, finetune_key_from=None,
@@ -430,6 +476,7 @@ def train_model(
         max_len_in=len_in, max_len_out=len_out, dropout=dropout,
         emb_matrix=emb_matrix, word2idx=word2idx, idx2word=idx2word,
         num_key_labels=5, freeze_embeddings=freeze_embeddings,
+        key_head=key_head,
         mmoe_num_experts=mmoe_num_experts, mmoe_expert_hidden=mmoe_expert_hidden,
         mmoe_gate_hidden=mmoe_gate_hidden, pad_idx=pad_idx,
         mmoe_dropout=mmoe_dropout, mmoe_use_residual=mmoe_use_residual,

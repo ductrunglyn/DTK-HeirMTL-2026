@@ -7,6 +7,10 @@ import pandas as pd
 import torch
 from torch.utils.data import Dataset, DataLoader
 from torch.nn.utils.rnn import pad_sequence
+
+# Dau phan tach cum trong chuoi dich cua nhanh tu khoa. Khop SEP trong
+# scripts/train_teacher_multitask.py de hoc sinh va giao vien cung dinh dang.
+SEP_KEY = " ; "
 from tokenizers import ByteLevelBPETokenizer
 from conf import IGNORE_INDEX, LABELS, LEN_IN, LEN_OUT, PAD_IDX
 from .preprocessing import *
@@ -16,7 +20,7 @@ logger.setLevel(logging.INFO)
 # Dataset: dùng BPE tokenizer đã train; lưu token->word map & word_texts để chuyển nhãn
 # -------------------------
 class MultiTaskDataset(Dataset):
-    def __init__(self, csv_file: str, tokenizer_dir: str = "vocab_subword", max_len_in: int = LEN_IN, max_len_out: int = LEN_OUT,
+    def __init__(self, csv_file: str, tokenizer_dir: str = "vocab_subword", max_len_in: int = LEN_IN, max_len_out: int = LEN_OUT, max_len_out_key: int = 64,
                  add_special_tokens: bool = True, allow_overlapping: bool = False, vocab_size: int = 30000, min_frequency: int = 2,
                  ensure_tokenizer: bool = True):
         super().__init__()
@@ -172,6 +176,10 @@ class MultiTaskDataset(Dataset):
         self.attention_masks: List[List[int]] = []
         self.labels: List[List[int]] = []
         self.summaries_ids: List[List[int]] = []
+        # QD-020: dich cua nhanh tu khoa la DAY TOKEN cua chuoi "cum1 ; cum2 ; ...",
+        # khong con la nhan BIOES. Nhan BIOES van duoc giu (self.labels) de chay
+        # duoc moc doi chung v3-BIOES tren cung mot pipeline du lieu.
+        self.keywords_ids: List[List[int]] = []
         self.keyword_maps: List[List[str]] = []
         for i, t_tokens in enumerate(texts_tokens):
             ids = [ self.word2idx.get(t, self.unk_idx) for t in t_tokens ]
@@ -202,10 +210,33 @@ class MultiTaskDataset(Dataset):
                 s_ids = [self.unk_idx]
             if len(s_ids) > max_len_out:
                 s_ids = s_ids[:max_len_out]
+            # --- dich SINH CHUOI cho nhanh tu khoa (QD-020) ---
+            # kw_list = keywords_raw[i] — cum GOC cua DUNG bai nay.
+            # KHONG dung kw_items: bien do thuoc vong lap TRUOC, sau vong lap no
+            # giu gia tri cua hang CUOI CUNG -> moi bai deu nhan cung mot dich.
+            kw_txt = SEP_KEY.join(k.strip() for k in kw_list if k and k.strip())
+            k_toks = tokenizer.encode(normalize_text(kw_txt)).tokens if kw_txt else []
+            k_ids = [self.word2idx.get(t, self.unk_idx) for t in k_toks]
+            if add_special_tokens:
+                k_out = []
+                if self.cls_idx is not None:
+                    k_out.append(self.cls_idx)
+                k_out.extend(k_ids)
+                if self.sep_idx is not None:
+                    k_out.append(self.sep_idx)
+                k_ids = k_out
+            if not k_ids:
+                k_ids = [self.unk_idx]
+            if len(k_ids) > max_len_out_key:
+                # Cat o RANH GIOI cum gan nhat de khong de lai cum cut lam nhieu dich.
+                k_ids = k_ids[:max_len_out_key]
+                if self.sep_idx is not None:
+                    k_ids[-1] = self.sep_idx
             self.inputs.append(ids)
             self.attention_masks.append(attn)
             self.labels.append(labels_tok)
             self.summaries_ids.append(s_ids)
+            self.keywords_ids.append(k_ids)
             self.keyword_maps.append(kw_spans)
     def _keywords_to_bioes_subword(self, tokens: List[str], token_offsets: List[Tuple[int, int]], raw_text: str,
                                    keywords: List[List[str]], labels2idx: Dict[str,int], allow_overlapping: bool = False):
@@ -267,6 +298,7 @@ class MultiTaskDataset(Dataset):
             torch.tensor(self.summaries_ids[idx], dtype=torch.long),
             torch.tensor(self.attention_masks[idx], dtype=torch.long),
             torch.tensor(self.labels[idx], dtype=torch.long),
+            torch.tensor(self.keywords_ids[idx], dtype=torch.long),
             self.raw_texts[idx],
             self.token_to_word_maps[idx],
             self.word_texts_list[idx],
@@ -280,11 +312,13 @@ class CollateCPU:
         self.ignore_idx = ignore_idx
     def __call__(self, batch):
         # each item: src, s_ids, attn, labels, raw_text, token_to_word_map, word_texts, article_id
-        src_batch, s_batch, attn_batch, lbl_batch, raw_texts, token_maps, word_texts, article_ids = zip(*batch)
+        (src_batch, s_batch, attn_batch, lbl_batch, k_batch,
+         raw_texts, token_maps, word_texts, article_ids) = zip(*batch)
         src = pad_sequence(src_batch, batch_first=True, padding_value=self.pad_idx)
         s_ids = pad_sequence(s_batch, batch_first=True, padding_value=self.pad_idx)
         attn = pad_sequence(attn_batch, batch_first=True, padding_value=0)
         labels = pad_sequence(lbl_batch, batch_first=True, padding_value=self.ignore_idx)
+        k_ids = pad_sequence(k_batch, batch_first=True, padding_value=self.pad_idx)
         # sanitize out-of-range
         try:
             bad_mask = (src < 0) | (src >= self.vocab_size)
@@ -294,7 +328,8 @@ class CollateCPU:
         except Exception:
             pass
         # token_maps and word_texts are lists of lists; raw_texts/article_ids là list strings
-        return src, s_ids, attn, labels, list(raw_texts), list(token_maps), list(word_texts), list(article_ids)
+        return (src, s_ids, attn, labels, k_ids,
+                list(raw_texts), list(token_maps), list(word_texts), list(article_ids))
 # -------------------------
 # get_loaders: đảm bảo tokenizer được tạo từ CSV trước khi tạo dataset
 # -------------------------

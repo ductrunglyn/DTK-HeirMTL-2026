@@ -6,7 +6,6 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torchcrf import CRF
 
 
 # ----------------- Utilities -----------------
@@ -234,6 +233,8 @@ class TransformerMTL(nn.Module):
         max_len_in=1024, max_len_out=128, dropout=0.1,
         emb_matrix=None, word2idx=None, idx2word=None,
         freeze_embeddings=False, num_key_labels=5,
+        num_layers_key=2, max_len_out_key=64, key_proj_rieng=False,
+        key_head="gen",
         mmoe_num_experts=4, mmoe_expert_hidden=None,
         mmoe_gate_hidden=None, pad_idx=0,
         mmoe_dropout=0.0, mmoe_use_residual=True,
@@ -301,9 +302,23 @@ class TransformerMTL(nn.Module):
         else:
             self.copy_gate = None
 
-        # 5. Keyphrase head (CRF)
-        self.final_key_proj = nn.Linear(d_model, num_key_labels)
-        self.crf_decoder    = CRF(num_key_labels, batch_first=True)
+        # 5. Dau nhanh tu khoa — "gen" (QD-020, mac dinh) hoac "bioes" (v2/v3-BIOES)
+        #    Giu ca hai de chay duoc moc doi chung: v3-BIOES tach rieng cong cua
+        #    phep sua LOI-012, v3-gen tach rieng cong cua viec doi kien truc.
+        self.key_head = key_head
+        if key_head not in ("gen", "bioes"):
+            raise ValueError(f'key_head phai la "gen" hoac "bioes", nhan {key_head!r}')
+        if key_head == "bioes":
+            from torchcrf import CRF
+            self.final_key_proj = nn.Linear(d_model, num_key_labels)
+            self.crf_decoder    = CRF(num_key_labels, batch_first=True)
+            self.decoder_key = self.copy_gate_key = None
+            self.max_len_out_key = max_len_out_key
+            self.key_proj_rieng = False
+            print("Model: nhanh tu khoa = BIOES + CRF (che do doi chung).")
+        else:
+            self._dung_dau_sinh(num_layers_key, d_model, num_heads, dff,
+                                max_len_out_key, dropout, key_proj_rieng)
 
         # Xavier init
         for p in self.parameters():
@@ -312,17 +327,47 @@ class TransformerMTL(nn.Module):
                     continue
                 nn.init.xavier_uniform_(p)
 
+    def _dung_dau_sinh(self, num_layers_key, d_model, num_heads, dff,
+                       max_len_out_key, dropout, key_proj_rieng):
+        # Keyphrase decoder — KHOI RIENG (QD-020)
+        # Nhanh tu khoa chuyen tu gan the BIOES sang SINH CHUOI. Ly do:
+        #   * dau BIOES chi phat ra duoc cum CO SAN nguyen van -> tran 57%;
+        #     sinh chuoi khong co tran do (43% cum vang mat tro nen kha thi).
+        #   * khong con anh xa cum -> span, nen LOI-012 bien mat khoi nhanh nay.
+        #   * khong gian dau ra khop voi giao vien seq2seq -> chung cat so duoc.
+        # Khoi RIENG chu khong dung chung voi decoder tom tat: dau ra tu khoa
+        # ngan hon nhieu (64 vs 160 token) va co cau truc liet ke, khong phai
+        # van xuoi — nong hon la phu hop, va tranh nhieu xuyen nhiem vu.
+        self.decoder_key    = Decoder_Sum(num_layers_key, d_model, num_heads, dff,
+                                          max_len_out_key, dropout)
+        # Lop chieu ra TU VUNG: mac dinh DUNG CHUNG voi nhanh tom tat.
+        # Rieng ra ton them 12,04M tham so (36,0M -> 50,5M, tang 40%) trong khi
+        # ca hai deu chieu vao CUNG mot tu vung 40k. Chuyen biet theo nhiem vu da
+        # nam o hai KHOI DECODER rieng (4 tang/160 token vs 2 tang/64 token) va o
+        # hai nhanh MMoE. Dat key_proj_rieng=True neu muon tach han.
+        self.final_key_proj = (nn.Linear(d_model, self.vocab_size) if key_proj_rieng
+                               else self.final_sum_proj)
+        self.key_proj_rieng  = key_proj_rieng
+        self.max_len_out_key = max_len_out_key
+        if self.use_copy:
+            # Cong copy RIENG cho tung nhiem vu (901 tham so) — ty le copy toi uu
+            # cua tu khoa (57% co san) khac han cua tom tat.
+            self.copy_gate_key = CopyGate(d_model)
+        else:
+            self.copy_gate_key = None
+
     # ------------------------------------------------------------------ #
     #  Helper nội bộ: tính copy-augmented log-probs                      #
     # ------------------------------------------------------------------ #
-    def _apply_copy(self, raw_logits, dec_out, cross_attn, tar_emb_pe, enc_out_sum, src):
+    def _apply_copy(self, raw_logits, dec_out, cross_attn, tar_emb_pe, enc_out_sum, src,
+                    gate=None):
         device = raw_logits.device
         B, T_dec, _ = raw_logits.size()
 
         context = torch.bmm(cross_attn, enc_out_sum)
 
         tar_trunc = tar_emb_pe[:, :T_dec, :]
-        p_gen     = self.copy_gate(dec_out, context, tar_trunc)
+        p_gen     = (gate or self.copy_gate)(dec_out, context, tar_trunc)
 
         vocab_probs = torch.softmax(raw_logits, dim=-1)
 
@@ -337,8 +382,13 @@ class TransformerMTL(nn.Module):
     # ------------------------------------------------------------------ #
     #  Forward                                                            #
     # ------------------------------------------------------------------ #
-    def forward(self, inp, tar=None, labels=None, task="both", training=True,
-                return_branch_states=False):
+    def forward(self, inp, tar=None, tar_key=None, task="both", training=True,
+                return_branch_states=False, labels=None):
+        if labels is not None:
+            raise TypeError(
+                "TransformerMTL.forward khong con nhan `labels` (nhan BIOES). Nhanh tu "
+                "khoa da chuyen sang SINH CHUOI (QD-020) — truyen `tar_key` la day id "
+                "cua chuoi 'cum1 ; cum2 ; ...' thay the.")
         device           = inp.device
         enc_padding_mask = (inp == self.pad_idx).to(device).unsqueeze(1).unsqueeze(2)
 
@@ -387,34 +437,54 @@ class TransformerMTL(nn.Module):
 
                 if self.use_copy and cross_attn is not None:
                     out["summary_log_probs"] = self._apply_copy(
-                        raw_logits, dec_out, cross_attn, tar_emb_pe, enc_out_sum, inp
+                        raw_logits, dec_out, cross_attn, tar_emb_pe, enc_out_sum, inp,
+                        gate=self.copy_gate
                     )
 
-        # 4. Keyword task (CRF)
-        if task in ["key", "both"]:
-            key_emissions          = self.final_key_proj(enc_out_key)
-            out["key_emissions"]   = key_emissions
-            mask_crf               = (inp != self.pad_idx).bool().to(device)
-            mask_crf[:, 0]         = True
-
-            if labels is not None:
-                if labels.size(1) > key_emissions.size(1):
-                    labels = labels[:, :key_emissions.size(1)]
-                labels_safe            = labels.clone()
-                labels_safe[labels_safe < 0] = 0
-                log_likelihood         = self.crf_decoder(
-                    key_emissions, labels_safe, mask=mask_crf, reduction="token_mean"
-                )
-                out["key_nll"] = -log_likelihood
-
+        # 4. Keyword task
+        if task in ["key", "both"] and self.key_head == "bioes":
+            key_emissions        = self.final_key_proj(enc_out_key)
+            out["key_emissions"] = key_emissions
+            mask_crf             = (inp != self.pad_idx).bool().to(device)
+            mask_crf[:, 0]       = True
+            if tar_key is not None:                      # o che do bioes, tar_key LA nhan BIOES
+                lb = tar_key
+                if lb.size(1) > key_emissions.size(1):
+                    lb = lb[:, :key_emissions.size(1)]
+                lb_safe = lb.clone(); lb_safe[lb_safe < 0] = 0
+                out["key_nll"] = -self.crf_decoder(key_emissions, lb_safe,
+                                                   mask=mask_crf, reduction="token_mean")
             if not training:
-                decoded_lists = self.crf_decoder.decode(key_emissions, mask=mask_crf)
-                max_l         = key_emissions.size(1)
-                padded        = np.zeros((len(decoded_lists), max_l), dtype=int)
-                for i, seq in enumerate(decoded_lists):
-                    if len(seq) > 0:
+                dec_lists = self.crf_decoder.decode(key_emissions, mask=mask_crf)
+                padded = np.zeros((len(dec_lists), key_emissions.size(1)), dtype=int)
+                for i, seq in enumerate(dec_lists):
+                    if seq:
                         padded[i, :len(seq)] = seq
                 out["key_decoded"] = torch.tensor(padded, device=device)
+
+        # 4b. Keyword task — SINH CHUOI (QD-020)
+        elif task in ["key", "both"]:
+            if tar_key is None:
+                out["enc_out_key"] = enc_out_key
+            else:
+                _, look_ahead_mask_k, _ = create_masks(inp, tar_key, self.pad_idx, device)
+                tar_emb_k    = self.embedding(tar_key) * math.sqrt(self.d_model)
+                tar_emb_pe_k = self.pos_encoding(tar_emb_k)
+
+                dec_out_k, cross_attn_k = self.decoder_key(
+                    tar_emb_pe_k, enc_out_key,
+                    training=training,
+                    look_ahead_mask=look_ahead_mask_k,
+                    padding_mask=enc_padding_mask,
+                )
+                raw_logits_k = self.final_key_proj(dec_out_k)
+                out["key_logits"] = raw_logits_k
+
+                if self.use_copy and cross_attn_k is not None:
+                    out["key_log_probs"] = self._apply_copy(
+                        raw_logits_k, dec_out_k, cross_attn_k, tar_emb_pe_k,
+                        enc_out_key, inp, gate=self.copy_gate_key
+                    )
 
         return out
 
@@ -422,9 +492,12 @@ class TransformerMTL(nn.Module):
     #  Greedy auto-regressive decode                                      #
     # ------------------------------------------------------------------ #
     @torch.no_grad()
-    def greedy_decode_batch(self, inp, max_len=None):
+    def greedy_decode_batch(self, inp, max_len=None, task="sum"):
+        """task="sum" -> sinh tom tat; task="key" -> sinh chuoi tu khoa (QD-020)."""
+        if task not in ("sum", "key"):
+            raise ValueError(f'task phai la "sum" hoac "key", nhan {task!r}')
         if max_len is None:
-            max_len = self.max_len_out
+            max_len = self.max_len_out if task == "sum" else self.max_len_out_key
         self.eval()
         device = inp.device
         B      = inp.size(0)
@@ -437,9 +510,14 @@ class TransformerMTL(nn.Module):
         if self.use_mmoe:
             mask_tokens = (inp != self.pad_idx)
             mmoe_outs   = self.mmoe(enc_out_shared, mask=mask_tokens, return_gates=False)
-            enc_out_sum = mmoe_outs[0]
+            enc_out_sum = mmoe_outs[0] if task == "sum" else mmoe_outs[1]
         else:
             enc_out_sum = enc_out_shared
+
+        # Chon khoi decoder / lop chieu / cong copy theo nhiem vu
+        decoder    = self.decoder_sum if task == "sum" else self.decoder_key
+        final_proj = self.final_sum_proj if task == "sum" else self.final_key_proj
+        gate       = self.copy_gate if task == "sum" else self.copy_gate_key
 
         cls_token = self.cls_idx if self.cls_idx is not None else 1
         dec_in    = torch.full((B, 1), cls_token, dtype=torch.long, device=device)
@@ -454,7 +532,7 @@ class TransformerMTL(nn.Module):
             tar_emb    = self.embedding(dec_in) * math.sqrt(self.d_model)
             tar_emb_pe = self.pos_encoding(tar_emb)
 
-            dec_out, cross_attn = self.decoder_sum(
+            dec_out, cross_attn = decoder(
                 tar_emb_pe, enc_out_sum,
                 training=False,
                 look_ahead_mask=look_ahead,
@@ -462,13 +540,13 @@ class TransformerMTL(nn.Module):
             )
 
             last_hidden = dec_out[:, -1:, :]
-            raw_logits  = self.final_sum_proj(last_hidden)
+            raw_logits  = final_proj(last_hidden)
 
             if self.use_copy and cross_attn is not None:
                 last_cross  = cross_attn[:, -1:, :]
                 context     = torch.bmm(last_cross, enc_out_sum)
                 last_emb    = tar_emb_pe[:, -1:, :]
-                p_gen       = self.copy_gate(last_hidden, context, last_emb)
+                p_gen       = gate(last_hidden, context, last_emb)
 
                 vocab_probs = torch.softmax(raw_logits, dim=-1)
                 copy_dist   = torch.zeros(B, 1, self.vocab_size, device=device)
