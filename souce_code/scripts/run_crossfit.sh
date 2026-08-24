@@ -64,7 +64,15 @@ echo "########## GOP hai fold ##########"
 $PY - <<'PYEOF'
 import pandas as pd, pathlib
 fs = sorted(pathlib.Path("data_pseudo").glob("train_pseudo_fold*.csv"))
-df = pd.concat([pd.read_csv(f) for f in fs]).sort_index()
+# Moi file fold duoc ghi voi index=False nen doc lai deu co RangeIndex 0..N-1.
+# concat + sort_index() se DAN XEN hai file theo vi tri trong tung file, lam thu
+# tu dong khac han train.csv (do: 19505/19513 dong lech). Du lieu khong hong —
+# moi dong tu mang du article_id/content/keywords — nhung moi phep so theo VI TRI
+# DONG se ra rac. Sap lai theo dung thu tu train.csv.
+goc = pd.read_csv(__import__("fkd_config").TRAIN_CSV)["article_id"].tolist()
+df = pd.concat([pd.read_csv(f) for f in fs])
+df = df.set_index("article_id").loc[goc].reset_index()
+assert len(df) == len(goc), "so dong lech sau khi gop"
 o = pathlib.Path("data_pseudo/train_pseudo.csv")
 df.to_csv(o, index=False)
 print(f"gop {len(fs)} fold -> {len(df)} bai -> {o}")
