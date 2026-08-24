@@ -376,3 +376,57 @@ với log thô, đừng tin nhãn cột. Và mỗi hàng của bảng phải ghi
 **Việc phải làm** — đo sàn ngẫu nhiên **1024** (`BocHF(..., ngau_nhien=True)` trên BARTpho,
 ~6 phút GPU). Đã thêm vào danh sách của `scripts/probe_encoder.py`; chạy sau khi cross-fitting
 xong để không tranh GPU (`5,5 GB` trống trên tổng `32,6 GB`).
+
+---
+
+## `LOI-009` — Hết ổ đĩa giữa `torch.save`, để lại checkpoint cụt không nạp được
+
+**Ngày:** 2026-08-24 · **Phát hiện bởi:** người viết, khi phiên làm việc mở lại
+
+**Chuyện gì xảy ra** — `bartpho-syllable_fold1` (mô hình fold thứ 4/4) chết ngay sau epoch 1:
+
+```
+RuntimeError: [enforce fail at inline_container.cc:858]
+PytorchStreamWriter failed writing file data/794: file write failed
+RuntimeError: [enforce fail at inline_container.cc:664]
+unexpected pos 2474319296 vs 2474319184
+```
+
+Ổ đĩa đầy giữa lúc ghi. `teacher_mt_bartpho-syllable_fold1_key.pt` còn **2,48 GB** thay vì
+**4,75 GB**; xác nhận hỏng: `PytorchStreamReader failed reading zip archive: failed finding
+central directory`. Ba mô hình fold trước đã xong và **không** hỏng.
+
+**Nguyên nhân gốc, không phải "máy hết chỗ"** — mỗi checkpoint BARTpho nặng **4,75 GB**
+trong khi trọng số chỉ **1,6 GB**. Hai phần ba là **trạng thái optimizer**, lưu theo `LOI-005`
+để resume được. Nhưng với mô hình fold, trạng thái đó **chưa bao giờ dùng tới**:
+
+| ai đọc checkpoint fold | đọc khoá nào |
+|---|---|
+| `cross_check.py:66` | chỉ `ck["model"]` |
+| `train_teacher_multitask.py` | **không có đường resume nào** |
+| bước 3 (teacher cuối) | huấn luyện lại từ mô hình HF gốc |
+
+Tức là 8 file fold × ~3 GB thừa ≈ **24 GB ghi ra để không ai đọc**. `LOI-005` bảo *lưu
+optimizer để resume được*; áp dụng nó cho vật thể **dùng một lần rồi bỏ** là làm đúng chữ
+mà sai việc.
+
+**Đã sửa:**
+1. `train_teacher_multitask.py`: cờ `--nhe`, **tự bật khi có `--fold`** — checkpoint nhỏ
+   ~3 lần (BARTpho 4,75 → 1,6 GB; ViT5 2,71 → 0,9 GB).
+2. `run_crossfit.sh`: hàm `kiem_dia` chạy trước **mỗi** mô hình fold và **mỗi** fold sinh
+   nhãn giả, dừng sạch nếu còn dưới 12 GB. **Dừng trước còn hơn hỏng checkpoint giữa chừng.**
+3. Xoá file cụt (đã xác nhận không nạp được), chạy lại. `run_crossfit.sh` vốn có
+   `[bo qua] ... da co` xét theo `_key.pt`, nên xoá đúng file đó là đủ để nó chạy tiếp
+   **chỉ** mô hình thiếu — ba mô hình kia (7,5 giờ GPU) giữ nguyên.
+
+**Vì sao suýt mất nhiều hơn** — `torch.save` ghi **thẳng vào đường dẫn đích**, không qua
+file tạm rồi đổi tên. Nếu đĩa đầy khi đang ghi đè một checkpoint **tốt đã có**, nó sẽ phá
+checkpoint đó chứ không phải chỉ mất bản mới. Lần này rơi vào file đang tạo lần đầu nên chỉ
+mất 1 epoch.
+
+**Dấu hiệu nhận biết lần sau** — (a) Trước mọi lượt chạy dài có ghi file lớn, kiểm dung
+lượng còn trống **so với tổng sẽ ghi**, nhất là trên ổ **dùng chung** (`99%` đầy, có người
+dùng khác cùng ghi). (b) Hỏi *"ai sẽ đọc khoá này?"* trước khi thêm dữ liệu vào checkpoint —
+`optimizer` ở đây không có ai đọc. (c) Sau một lượt chạy bị ngắt, **thử nạp** checkpoint chứ
+đừng tin vào việc file có tồn tại; `run_crossfit.sh` xét sự tồn tại nên file cụt sẽ khiến nó
+bỏ qua và bước 2 mới chết.

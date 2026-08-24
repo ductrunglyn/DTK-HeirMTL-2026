@@ -15,14 +15,33 @@ cd "$(dirname "$0")/.."
 PY=/home/hoangtrung/miniconda3/envs/MTL/bin/python
 mkdir -p data_pseudo logs
 
+# LOI-009: lan chay dau bartpho_fold1 chet giua torch.save vi HET O DIA, de lai
+# ckpt cut 2,48 GB khong nap duoc. Dung truoc con hon hong ckpt giua chung.
+CAN_GB=12
+kiem_dia() {
+  local con=$(df -BG --output=avail . | tail -1 | tr -dc '0-9')
+  if [ "$con" -lt "$CAN_GB" ]; then
+    echo "[LOI] chi con ${con} GB trong, can it nhat ${CAN_GB} GB. DUNG."
+    echo "      O dia dung chung — don bot roi chay lai."
+    exit 1
+  fi
+  echo "[dia] con ${con} GB trong"
+}
+
 echo "########## BUOC 1: bon mo hinh fold ##########"
 for M in VietAI/vit5-base vinai/bartpho-syllable; do
   for K in 0 1; do
     T=$(basename "$M")_fold$K
-    if [ -f "checkpoints/teacher_mt_${T}_key.pt" ]; then
-      echo "[bo qua] $T da co"; continue
+    CK="checkpoints/teacher_mt_${T}_key.pt"
+    # LOI-009 (c): xet SU TON TAI la khong du — ckpt cut van "ton tai" va se lam
+    # buoc 2 chet. .pt la file zip, thu doc muc luc zip: nhanh, khong nap tensor.
+    if [ -f "$CK" ] && $PY -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).namelist()" "$CK" 2>/dev/null; then
+      echo "[bo qua] $T da co (ckpt doc duoc)"; continue
+    elif [ -f "$CK" ]; then
+      echo "[LOI] $CK ton tai nhung HONG (ckpt cut?). Xoa roi chay lai."; exit 1
     fi
     echo "===== $T  $(date +%H:%M) ====="
+    kiem_dia
     $PY scripts/train_teacher_multitask.py --model "$M" --fold $K --n-folds 2 \
         --epochs 8 --patience 3 --bs 2 --accum 8 --bf16 --eval-limit 2000 \
       || { echo "[LOI] $T that bai"; exit 1; }
@@ -32,6 +51,7 @@ done
 echo "########## BUOC 2: sinh nhan gia NGOAI MAU ##########"
 for K in 0 1; do
   echo "===== fold $K  $(date +%H:%M) ====="
+  kiem_dia
   $PY scripts/cross_check.py \
       --ckpt-a checkpoints/teacher_mt_vit5-base_fold${K}_key.pt \
       --ckpt-b checkpoints/teacher_mt_bartpho-syllable_fold${K}_key.pt \

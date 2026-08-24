@@ -180,6 +180,10 @@ def main():
     ap.add_argument("--fold", type=int, default=None,
                     help="huan luyen tren PHAN BU cua fold nay (cross-fitting, HC-012)")
     ap.add_argument("--n-folds", type=int, default=2)
+    ap.add_argument("--nhe", action="store_true",
+                    help="Khong luu optimizer (ckpt nho 3 lan). Tu bat khi co --fold: "
+                         "mo hinh fold dung MOT lan de sinh nhan gia roi bo, khong bao gio "
+                         "resume, va cross_check.py chi doc ck['model'] (LOI-009).")
     ap.add_argument("--tag", default=None)
     args = ap.parse_args()
 
@@ -189,6 +193,10 @@ def main():
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     tag = args.tag or (args.model.split("/")[-1] +
                        (f"_fold{args.fold}" if args.fold is not None else ""))
+    nhe = args.nhe or (args.fold is not None)   # LOI-009
+    if nhe:
+        print("[ckpt] NHE: khong luu optimizer (ckpt nho ~3 lan). "
+              "Mo hinh fold dung mot lan, khong resume.", flush=True)
     tok = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForSeq2SeqLM.from_pretrained(args.model).to(dev)
     print(f"[{tag}] {sum(p.numel() for p in model.parameters())/1e6:.1f}M | {dev} | "
@@ -252,9 +260,11 @@ def main():
                 print("      " + in_bang_tu_khoa(kq).replace("\n", "\n  "), flush=True)
             if chinh > best[task]:
                 best[task], best_ep[task], co_cai_thien = chinh, ep, True
-                torch.save({"model": model.state_dict(), "best": chinh, "epoch": ep,
-                            "task": task, "model_name": args.model,
-                            "optimizer": opt.state_dict()}, ck[task])   # LOI-005
+                goi = {"model": model.state_dict(), "best": chinh, "epoch": ep,
+                       "task": task, "model_name": args.model}
+                if not nhe:
+                    goi["optimizer"] = opt.state_dict()   # LOI-005 (de resume duoc)
+                torch.save(goi, ck[task])
                 print(f"      -> luu {ck[task].name}", flush=True)
         lich_su.append(ghi)
 
