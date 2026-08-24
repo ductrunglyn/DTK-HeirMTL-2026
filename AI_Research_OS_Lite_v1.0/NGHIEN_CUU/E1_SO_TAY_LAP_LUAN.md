@@ -493,15 +493,60 @@ chi phí là **2×**, không phải 4×.
 
 Nhưng huấn luyện trên nửa dữ liệu **có mất mát**, và mất không đều:
 
-| epoch 1 | nửa dữ liệu | toàn dữ liệu | chênh |
-|---|---|---|---|
-| Tóm tắt (ROUGE-L) | 0,3503 | 0,3523 | −0,0020 (trong nhiễu) |
-| **Từ khoá (Key-F1)** | **0,2587** | **0,2807** | **−0,0220** = 2,6 lần nhiễu |
+Đo trên cả bốn mô hình fold, so **cùng epoch 8, cùng giao thức** (greedy, `val` 2 000):
+
+| | tóm tắt R-L (nửa → toàn) | chênh | từ khoá F1 (nửa → toàn) | chênh |
+|---|---|---|---|---|
+| ViT5 | 0,3774 ← 0,3821 | −0,0047 | 0,3408 ← 0,3654 | **−0,0246** = 2,9× nhiễu |
+| BARTpho | 0,3855 ← 0,3881 | −0,0026 | 0,3342 ← 0,3703 | **−0,0361** = 4,2× nhiễu |
 
 Nhiệm vụ từ khoá đòi học một kho cụm lớn nên nhạy với số bài đã thấy; tóm tắt là kỹ năng
-tổng quát hơn nên gần như không nhạy. **Hệ quả: mô hình fold gán nhãn kém hơn mô hình toàn
-tập, nên nhãn giả ngoài mẫu vừa ít hơn vừa kém hơn nhãn giả trong mẫu.** Đó chính là cái giá
-của tính đúng đắn, và nó phải được nêu, không giấu.
+tổng quát hơn nên gần như không nhạy. **Chi phí thật của việc chia hai phần là ở đây và chỉ
+ở đây: mô hình gán nhãn yếu đi khoảng `0,03` Key-F1.**
+
+### 6.1 ĐÍNH CHÍNH — và nó ngược với suy đoán ban đầu
+
+Bản đầu của mục này viết: *"mô hình fold gán nhãn kém hơn nên nhãn giả ngoài mẫu vừa **ít
+hơn** vừa kém hơn nhãn giả trong mẫu."* Phần **"ít hơn"** đã được **đo, và sai** — sai theo
+hướng ngược, hệ số 2,7.
+
+Phép đối chứng: cùng **9 876** bài đích của fold 1, cùng code, cùng bộ lọc, cùng ngưỡng phân
+vị. Khác **duy nhất một điều** — mô hình gán nhãn có huấn luyện trên các bài đó hay không.
+
+| | TRONG mẫu (mô hình fold0, *đã thấy*) | NGOÀI mẫu (mô hình fold1, *chưa thấy*) | tỷ lệ |
+|---|---|---|---|
+| ứng viên thô | 3 942 | 6 732 | 1,71× |
+| vào chấm chéo | 1 588 | 4 239 | 2,67× |
+| **nhãn giả giữ lại** | **629** | **1 695** | **2,69×** |
+| số bài được thêm | 608 (6,2%) | 1 597 (16,2%) | 2,63× |
+| số chuỗi khác nhau | 463 | 1 140 | 2,46× |
+| top-10 chiếm | 14,3% | 9,8% | trong mẫu **tập trung hơn** |
+
+**Cơ chế, đọc thẳng từ code** (`cross_check.py`):
+
+```python
+for c in (set(a) & set(b)) - gs:     # gs = nhãn vàng của bài này
+```
+
+Ứng viên là cụm **cả hai giáo viên cùng sinh ra, TRỪ nhãn vàng**. Mô hình đã ghi nhớ bài `i`
+thì sinh ra **chính nhãn vàng của nó** — phép trừ `- gs` xoá gần hết. Ghi nhớ **tự bóp** sản
+lượng của chính nó.
+
+**Hai hiệu ứng riêng biệt, bản đầu đã gộp làm một:**
+
+| hiệu ứng | đo bằng | dấu |
+|---|---|---|
+| nửa dữ liệu → mô hình gán nhãn yếu hơn | bước 1, Key-F1 | −0,03 |
+| ghi nhớ → sinh trùng nhãn vàng | đối chứng trên, sản lượng | **ngoài mẫu +169%** |
+
+**Kết luận đổi chiều: chia hai phần KHÔNG phải đánh đổi số lượng lấy tính sạch.** Nó cho
+**nhiều hơn 2,7 lần** nhãn giả, **đa dạng hơn 2,5 lần**, và sạch. Giá duy nhất là mô hình
+gán nhãn yếu đi `0,03` Key-F1.
+
+Còn một điểm sâu hơn, đáng nêu trong bài: nhãn giả **trong mẫu** không chỉ ít, mà là **phần
+dư sau khi mô hình đã đọc lại nhãn vàng** — tức phần mà việc ghi nhớ **thất bại**, chứ không
+phải niềm tin tổng quát hoá của mô hình. Đó là phép chọn mẫu tệ nhất có thể: vừa ít, vừa lấy
+từ đúng chỗ không nên lấy.
 
 ## 7. Điều gì hỏng nếu bỏ bước này
 

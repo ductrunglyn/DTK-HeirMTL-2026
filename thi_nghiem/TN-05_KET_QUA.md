@@ -36,9 +36,9 @@ ngưỡng nhiễu `0,0085`. Bốn mô hình, hai họ, hai fold — từ khoá �
 `0,334–0,344` so với `0,365–0,370` trên toàn dữ liệu.
 
 **Mất nửa dữ liệu làm hỏng nhiệm vụ từ khoá nhiều hơn nhiệm vụ tóm tắt khoảng một bậc độ
-lớn.** Đây là cái giá thật của việc chia hai phần, phải nêu trong bài chứ không giấu: mô hình
-fold **gán nhãn kém hơn** mô hình toàn tập, nên nhãn giả ngoài mẫu vừa **ít hơn** vừa **kém
-hơn** nhãn giả trong mẫu. Đổi lại, chúng không phải là ký ức.
+lớn.** Đây là cái giá thật — và, như mục 4 đo được, là cái giá **duy nhất**: mô hình fold gán
+nhãn yếu hơn khoảng `0,03` Key-F1. Suy đoán ban đầu rằng nhãn giả ngoài mẫu cũng sẽ **ít hơn**
+đã được đo và **sai theo hướng ngược, hệ số 2,7** (mục 4).
 
 Hai fold của cùng một mô hình sát nhau (`0,3408`/`0,3428` và `0,3342`/`0,3437`) → phép chia
 không tạo ra hai nửa lệch nhau, điều kiện cần để gộp nhãn giả hai fold thành một tập đồng nhất.
@@ -110,7 +110,53 @@ hướng cho kết luận sai vì thiếu tỷ lệ nền (lần đầu: `LOI-00
 
 ---
 
-## 4. Mối lo còn lại — quy mô, không phải chất lượng
+## 4. Đối chứng TRONG MẪU — chia hai phần cho NHIỀU nhãn hơn, không ít hơn
+
+**Ngày:** 2026-08-24 · **Log:** `logs/doichung_trong_mau.log` ·
+**Đầu ra:** `doi_chung/TRONG_MAU_fold1_bang_mohinh_fold0.csv` (KHÔNG dùng để huấn luyện)
+
+Cùng **9 876** bài đích của fold 1, cùng code, cùng bộ lọc, cùng ngưỡng phân vị. Khác **duy
+nhất một điều**: mô hình gán nhãn có huấn luyện trên các bài đó hay không. Mô hình fold0
+huấn luyện trên `g ≠ 0` = `g = 1`, tức **đúng** tập bài mà `--fold 1` nhắm tới.
+
+| | TRONG mẫu (fold0, *đã thấy*) | NGOÀI mẫu (fold1, *chưa thấy*) | tỷ lệ |
+|---|---|---|---|
+| ứng viên thô | 3 942 | 6 732 | 1,71× |
+| bỏ — thẻ chuyên mục | −2 317 | −2 407 | |
+| vào chấm chéo | 1 588 | 4 239 | 2,67× |
+| **nhãn giả giữ lại** | **629** | **1 695** | **2,69×** |
+| số bài được thêm | 608 (6,2%) | 1 597 (16,2%) | 2,63× |
+| số chuỗi khác nhau | 463 | 1 140 | 2,46× |
+| top-10 chiếm | 14,3% | 9,8% | trong mẫu **tập trung hơn** |
+| nhóm VẮNG | 79,2% | 72,2% | |
+
+### Cơ chế — đọc thẳng từ code
+
+```python
+for c in (set(a) & set(b)) - gs:     # gs = nhãn vàng của bài này
+```
+
+Ứng viên là cụm **cả hai giáo viên cùng sinh ra, TRỪ nhãn vàng**. Mô hình đã ghi nhớ bài `i`
+thì sinh ra **chính nhãn vàng của nó**, và phép trừ `- gs` xoá gần hết. **Ghi nhớ tự bóp sản
+lượng của chính nó.**
+
+### Hai hiệu ứng riêng biệt, trước đó đã bị gộp
+
+| hiệu ứng | đo ở | dấu |
+|---|---|---|
+| nửa dữ liệu → mô hình gán nhãn yếu hơn | mục 1 | −0,03 Key-F1 |
+| ghi nhớ → sinh trùng nhãn vàng | mục 4 | **ngoài mẫu +169% sản lượng** |
+
+**Kết luận đổi chiều so với `METHOD` bản đầu:** chia hai phần **không** phải đánh đổi số lượng
+lấy tính sạch. Nó cho **nhiều hơn 2,7 lần** nhãn giả, **đa dạng hơn 2,5 lần**, và sạch.
+
+Điểm sâu hơn cho bài báo: nhãn giả **trong mẫu** không chỉ ít, mà là **phần dư sau khi mô hình
+đã đọc lại nhãn vàng** — tức phần mà việc ghi nhớ **thất bại**, không phải niềm tin tổng quát
+hoá của mô hình. Vừa ít, vừa lấy từ đúng chỗ không nên lấy.
+
+---
+
+## 5. Mối lo còn lại — quy mô, không phải chất lượng
 
 `+4,18%`. Khoảng cách mà bước 3 phải bù là **`0,0490`** (ViT5 `0,3841` beam/toàn `val` so với
 học sinh `0,4331`). Liệu +4% nhãn — dù đặt đúng chỗ, 71,5% ở nhóm VẮNG — có đủ đẩy `0,0490`
